@@ -1,0 +1,52 @@
+import { useEffect, useState } from 'react';
+import { useApp } from './data/useApp';
+import { MatchPage } from './match/MatchPage';
+import { type Filter, NO_FILTER } from './matches/filter';
+import { MatchList } from './matches/MatchList';
+import { ErrorBoundary } from './ui/ErrorBoundary';
+import { Message } from './ui/parts';
+import { TO_MATCHES, useRoute } from './ui/route';
+
+export function App() {
+  const route = useRoute();
+  const { app, reload } = useApp();
+  // Kept here, so the list looks the same after coming back from a match.
+  const [chosen, setFilter] = useState<Filter | null>(null);
+  const filter = chosen ?? { ...NO_FILTER, madeUp: app.state === 'ready' && !app.catalog.series.some((s) => !s.madeUp) };
+  const page = route.page === 'match' ? route.id : '';
+  useEffect(() => {
+    // No short arrow form: newer browsers return a promise here, and React would call it.
+    window.scrollTo(0, 0);
+  }, [page]);
+
+  const content = () => {
+    if (app.state === 'loading') return <p className="hint">Loading…</p>;
+    if (app.state === 'failed')
+      return (
+        <Message
+          title="The list of matches could not be loaded"
+          action={
+            <button type="button" className="go" onClick={reload}>
+              Try again
+            </button>
+          }
+        >
+          Check that CloudVision is still running on this computer. To start it, run <code>uv run cloudvision</code> in the project folder.
+        </Message>
+      );
+    if (route.page === 'match') return <MatchPage id={route.id} catalog={app.catalog} status={app.status} onImported={reload} />;
+    return <MatchList catalog={app.catalog} status={app.status} filter={filter} onFilter={setFilter} />;
+  };
+
+  return (
+    <>
+      <a className="brand" href={TO_MATCHES}>
+        CloudVision
+      </a>
+      <main>
+        <ErrorBoundary key={page}>{content()}</ErrorBoundary>
+      </main>
+      <footer>Match data is provided by GRID. This project is not endorsed by Riot Games.</footer>
+    </>
+  );
+}

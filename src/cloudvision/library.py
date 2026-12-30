@@ -1,0 +1,96 @@
+"""The matches this app can open, and the work of importing them."""
+
+from __future__ import annotations
+
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
+
+from . import catalog
+from .catalog import Game
+from .importer.build import FORMAT, ImportFailed, import_map
+from .sample import make as sample
+from .settings import Settings
+from .store import Store
+
+
+@dataclass
+class Job:
+    """One import, as the page sees it."""
+
+    state: str = "waiting"  # waiting, running, done or failed
+    progress: float = 0.0
+    problem: str | None = None
+
+
+class Library:
+    def __init__(self, settings: Settings):
+        self.settings = settings
+        self.store = Store(settings.data)
+        self.samples = sample.Progress()
+        self._jobs: dict[str, Job] = {}
+        self._lock = threading.Lock()
+        self._pool = ThreadPoolExecutor(2, thread_name_prefix="import")
+        self._ready = self.store.games(FORMAT)
+        self._catalog = self._read_catalog()
+
+    def _read_catalog(self) -> catalog.Catalog:
+        return catalog.read((self.settings.grid, False), (self.settings.samples, True))
+
+    def for_page(self) -> dict:
+        return self._catalog.for_page(self._ready)
+
+    def is_ready(self, map_id: str) -> bool:
+        return self.store.has_game(map_id, FORMAT)
+
+    def start_import(self, map_id: str) -> Job:
+        """Import a map in the background. Asking twice doesn't start it twice."""
+        game = self._catalog.games.get(map_id)
+        if game is None:
+            return Job("failed", problem="This match is not in the list.")
+        if game.why_not:
+            return Job("failed", problem=game.why_not)
+        with self._lock:
+            job = self._jobs.get(map_id)
+            if job is None or job.state in ("done", "failed"):
+                job = self._jobs[map_id] = Job()
+                self._pool.submit(self._import, game, job)
+        return job
+
+    def job(self, map_id: str) -> Job | None:
+        return self._jobs.get(map_id)
+
+    def _import(self, game: Game, job: Job) -> None:
+        job.state = "running"
+
+        def progress(part: float) -> None:
+            job.progress = round(min(part, 0.99), 2)
+
+        source = self.settings.samples if game.made_up else self.settings.grid
+        try:
+            import_map(game, source, self.store, progress)
+        except ImportFailed as error:
+            job.problem, job.state = str(error), "failed"
+        except Exception as error:  # the page must always hear how it ended
+            job.problem, job.state = f"The import stopped unexpectedly ({type(error).__name__}: {error}).", "failed"
+        else:
+            self._ready.add(game.id)
+            job.progress, job.state = 1.0, "done"
+
+    def make_samples(self) -> None:
+        """Create and import the made-up matches if they are missing. Runs in the background."""
+
+        def run() -> None:
+            sample.make(self.settings.samples, self.store, self.samples)
+            self._catalog = self._read_catalog()
+            self._ready |= self.store.games(FORMAT)
+            self.samples.finish()
+
+        threading.Thread(target=run, name="samples", daemon=True).start()
+
+    def close(self) -> None:
+        self._pool.shutdown(wait=False, cancel_futures=True)
+
+
+def as_dict(job: Job) -> dict:
+    return asdict(job)

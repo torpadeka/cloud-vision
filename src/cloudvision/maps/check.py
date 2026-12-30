@@ -1,0 +1,161 @@
+"""Does a map hold up on games it was not built from? Features turn on only if it does."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import shapely
+from shapely import Polygon
+
+from .areas import BETWEEN, Areas, Ground, find_sites, learn, site_of
+from .positions import Positions, Round
+from .shape import CELL, Shape, build, on_ground
+
+HELD_BACK = 0.2
+CLOSE = 30.0
+"""cm. Standing and crouching differ by about 20 cm, so this is as good as it gets."""
+ON_FLOOR = 0.90
+WITHIN = 0.93
+OLDER = 0.7
+"""Areas are learned on the oldest games and tested on the newest, like in real use."""
+BETTER = 0.10
+"""Areas have to beat the most common site by this much."""
+FEWEST_ROUNDS = 30
+"""A result from fewer rounds is luck."""
+
+
+@dataclass(frozen=True)
+class HeightCheck:
+    games: int
+    """Games held back for the test."""
+    on_floor: float
+    """Share of unseen positions where the map has a measured height."""
+    within: float
+    """Share of those that are at most 30 cm off."""
+
+    @property
+    def passed(self) -> bool:
+        return self.on_floor >= ON_FLOOR and self.within >= WITHIN
+
+
+def heights(positions: Positions) -> HeightCheck:
+    """Build the map from 80% of the games, and compare it with players' real heights in the rest."""
+    games = positions.used
+    order = np.random.default_rng(0).permutation(games).tolist()
+    held = set(order[: max(1, round(len(order) * HELD_BACK))])
+    rest = positions.only(set(order) - held)
+    if len(rest.casts) == 0:
+        return HeightCheck(len(held), 0.0, 0.0)
+    made = build(rest.casts, rest.seen)
+    unseen = positions.only(held).casts
+    off = misses(made, unseen[on_ground(unseen)])
+    known = ~np.isnan(off)
+    return HeightCheck(len(held), float(known.mean()) if len(off) else 0.0, float((off[known] <= CLOSE).mean()) if known.any() else 0.0)
+
+
+def misses(made: Shape, spots: np.ndarray) -> np.ndarray:
+    """How far each 3D position is from the closest floor in its square, or nan where none was measured.
+
+    If nobody stood in that square before, the squares around it count.
+    """
+    levels = _levels(made)
+    size = made.floor.shape
+    at = np.floor((spots[:, :2] - made.origin) / CELL).astype(int)
+    best = np.full(len(spots), np.nan)
+    around = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a, b) != (0, 0)]
+    for ring in ([(0, 0)], around):
+        open_ = np.isnan(best)
+        found = np.full((len(spots), len(ring) * len(levels)), np.nan)
+        for n, (a, b) in enumerate(ring):
+            i, j = at[:, 0] + a, at[:, 1] + b
+            ok = (i >= 0) & (i < size[0]) & (j >= 0) & (j < size[1]) & open_
+            for m, level in enumerate(levels):
+                found[ok, n * len(levels) + m] = np.abs(level[i[ok], j[ok]] - spots[ok, 2])
+        some = open_ & ~np.isnan(found).all(axis=1)
+        best[some] = np.nanmin(found[some], axis=1)
+    return best
+
+
+def _levels(made: Shape) -> list[np.ndarray]:
+    """Measured floor, second floor and box tops, each on the map's squares."""
+    floor = np.where(made.guessed == 0, made.floor, np.nan)
+    upper = np.full(floor.shape, np.nan)
+    if len(made.upper):
+        upper[tuple(made.upper[:, :2].astype(int).T)] = made.upper[:, 2]
+    tops = np.full(floor.shape, np.nan)
+    i, j = np.mgrid[: floor.shape[0], : floor.shape[1]]
+    x, y = made.origin[0] + (i + 0.5) * CELL, made.origin[1] + (j + 0.5) * CELL
+    for box in made.boxes:
+        tops[shapely.contains_xy(Polygon(box.corners), x, y)] = box.top
+    return [floor, upper, tops]
+
+
+@dataclass(frozen=True)
+class AreaCheck:
+    rounds: int
+    """Later rounds where at least three attackers stood in one area and the spike was planted."""
+    hit: float
+    """How often it was planted at that area's site."""
+    base: float
+    """How often it would have been right to always say the most common site."""
+    learned: float
+    """The same as `hit` for learned areas, also on a map with hand-drawn ones."""
+
+    @property
+    def passed(self) -> bool:
+        return self.rounds >= FEWEST_ROUNDS and self.hit >= self.base + BETTER
+
+
+def areas(map_name: str, positions: Positions, made: Shape) -> AreaCheck:
+    """Learn the areas from the oldest 70% of games, and see where teams went in the newest 30%."""
+    games = sorted({r.game for r in positions.rounds})
+    cut = games[int(len(games) * OLDER)] if games else 0
+    older = [r for r in positions.rounds if r.game < cut]
+    later = [r for r in positions.rounds if r.game >= cut and r.gun and len(r.attack) == 5 and r.plant]
+    sites = find_sites(map_name, older)
+    if len(sites) < 2 or not later:
+        return AreaCheck(0, 0.0, 0.0, 0.0)
+    learned = learn(map_name, older, sites, Ground(made))
+    planted = [site_of(sites, r.plant) for r in later]
+    base = max(planted.count(s.name) for s in sites) / len(planted)
+    used, hit = _hits(learned, later, planted)
+    # Without a name, the areas are always the learned ones, even on Haven.
+    _, plain = _hits(Areas("", learned.sites, learned.origin, learned.walk, learned.attack), later, planted)
+    return AreaCheck(used, hit, base, plain)
+
+
+def _hits(found: Areas, rounds: list[Round], planted: list[str | None]) -> tuple[int, float]:
+    right = [
+        site == planted[n]
+        for n, r in enumerate(rounds)
+        if (site := direction([found.of("attack", *spot) for spot in r.attack], found.names))
+    ]
+    return len(right), float(np.mean(right)) if right else 0.0
+
+
+def direction(places: list[str], sites: list[str]) -> str | None:
+    """The site at least three of five attackers lean to."""
+    for site in sites:
+        if site != BETWEEN and places.count(site) >= 3:
+            return site
+    return None
+
+
+def changed(positions: Positions) -> float:
+    """Square meters where the floor is at another height in newer games. A new map version shows up here."""
+    ground = positions.casts[on_ground(positions.casts)]
+    games = positions.used
+    if len(games) < 10:
+        return 0.0
+    middle = games[len(games) // 2]
+    halves = []
+    for part in (ground[ground[:, 6] < middle], ground[ground[:, 6] >= middle]):
+        squares: dict[tuple[int, int], list[float]] = {}
+        for i, j, z in zip(*np.floor(part[:, :2] / CELL).astype(int).T.tolist(), part[:, 2].tolist(), strict=True):
+            squares.setdefault((i, j), []).append(z)
+        halves.append(squares)
+    older, newer = halves
+    both = [s for s in older.keys() & newer.keys() if len(older[s]) >= 3 and len(newer[s]) >= 3]
+    moved = [s for s in both if np.abs(np.median(newer[s]) - np.array(older[s])).min() > 50 and np.abs(np.median(older[s]) - np.array(newer[s])).min() > 50]
+    return len(moved) * (CELL / 100) ** 2

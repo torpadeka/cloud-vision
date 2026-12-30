@@ -1,0 +1,146 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { App } from './App';
+import { catalog, match, series, serve, status } from './testing';
+
+const LIST = 'data/catalog.json';
+const FILE = 'data/games/s1-1.json';
+const IMPORT = 'api/games/s1-1/import';
+
+beforeEach(() => {
+  // Newer browsers return a promise here. That once broke every page change.
+  window.scrollTo = vi.fn(() => Promise.resolve()) as unknown as typeof window.scrollTo;
+  window.location.hash = '';
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+function open(files: Record<string, unknown>, hash = '') {
+  window.location.hash = hash;
+  const { answer, asked } = serve(files);
+  vi.stubGlobal('fetch', vi.fn(answer));
+  render(<App />);
+  return asked;
+}
+
+const go = (hash: string) =>
+  act(async () => {
+    window.location.hash = hash;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+
+it('shows closed maps with the reason and without a link', async () => {
+  const closed = { id: 's2-1', n: 1, map: 'lotus', score: null, ready: false, whyNot: 'GRID marked this match as not valid.' };
+  open({ [LIST]: catalog(series('s1'), series('s2', { games: [closed] })), 'api/status': status() });
+  expect(await screen.findByText('GRID marked this match as not valid.')).toBeTruthy();
+  expect(screen.getByRole('link', { name: /Haven/ })).toBeTruthy();
+  expect(screen.queryByRole('link', { name: /Lotus/ })).toBeNull();
+});
+
+it('offers to clear the filters when nothing fits, and keeps them after a visit to a match', async () => {
+  open({ [LIST]: catalog(series('s1')), 'api/status': status(), [FILE]: match() });
+  const search = await screen.findByRole('searchbox');
+  fireEvent.change(search, { target: { value: 'red' } });
+  await go('#/match/s1-1');
+  await screen.findByRole('heading', { name: 'Rounds' });
+  await go('#/');
+  expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('red');
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nobody' } });
+  expect(screen.getByText('No match fits')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+  expect(screen.getByRole('link', { name: /Haven/ })).toBeTruthy();
+});
+
+it('imports a match that was never opened, then shows it', async () => {
+  let answers = 0;
+  let imported = false;
+  const asked = open(
+    {
+      [LIST]: catalog(series('s1')),
+      'api/status': status(),
+      [FILE]: () => (imported ? match() : undefined),
+      [`POST ${IMPORT}`]: { state: 'running', progress: 0.4, problem: null },
+      [IMPORT]: () => {
+        imported = ++answers > 1;
+        return { state: imported ? 'done' : 'running', progress: 0.8, problem: null };
+      },
+    },
+    '#/match/s1-1',
+  );
+  expect(await screen.findByRole('progressbar')).toBeTruthy();
+  const table = await screen.findByRole('table');
+  const rows = within(table).getAllByRole('row').map((r) => [...r.children].map((c) => c.textContent));
+  // The columns follow the teams of the match list, not the order in the file.
+  expect(rows[0]).toEqual(['Round', 'Won by', 'How', 'Attackers', 'Red', 'Blue', 'Spike planted', 'Decided at']);
+  expect(rows[1]).toEqual(['1', 'Red', 'Spike exploded', 'Red', 'Gun round', 'Low buy', '0:16', '1:01']);
+  expect(rows[2]).toEqual(['2', 'Blue', 'Everyone eliminated', 'Red', 'Gun round', 'Low buy', '', '1:01']);
+  expect(asked.filter((a) => a.startsWith('POST'))).toHaveLength(1);
+});
+
+it('names a damaged match and repairs it', async () => {
+  let repaired = false;
+  open(
+    {
+      [LIST]: catalog(series('s1')),
+      'api/status': status(),
+      [FILE]: () => (repaired ? match() : '{"format":1,"id":"s1-1","rou'),
+      [`POST ${IMPORT}`]: () => {
+        repaired = true;
+        return { state: 'done', progress: 1, problem: null };
+      },
+    },
+    '#/match/s1-1',
+  );
+  expect(await screen.findByText('The file of Red vs Blue on Haven is damaged')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Import again' }));
+  expect(await screen.findByRole('table')).toBeTruthy();
+});
+
+it('says why an import failed', async () => {
+  open(
+    { [LIST]: catalog(series('s1')), 'api/status': status(), [`POST ${IMPORT}`]: { state: 'failed', progress: 0, problem: 'The match file is missing.' } },
+    '#/match/s1-1',
+  );
+  expect(await screen.findByText('Red vs Blue on Haven could not be opened')).toBeTruthy();
+  expect(screen.getByText('The match file is missing.')).toBeTruthy();
+});
+
+it('only reads when no server answers', async () => {
+  const saved = { id: 'x-1', n: 1, map: 'foundry', score: [13, 7] as [number, number], ready: true, whyNot: null };
+  const files = { [LIST]: catalog(series('x', { madeUp: true, games: [saved, { ...saved, id: 'x-2', n: 2, map: 'bind', ready: false }] })), 'api/status': '<!doctype html>' };
+  const asked = open(files);
+  expect(await screen.findByRole('link', { name: /Foundry/ })).toBeTruthy();
+  expect(screen.queryByRole('link', { name: /Bind/ })).toBeNull();
+  expect(screen.getAllByText('Made-up match')).toHaveLength(1);
+  await go('#/match/x-1');
+  expect(await screen.findByText(/is not available here/)).toBeTruthy();
+  expect(screen.getByText('Made-up match')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /Import/ })).toBeNull();
+  expect(asked.some((a) => a.startsWith('POST'))).toBe(false);
+});
+
+it('explains how to add real matches, and waits for the made-up ones', async () => {
+  let ready = false;
+  open({
+    [LIST]: () => (ready ? catalog(series('x', { madeUp: true })) : catalog()),
+    'api/status': () => {
+      const now = status({ hasGrid: false, howToGetGrid: 'git clone here', samples: { state: ready ? 'done' : 'running', progress: 0.3, problem: null } });
+      ready = true;
+      return now;
+    },
+  });
+  expect(await screen.findByText('git clone here')).toBeTruthy();
+  expect(await screen.findByText('Red vs Blue')).toBeTruthy();
+});
+
+it('says so when the list cannot be loaded, or a link is wrong', async () => {
+  const files: Record<string, unknown> = {};
+  open(files, '#/match/nope');
+  expect(await screen.findByText('The list of matches could not be loaded')).toBeTruthy();
+  files[LIST] = catalog(series('s1'));
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('This match is not in the list')).toBeTruthy();
+});

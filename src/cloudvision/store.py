@@ -1,0 +1,86 @@
+"""All files the app writes go through here, so storage can change in one place."""
+
+from __future__ import annotations
+
+import os
+import re
+import time
+from pathlib import Path
+from typing import Any
+
+import orjson
+
+SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,80}")
+
+
+class Store:
+    """JSON files in the output folder."""
+
+    def __init__(self, root: Path):
+        self.root = root
+
+    def game(self, map_id: str) -> Path:
+        return self._path("games", map_id)
+
+    def report(self, map_id: str) -> Path:
+        return self._path("reports", map_id)
+
+    def map(self, name: str) -> Path:
+        """The finished shape of a map. It holds no match content."""
+        return self._path("maps", name)
+
+    def places(self, name: str) -> Path:
+        """Place names for every square of a map."""
+        return self._path("places", name)
+
+    @property
+    def place_list(self) -> Path:
+        """The downloaded public list of place names."""
+        return self.root / "cache" / "place-names.json"
+
+    def _path(self, folder: str, name: str) -> Path:
+        if not SAFE_ID.fullmatch(name):
+            raise ValueError(f"not a valid ID: {name!r}")
+        return self.root / folder / f"{name}.json"
+
+    def has_game(self, map_id: str, file_format: int) -> bool:
+        """True if this map is imported in the current file format."""
+        path = self.game(map_id)
+        if not path.is_file():
+            return False
+        with path.open("rb") as file:
+            return file.read(40).startswith(b'{"format":%d,' % file_format)
+
+    def games(self, file_format: int) -> set[str]:
+        """IDs of all maps that can be opened right away."""
+        folder = self.root / "games"
+        names = [p.stem for p in folder.glob("*.json")] if folder.is_dir() else []
+        return {name for name in names if self.has_game(name, file_format)}
+
+
+def read_json(path: Path) -> Any:
+    return orjson.loads(path.read_bytes())
+
+
+def write_json(path: Path, value: Any) -> None:
+    """Write the whole file or nothing, so a stopped run never leaves half a file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    half = path.with_name(f"{path.name}.{os.getpid()}.half")
+    try:
+        half.write_bytes(orjson.dumps(value))
+        for wait in (0.05, 0.2, 0.5, None):
+            try:
+                os.replace(half, path)
+                break
+            except PermissionError:  # Windows: someone is reading the old file
+                if wait is None:
+                    raise
+                time.sleep(wait)
+    finally:
+        half.unlink(missing_ok=True)
+
+
+def remove_halves(root: Path) -> None:
+    """Clean up after a run that was killed."""
+    for half in root.glob("*/*.half"):
+        half.unlink(missing_ok=True)

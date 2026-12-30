@@ -1,0 +1,48 @@
+# Licensed match data and everything made from it. Never commit any of this.
+prototype/
+stl-hackathon-2026-grid-starter/
+cloudvision-data/
+*.zst
+*.jsonl
+*.npz
+*.npy
+*.pkl
+*.pickle
+*.joblib
+*.parquet
+*.sqlite
+*.sqlite3
+*.db
+*.duckdb
+
+# Keys
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Web
+node_modules/
+web/dist/
+web/coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Tools and personal settings
+.github/modernize/
+.claude/settings.local.json
+.idea/workspace.xml
+.idea/shelf/
+.idea/dataSources*
+.idea/httpRequests/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,76 @@
+## Context
+
+The prototype counts plans for one team over six games and has no numbers for single players. The hackathon category also asks for Operator profiling: positions, opening duels and weapon buys.
+
+**Win-chance model, tested on games it never saw (Haven, Lotus and Ascent, 162,160 moments):**
+- Error (Brier score, lower is better): 0.135. Counting only players alive and the plant gives 0.145. Always guessing the average gives 0.249.
+- When it says 75%, the team wins 75% of the time. Every 10-point step is within 1 point.
+- Trained without a map, it does equally well on that map: 0.136, 0.137 and 0.133. So one model serves every map.
+
+**Operator:** on those three maps someone holds one at the start of 4,765 of 18,613 rounds, and it gets about 4 kills per map. A single match gives only a few examples.
+
+**Past games don't predict the next site.** A team's own last 150 days picked the next plant site 31.5% of the time, against 29.6% for the average of all teams. The difference could be luck.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Every number opens its rounds.
+- The page is complete and useful with AI turned off.
+- Small counts look small.
+
+**Non-Goals:**
+- Predicting what a team will do.
+- One overall score per player.
+
+## Decisions
+
+**Plans follow section 14.5 on Haven, and the same idea elsewhere.** On other maps the attack plans are "Group up toward S" (4 or 5 players in S), "Lean S" (3) and "Spread out". Defense plans are the players per site, like "2-1-2" or "3-2", plus those in between. Alternative: automatic clustering, which gives groups without a name a coach would use.
+
+**One win-chance model.** `HistGradientBoostingClassifier` with `max_iter=160`, `learning_rate=0.06`, `max_leaf_nodes=16`, `min_samples_leaf=80`, `l2_regularization=2`. The inputs are players alive on both sides, spike planted, time since the plant, time since the barriers dropped, and both loadout values. Alternative: a table by players alive, which was measurably worse.
+
+**A match is never scored by a model that learned from it.** Train four models, each without a quarter of the series, and score each series with the one that didn't see it. Models stay in the output folder.
+
+**The made-up matches get their own model,** trained on a few hundred extra made-up games. That way nothing in the public demo comes from GRID data.
+
+**Round swing.** For each kill, plant and defuse, compare the chance to win right before and right after. The player who did it gains the difference, and a killed player loses it. What nobody caused, such as the clock running out, is shown as "not credited". Assists are listed but don't share the credit, because the data doesn't say how much they helped.
+
+**Definitions**
+- Opening duel: the first kill of a round, won by the killer and lost by the victim.
+- Trade: a teammate kills the killer within 5 seconds.
+- Clutch: the last player alive on a team, against one or more.
+- Key rounds: the three largest single swings, and any round won from below 20%.
+
+**Parts of the round:** before the barriers drop, first 20 seconds, up to the plant, and after the plant.
+
+**How the AI writes**
+1. Code builds facts. Each has an ID, a sentence, its numbers, its names and its rounds.
+2. The chosen model gets only those facts and must answer in a fixed shape: lines with text and fact IDs. The request carries a JSON schema (`response_format`), and Pydantic checks the answer again.
+3. Code drops any line with an unknown fact ID, a number or name that isn't in its facts, or a banned claim.
+4. The result is saved with a fingerprint of the facts and reused until the facts change.
+5. Without an AI service, internet or a valid answer, the app shows the facts' own sentences.
+
+An answer counts only if it ended normally (`finish_reason` is `stop`) and fits the shape. If not, try once more, then show the version without AI. Alternative: let the AI read match files, which costs more, breaks the "only totals" rule and invites made-up facts.
+
+**The user picks the AI.** One adapter talks to any service with an OpenAI-style address (`POST /chat/completions`) through `httpx`. That covers OpenRouter, Ollama, LM Studio and many others. Alternatives: one package per AI company (several to keep up to date), and LiteLLM (large, for a single kind of request).
+
+**Every model goes through the same checks.** A weak model gets more of its lines removed. The checks catch wrong numbers, names and promises, but not a sentence that twists the meaning of a right number. That's why every line opens its rounds, and why we compare a few models on real matches before suggesting one.
+
+**OpenRouter is the suggested service,** because one key reaches hundreds of models. On 30 December 2026, 236 of them offered both a fixed answer shape and zero storage. Claude Opus 5.6 was not one of them. Claude Opus 5.5, Sonnet 5.6 and Haiku 5.5 were. The lists come from `/api/v1/models` and `/api/v1/endpoints/zdr`. Every request carries `"provider": {"require_parameters": true, "data_collection": "deny", "zdr": true}`.
+
+**Where settings live.** `.env` gives the starting values. The settings page saves to one file in the output folder and wins over `.env`. The repo has a `.env.example` without a key. Alternative: the password store of the operating system, which needs one more package and behaves differently on each system.
+
+**Cost:** I estimate roughly 6,000 tokens in and 3,500 out per summary. At OpenRouter's prices on 30 December 2026, that is about 9 cents with Claude Opus 5.5, 5 cents with Claude Sonnet 5.6 and under 1 cent with Claude Haiku 5.5. It is not measured yet.
+
+## Risks / Trade-offs
+
+- [Swing gives a killer all the credit] → Show opening duels, trades and utility next to it, and explain it in one sentence on the page.
+- [A smoke that saved a round gets no credit] → Say that swing can't see utility that did no damage.
+- [One match has few rounds per plan] → Always show "3 of 12 rounds". Mark plans seen fewer than 3 times as "only once or twice".
+- [The data license asks to turn off AI training and storage where a tool offers it] → Send only totals, and ask OpenRouter for no storage and no training on every request. Some providers may still keep requests to prevent abuse. The account setting "ZDR only" excludes them, so the settings page links to it.
+- [A website changes the address to get the key] → The server accepts changes only from its own page, and a new address always removes the old key.
+- [A small or local model writes poorly] → The test shows it before saving, and the version without AI is always there.
+- [AI text sounds more certain than the data] → Banned words, and every line opens its rounds.
+
+## Open Questions
+
+- Which model do we suggest? Decide after the comparison in task 5.5.

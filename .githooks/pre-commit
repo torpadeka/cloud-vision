@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stops licensed match data and API keys before they get into git.
+root=$(git rev-parse --show-toplevel)
+for python in "$root/.venv/Scripts/python.exe" "$root/.venv/bin/python"; do
+  [ -x "$python" ] && exec "$python" -m cloudvision check-repo
+done
+command -v uv >/dev/null 2>&1 && exec uv run --project "$root" cloudvision check-repo
+echo "The commit check could not run. Install uv, then run: uv sync"
+exit 1

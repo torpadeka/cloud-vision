@@ -1,0 +1,142 @@
+/** The files the importer writes. See src/cloudvision/importer/build.py and catalog.py. */
+
+export const FORMAT = 1;
+
+export interface Catalog {
+  format: number;
+  /** By GRID's team ID, because names change between events. */
+  teams: Record<string, TeamName>;
+  series: Series[];
+}
+
+export interface TeamName {
+  name: string;
+  older: string[];
+  /** Tells apart two teams that share a name. */
+  hint: string;
+}
+
+export interface Series {
+  id: string;
+  date: string;
+  event: string;
+  stage: string;
+  madeUp: boolean;
+  teams: { id: string; name: string }[];
+  games: Game[];
+}
+
+/** One map of a series. */
+export interface Game {
+  id: string;
+  n: number;
+  map: string;
+  /** In the order of the series' teams. */
+  score: [number, number] | null;
+  ready: boolean;
+  whyNot: string | null;
+}
+
+export type Side = 'attack' | 'defense';
+export type Buy = 'pistol' | 'gun' | 'low';
+export type EndReason = 'opponentEliminated' | 'bombDefused' | 'bombExploded' | 'timeExpired';
+export type Precision = 'good' | 'rough' | 'none';
+/** Centimeters on GRID's axes. */
+export type Spot = [x: number, y: number];
+export type Vec3 = [x: number, y: number, z: number];
+
+export interface Match {
+  format: number;
+  id: string;
+  seriesId: string;
+  number: number;
+  map: string;
+  date: string;
+  event: string;
+  madeUp: boolean;
+  bounds: [minX: number, minY: number, maxX: number, maxY: number] | null;
+  teams: { id: string; name: string; score: number }[];
+  players: Player[];
+  rounds: Round[];
+}
+
+export interface Player {
+  id: string;
+  name: string;
+  team: string;
+  agent: string;
+}
+
+/** All times are seconds after the barriers dropped. */
+export interface Round {
+  id: string;
+  n: number;
+  start: number;
+  decided: number;
+  end: number;
+  winner: string;
+  endReason: EndReason;
+  teams: Record<string, { side: Side; buy: Buy; loadout: number; money: number }>;
+  gear: Record<string, { items: string[]; abilities: Record<string, number>; loadout: number; money: number }>;
+  positions: Record<string, [t: number, x: number, y: number][]>;
+  casts: Cast[];
+  kills: Kill[];
+  revives: { t: number; player: string; by: string }[];
+  damage: { t: number; from: string; to: string; with: string | null; amount: number; pos: Spot | null }[];
+  plant: SpikeEvent | null;
+  defuse: SpikeEvent | null;
+}
+
+export interface Cast {
+  id: string;
+  t: number;
+  player: string;
+  ability: string | null;
+  slot: string | null;
+  /** Where the player stood. Never where the ability landed. */
+  pos: Vec3 | null;
+  view: Vec3 | null;
+  velocity: Vec3 | null;
+  precision: Precision;
+}
+
+export interface Kill {
+  t: number;
+  kind: 'enemy' | 'team' | 'self';
+  killer: string;
+  victim: string;
+  with: string | null;
+  assists: string[];
+  first: boolean;
+  pos: Spot | null;
+  killerPos: Spot | null;
+}
+
+export interface SpikeEvent {
+  t: number;
+  player: string | null;
+  pos: Spot | null;
+}
+
+/** What the importer could not find. */
+export interface Report {
+  id: string;
+  counts: Record<string, number>;
+  playedAgain: number[];
+  gaps: { what: string; text: string; rounds: number[] }[];
+}
+
+/** Something the server is working on. */
+export interface Job {
+  state: 'waiting' | 'running' | 'done' | 'failed';
+  progress: number;
+  problem: string | null;
+}
+
+export interface Status {
+  app: 'cloudvision';
+  version: string;
+  hasGrid: boolean;
+  howToGetGrid: string | null;
+  samples: Job;
+}

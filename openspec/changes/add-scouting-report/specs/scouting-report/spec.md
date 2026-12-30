@@ -1,0 +1,45 @@
+## ADDED Requirements
+
+### Requirement: Report for any opponent and map
+The system SHALL build a report for a team, a map and a list of games the coach can change.
+
+#### Scenario: Create a report
+- **WHEN** a coach picks FlyQuest Red, Haven and their six games
+- **THEN** the report opens with 143 rounds: 76 on defense and 67 on attack
+
+#### Scenario: Remove a game
+- **WHEN** the coach removes one game
+- **THEN** every number in the report is counted again without it
+
+#### Scenario: Map without tested areas
+- **WHEN** plans are off for the map
+- **THEN** the report shows lineups, utility and Operator, and says why the plan pages are missing
+
+### Requirement: Playbook
+The system SHALL show for every plan how often it was used, its early signs, where and when they planted, and how it lost.
+
+#### Scenario: Group up toward C
+- **WHEN** the coach opens "Group up toward C" in the FlyQuest Red report
+- **THEN** it shows 10 of 57 gun rounds and 4 won, with 5 plants on C, 1 on A and 4 without a plant
+
+#### Scenario: Compare with the teams they faced
+- **WHEN** a plan is shown
+- **THEN** the same plan of the teams they faced is next to it, with rounds and total
+
+### Requirement: What changed
+With at least 3 games, the system SHALL show each habit game by game and mark habits that are gone or new in the latest game.
+
+#### Scenario: Habit is gone
+- **WHEN** the FlyQuest Red report is open
+- **THEN** Viper's smoke near C Link is marked as gone, because it was in all five earlier games and not in the latest one
+
+#### Scenario: One game proves little
+- **WHEN** a habit is marked
+- **THEN** the page says that one game can't show if it's a new plan or a one-off
+
+### Requirement: Describe, don't predict
+The report MUST describe what the team did, with counts, and MUST NOT say what it will do.
+
+#### Scenario: Most used plan
+- **WHEN** the most used plan is shown
+- **THEN** the text reads like "they did this in 19 of 57 gun rounds"

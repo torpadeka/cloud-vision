@@ -1,0 +1,196 @@
+"""The `cloudvision` command. Heavy modules load only when a command needs them."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+from . import settings as settings_module
+from .settings import SettingsError
+
+PORT = 8710
+
+
+def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")  # player names, also in old Windows terminals
+    args = _parser().parse_args(argv)
+    try:
+        return args.run(args)
+    except SettingsError as error:
+        print(error, file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print("\nStopped.")
+        return 130
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="cloudvision", description="Review VALORANT matches. Without a command, the app starts.")
+    parser.add_argument("--port", type=int, default=PORT, help=f"where the app listens on this computer (default {PORT})")
+    parser.add_argument("--no-browser", action="store_true", help="don't open the browser")
+    parser.set_defaults(run=_start)
+    commands = parser.add_subparsers(title="commands", metavar="")
+
+    commands.add_parser("doctor", help="check the setup").set_defaults(run=_doctor)
+
+    check = commands.add_parser("check-repo", help="stop match data and keys from being committed")
+    check.add_argument("--all", action="store_true", help="check every file git knows, not only the staged ones")
+    check.set_defaults(run=_check_repo)
+
+    many = commands.add_parser("import", help="import matches ahead of time")
+    many.add_argument("ids", nargs="*", metavar="ID", help="maps such as 2934512-1, or whole series such as 2934512")
+    many.add_argument("--map", help="every usable game on one map, such as haven")
+    many.add_argument("--all", action="store_true", help="every usable game (about 1 GB)")
+    many.add_argument("--again", action="store_true", help="also import maps that are already there")
+    many.add_argument("--workers", type=int, help="how many to import at the same time")
+    many.set_defaults(run=_import)
+
+    shape = commands.add_parser("build-map", help="build the 3D maps from the matches")
+    shape.add_argument("names", nargs="*", metavar="MAP", help="such as haven or ascent")
+    shape.add_argument("--all", action="store_true", help="every map")
+    shape.add_argument("--workers", type=int, help="how many matches to read at the same time")
+    shape.set_defaults(run=_build_map)
+
+    made_up = commands.add_parser("samples", help="create the made-up matches")
+    made_up.add_argument("--again", action="store_true", help="also if they are already there")
+    made_up.set_defaults(run=_samples)
+    return parser
+
+
+def _start(args) -> int:
+    from .server.run import start
+
+    return start(settings_module.load(), args.port, open_browser=not args.no_browser)
+
+
+def _doctor(args) -> int:
+    from . import doctor
+
+    checks = doctor.run(settings_module.load())
+    print(doctor.show(checks))
+    return 1 if any(not c.ok and c.needed for c in checks) else 0
+
+
+def _check_repo(args) -> int:
+    from . import repo_check
+
+    here = repo_check.top_folder(Path.cwd())
+    problems = repo_check.check_tracked(here) if args.all else repo_check.check_staged(here)
+    if not problems:
+        return 0
+    print("Stopped. These files must not go into git:\n")
+    for p in problems:
+        print(f"  {p.path}\n      {p.reason}")
+    print("\nTake a file out with: git restore --staged <file>")
+    return 1
+
+
+def _import(args) -> int:
+    from . import catalog
+    from .importer.bulk import clock, estimate, import_many
+    from .store import Store
+
+    settings = settings_module.load()
+    if not settings.has_grid:
+        print("No match data found. Run: uv run cloudvision doctor", file=sys.stderr)
+        return 1
+    games = _wanted(args, catalog.read((settings.grid, False)))
+    if not games:
+        return 1
+
+    began, state = time.perf_counter(), {"done": 0, "failed": 0}
+
+    def done(game, report, problem) -> None:
+        state["done"] += 1
+        if problem:
+            state["failed"] += 1
+            print(f"  {game.id} ({game.map}): {problem}")
+        elif state["done"] % 25 == 0:
+            left = estimate(began, state["done"], len(games))
+            print(f"  {state['done']} maps imported" + (f", about {left} left" if left else ""), flush=True)
+
+    before = import_many(games, settings.grid, Store(settings.data), done, args.again, args.workers)
+    print(f"{state['done'] - state['failed']} maps imported in {clock(time.perf_counter() - began)}, {before} were already there, {state['failed']} failed.")
+    return 1 if state["failed"] else 0
+
+
+def _build_map(args) -> int:
+    from concurrent.futures import ProcessPoolExecutor
+
+    from . import catalog
+    from .importer.bulk import clock, import_many, worker_count
+    from .maps import places
+    from .maps.build import build_maps
+    from .store import Store
+
+    settings = settings_module.load()
+    store, began = Store(settings.data), time.perf_counter()
+    failed = []
+
+    def imported(game, report, problem) -> None:
+        if problem:
+            failed.append(game.id)
+            print(f"  {game.id}: {problem}")
+
+    def built(name, check) -> None:
+        shape = f"3D on, heights right in {check['within30cm']:.0%}" if check["use3d"] else f"3D off, only {check['onFloor']:.0%} of the floor is known"
+        plans = f"{check['areaHit']:.0%} against {check['areaBase']:.0%}"
+        print(f"  {name}: {shape}. Plans {'on' if check['usePlans'] else 'off'}, areas point to the right site in {plans}.", flush=True)
+        if check["changedArea"] > 50:
+            print(f"    The floor changed in {check['changedArea']:.0f} m². This may be a new version of the map.")
+
+    todo = []
+    for folder, made_up in ((settings.grid, False), (settings.samples, True)):
+        games = catalog.read((folder, made_up)).usable(made_up=made_up)
+        todo.append((folder, [g for g in games if args.all or g.map in args.names]))
+    missing = set(args.names) - {g.map for _, games in todo for g in games}
+    if missing or not any(games for _, games in todo):
+        print(f"No matches on {', '.join(sorted(missing)) or 'any map'}. Say which map to build, such as haven, or use --all.", file=sys.stderr)
+        return 1
+    for folder, games in todo:
+        if not games:
+            continue
+        if folder == settings.grid and not places.download(store):
+            print("  The public list of place names could not be loaded, so places are called \"near A\".")
+        import_many(games, folder, store, imported, workers=args.workers)
+        with ProcessPoolExecutor(worker_count(args.workers)) as pool:
+            build_maps([g for g in games if g.id not in failed], folder, store, pool, built)
+    print(f"Done in {clock(time.perf_counter() - began)}.")
+    return 1 if failed else 0
+
+
+def _samples(args) -> int:
+    from .sample import make
+    from .store import Store
+
+    settings = settings_module.load()
+    began, progress = time.perf_counter(), make.Progress()
+    make.make(settings.samples, Store(settings.data), progress, args.again)
+    print(progress.problem or f"The made-up matches are ready ({time.perf_counter() - began:.0f} s).")
+    return 1 if progress.problem else 0
+
+
+def _wanted(args, found) -> list:
+    if args.all or args.map:
+        games = found.usable(args.map)
+        if not games:
+            print(f"No usable games on {args.map}. Maps: {', '.join(sorted({g.map for g in found.usable()}))}", file=sys.stderr)
+        return games
+    games = []
+    for wanted in args.ids:
+        hits = [g for g in found.games.values() if wanted in (g.id, g.series)]
+        if not hits:
+            print(f"No match with the ID {wanted}.", file=sys.stderr)
+        for g in hits:
+            if g.why_not:
+                print(f"{g.id} can't be opened: {g.why_not}", file=sys.stderr)
+            else:
+                games.append(g)
+    if not args.ids:
+        print("Say what to import: IDs, --map haven, or --all", file=sys.stderr)
+    return games
+

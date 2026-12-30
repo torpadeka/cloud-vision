@@ -1,0 +1,84 @@
+import type { Catalog, Job, Match, Round, Series, Status } from './data/types';
+
+/** Small made-up data for tests. */
+
+export const series = (id: string, change: Partial<Series> = {}): Series => ({
+  id,
+  date: '2026-01-02',
+  event: 'Cup',
+  stage: 'Final',
+  madeUp: false,
+  teams: [
+    { id: '1', name: 'Red' },
+    { id: '2', name: 'Blue' },
+  ],
+  games: [{ id: `${id}-1`, n: 1, map: 'haven', score: [13, 9], ready: false, whyNot: null }],
+  ...change,
+});
+
+export const catalog = (...all: Series[]): Catalog => ({
+  format: 1,
+  teams: {
+    '1': { name: 'Red', older: ['Old Red'], hint: '' },
+    '2': { name: 'Blue', older: [], hint: '' },
+    '3': { name: 'Twin', older: [], hint: '4 matches, 2025' },
+    '4': { name: 'Twin', older: [], hint: '9 matches, 2026' },
+  },
+  series: all,
+});
+
+export const round = (n: number, change: Partial<Round> = {}): Round => ({
+  id: `s1-1:${n}`,
+  n,
+  start: -30,
+  decided: 61.4,
+  end: 68.6,
+  winner: '1',
+  endReason: 'bombExploded',
+  teams: { '1': { side: 'attack', buy: 'gun', loadout: 21_000, money: 4000 }, '2': { side: 'defense', buy: 'low', loadout: 3000, money: 900 } },
+  gear: {},
+  positions: {},
+  casts: [],
+  kills: [],
+  revives: [],
+  damage: [],
+  plant: { t: 16.2, player: 'p1', pos: [0, 0] },
+  defuse: null,
+  ...change,
+});
+
+export const match = (change: Partial<Match> = {}): Match => ({
+  format: 1,
+  id: 's1-1',
+  seriesId: 's1',
+  number: 1,
+  map: 'haven',
+  date: '2026-01-02',
+  event: 'Cup',
+  madeUp: false,
+  bounds: null,
+  teams: [
+    { id: '2', name: 'Blue', score: 9 },
+    { id: '1', name: 'Red', score: 13 },
+  ],
+  players: [],
+  rounds: [round(1), round(2, { winner: '2', endReason: 'opponentEliminated', plant: null })],
+  ...change,
+});
+
+const DONE: Job = { state: 'done', progress: 1, problem: null };
+export const status = (change: Partial<Status> = {}): Status => ({ app: 'cloudvision', version: '0.1.0', hasGrid: true, howToGetGrid: null, samples: DONE, ...change });
+
+/** Answers requests from a list of paths. Anything else is a 404. */
+export function serve(files: Record<string, unknown>) {
+  const asked: string[] = [];
+  const answer = async (path: RequestInfo | URL, options?: RequestInit) => {
+    const key = `${options?.method === 'POST' ? 'POST ' : ''}${path}`;
+    asked.push(key);
+    let found = files[key];
+    if (typeof found === 'function') found = found();
+    if (found === undefined) return new Response('not found', { status: 404 });
+    return new Response(typeof found === 'string' ? found : JSON.stringify(found), { headers: { 'content-type': 'application/json' } });
+  };
+  return { answer, asked };
+}
