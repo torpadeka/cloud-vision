@@ -118,6 +118,65 @@ export interface SpikeEvent {
   pos: Spot | null;
 }
 
+/** The shape of a map. See src/cloudvision/maps/file.py. */
+export const MAP_FORMAT = 1;
+
+/**
+ * Lists with one value per square hold row after row: square (i, j) is at `i * size[1] + j`
+ * and starts at `origin + (i, j) * cell`. Null means that there is no floor.
+ */
+export interface MapFile {
+  format: number;
+  map: string;
+  madeUp: boolean;
+  games: number;
+  /** Side of a square in centimeters. */
+  cell: number;
+  origin: Spot;
+  size: [rows: number, columns: number];
+  /** Height of every square. */
+  floor: (number | null)[];
+  /** For every square, 0 if its height was measured, otherwise how many squares away it was copied from. */
+  guessed: number[];
+  /** Squares of a second floor. */
+  upper: [i: number, j: number, height: number][];
+  boxes: { corners: Spot[]; top: number; base: number }[];
+  /** Each outline comes before its holes. */
+  outline: Spot[][];
+  ledges: [x0: number, y0: number, x1: number, y1: number, high: number, low: number][];
+  sites: { name: string; pos: Spot }[];
+  areaNames: string[];
+  /** For every square, the attackers' area as a number in `areaNames`. */
+  areas: (number | null)[];
+  /** For every site, meters on foot from every square. */
+  walk: (number | null)[][];
+  check: MapCheck;
+}
+
+/** How the map did on games it was not built from. Shares go from 0 to 1. */
+export interface MapCheck {
+  heldBack: number;
+  onFloor: number;
+  within30cm: number;
+  guessedFloor: number;
+  guessedSeen: number;
+  changedArea: number;
+  use3d: boolean;
+  areaRounds: number;
+  areaHit: number;
+  areaBase: number;
+  areaLearned: number;
+  usePlans: boolean;
+}
+
+export interface Places {
+  format: number;
+  map: string;
+  names: string[];
+  /** For every square, a number in `names`, or -1. */
+  squares: number[];
+}
+
 /** What the importer could not find. */
 export interface Report {
   id: string;

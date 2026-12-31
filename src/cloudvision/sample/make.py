@@ -1,4 +1,4 @@
-"""Creates the made-up matches in the output folder when they are missing."""
+"""Creates the made-up matches and their map in the output folder when they are missing."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from pathlib import Path
 
 from ..catalog import read
 from ..importer.bulk import import_many
+from ..maps.build import build_maps
+from ..maps.file import FORMAT as MAP_FORMAT
 from ..store import Store
 from .arena import foundry
 from .grid_file import GridFile, write_table
@@ -57,7 +59,7 @@ def fixtures() -> list[Fixture]:
 
 
 def make(folder: Path, store: Store, progress: Progress, again: bool = False) -> None:
-    """Play and import all made-up matches. Does nothing if they are already there."""
+    """Play and import all made-up matches, then build their map. Does nothing if all of it is already there."""
     todo = fixtures()
     stamp = folder / "generator.txt"
     version = _version()
@@ -69,17 +71,21 @@ def make(folder: Path, store: Store, progress: Progress, again: bool = False) ->
             rows = _play_all(todo, folder, progress)
             write_table(folder / "meta" / "games.csv", [game for game, _ in rows])
             write_table(folder / "val" / "series.csv", [series for _, series in rows])
-        progress.share = 0.5
+        progress.share = 0.45
         problems = []
 
         def done(game, report, problem) -> None:
-            progress.share += 0.5 / len(todo)
+            progress.share += 0.45 / len(todo)
             if problem:
                 problems.append(f"{game.id}: {problem}")
 
-        import_many(read((folder, True)).usable(made_up=True), folder, store, done, again=not fresh, workers=_workers())
+        games = read((folder, True)).usable(made_up=True)
+        import_many(games, folder, store, done, again=not fresh, workers=_workers())
         if problems:
             raise OSError(problems[0])
+        if not fresh or not store.has_map(foundry().name, MAP_FORMAT):
+            with ProcessPoolExecutor(min(_workers(), len(todo))) as pool:
+                build_maps(games, folder, store, pool, lambda name, check: None)
         stamp.write_text(version)
     except OSError as error:
         progress.state, progress.problem = "failed", f"The made-up matches could not be created: {error}"
@@ -91,7 +97,7 @@ def _play_all(todo: list[Fixture], folder: Path, progress: Progress) -> list[tup
         jobs = {pool.submit(play, f, folder): f for f in todo}
         for job in as_completed(jobs):
             rows[jobs[job].series] = job.result()
-            progress.share += 0.5 / len(todo)
+            progress.share += 0.45 / len(todo)
     return [rows[f.series] for f in todo]
 
 
@@ -125,6 +131,8 @@ def _workers() -> int:
 
 
 def _version() -> str:
-    """Changes with the generator's code, so old made-up matches are replaced."""
-    code = b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in sorted(Path(__file__).parent.glob("*.py")))
+    """Changes with the code of the generator and the map builder, so old made-up matches and maps are replaced."""
+    here = Path(__file__).parent
+    files = [*sorted(here.glob("*.py")), *sorted((here.parent / "maps").glob("*.py"))]
+    code = b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in files)
     return hashlib.sha256(code).hexdigest()

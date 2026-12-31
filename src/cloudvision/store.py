@@ -45,17 +45,24 @@ class Store:
 
     def has_game(self, map_id: str, file_format: int) -> bool:
         """True if this map is imported in the current file format."""
-        path = self.game(map_id)
-        if not path.is_file():
-            return False
-        with path.open("rb") as file:
-            return file.read(40).startswith(b'{"format":%d,' % file_format)
+        return _starts_with_format(self.game(map_id), file_format)
+
+    def has_map(self, name: str, file_format: int) -> bool:
+        """True if the shape of this map is built in the current file format."""
+        return _starts_with_format(self.map(name), file_format)
 
     def games(self, file_format: int) -> set[str]:
         """IDs of all maps that can be opened right away."""
         folder = self.root / "games"
         names = [p.stem for p in folder.glob("*.json")] if folder.is_dir() else []
         return {name for name in names if self.has_game(name, file_format)}
+
+
+def _starts_with_format(path: Path, file_format: int) -> bool:
+    if not path.is_file():
+        return False
+    with path.open("rb") as file:
+        return file.read(40).startswith(b'{"format":%d,' % file_format)
 
 
 def read_json(path: Path) -> Any:
