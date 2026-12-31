@@ -33,7 +33,7 @@ In PyCharm, open the folder and pick **CloudVision** in the run menu. The other 
 
 The app can turn its counted facts into short text with any OpenAI-style service. It is optional. Without it, the app shows the facts' own sentences.
 
-Open **Settings** in the app and pick OpenRouter, a model on this PC (Ollama or LM Studio) or another address. The test on that page sends made-up facts and shows how many lines passed. For OpenRouter, the page lists only models with a fixed answer shape and zero storage, with their prices.
+Open **Settings** in the app and pick OpenRouter, a model on this PC (Ollama or LM Studio) or another address. The test on that page sends made-up facts and shows how many lines passed. For OpenRouter, the page lists only models with a fixed answer shape and zero storage, with their prices. We suggest Claude Haiku 5.5. If it gives no usable text, Claude Sonnet 5.6 writes it instead. Any other model you pick is never swapped.
 
 You can also copy `.env.example` to `.env` and fill in the `CLOUDVISION_AI_` values. What you save in the app wins over that file. `uv run cloudvision doctor` shows which one is in use.
 

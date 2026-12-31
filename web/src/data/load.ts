@@ -1,4 +1,4 @@
-import { type AiDraft, type AiModel, type AiStatus, type AiTest, type Catalog, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Report, type Status } from './types';
+import { type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Report, type Status } from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
 
@@ -82,7 +82,7 @@ export const saveAi = (draft: AiDraft) => askAi<AiStatus>('api/ai', 'PUT', isSta
 /** Drop what was saved in the app and use `.env` again. */
 export const dropSavedAi = () => askAi<AiStatus>('api/ai', 'DELETE', isStatus);
 
-export const loadAiModels = () => askAi<{ models: AiModel[] }>('api/ai/models', 'GET', (m) => Array.isArray(m.models));
+export const loadAiModels = () => askAi<AiModels>('api/ai/models', 'GET', (m) => Array.isArray(m.models));
 
 /** Test what was entered, before it is saved. A local model may need minutes, so the page sets no time limit. */
 export async function testAi(draft: AiDraft): Promise<TestRun> {

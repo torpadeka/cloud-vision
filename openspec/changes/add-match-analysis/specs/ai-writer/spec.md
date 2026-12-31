@@ -36,6 +36,17 @@ The system SHALL show the facts' own sentences when there is no account, no inte
 - **WHEN** no AI service is set up
 - **THEN** the page is complete, with a note that AI text is off
 
+### Requirement: Fallback for the suggested model
+If the suggested model on OpenRouter gives no usable text, the system SHALL ask the fallback model once under the same rules. It MUST NOT swap any other model the user picked.
+
+#### Scenario: The suggested model fails
+- **WHEN** Claude Haiku 5.5 is chosen and fails, or the checks remove all its lines
+- **THEN** Claude Sonnet 5.6 writes the text, and each line names it
+
+#### Scenario: Another model would not help
+- **WHEN** the key is wrong, the account has no credit or there is no internet
+- **THEN** no second model is asked
+
 ### Requirement: Saved and reused
 The system SHALL save each AI text and reuse it until its facts change.
 

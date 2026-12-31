@@ -1,4 +1,4 @@
-import type { AiModel, AiStatus, AiTest, Catalog, Job, MapFile, Match, Places, Round, Series, Status } from './data/types';
+import type { AiModels, AiStatus, AiTest, Catalog, Job, MapFile, Match, Places, Round, Series, Status } from './data/types';
 
 /** Small made-up data for tests. */
 
@@ -100,10 +100,14 @@ export const status = (change: Partial<Status> = {}): Status => ({ app: 'cloudvi
 export const aiOn: AiStatus = { on: true, kind: 'openrouter', service: 'OpenRouter', url: 'https://openrouter.ai/api/v1', model: 'maker/writer', hasKey: true, keyEnd: '1234', problem: null, source: 'env', inEnv: true };
 export const aiOff: AiStatus = { on: false, kind: 'off', service: null, url: null, model: null, hasKey: false, keyEnd: null, problem: null, source: null, inEnv: false };
 
-export const aiModels: AiModel[] = [
-  { id: 'maker/keeper', name: 'Keeper', input: 0.05, output: 0.4, mayKeep: true },
-  { id: 'maker/writer', name: 'Writer', input: 2, output: 10, mayKeep: false },
-];
+export const aiModels: AiModels = {
+  suggested: 'maker/writer',
+  fallback: 'maker/keeper',
+  models: [
+    { id: 'maker/keeper', name: 'Keeper', input: 0.05, output: 0.4, mayKeep: true },
+    { id: 'maker/writer', name: 'Writer', input: 2, output: 10, mayKeep: false },
+  ],
+};
 
 export const aiTest = (change: Partial<AiTest> = {}): AiTest => ({
   text: {

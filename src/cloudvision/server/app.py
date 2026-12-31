@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from .. import doctor
 from ..ai.choice import Choice, Draft
 from ..ai.models import NoList
-from ..ai.service import BadService, Off
+from ..ai.service import FALLBACK, SUGGESTED, BadService, Off
 from ..ai.writer import Writer
 from ..library import Library, as_dict
 from ..settings import Settings
@@ -138,7 +138,7 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
     def ai_models() -> dict:
         return {"models": [
             {"id": m.id, "name": m.name, "input": m.input, "output": m.output, "mayKeep": m.may_keep} for m in choice.models.that_fit()
-        ]}
+        ], "suggested": SUGGESTED, "fallback": FALLBACK}
 
     @app.post("/api/ai/test")
     def test_ai(draft: Draft | None = None) -> dict:

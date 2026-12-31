@@ -226,6 +226,14 @@ export interface AiDraft {
   key: string | null;
 }
 
+/** OpenRouter's models that fit, and the ones the app suggests. */
+export interface AiModels {
+  models: AiModel[];
+  suggested: string;
+  /** Writes if the suggested model gives no usable text. */
+  fallback: string;
+}
+
 /** A model on OpenRouter that fits the app. */
 export interface AiModel {
   id: string;

@@ -240,7 +240,7 @@ def test_only_fitting_models_are_listed_with_the_cheapest_fitting_price(world):
     assert world.client.get("/api/ai/models").json() == {"models": [
         {"id": "maker/keeper", "name": "Maker/Keeper", "input": 0.1, "output": 0.5, "mayKeep": True},
         {"id": "maker/writer", "name": "Maker/Writer", "input": 2, "output": 10, "mayKeep": False},
-    ]}
+    ], "suggested": "anthropic/claude-haiku-5.5", "fallback": "anthropic/claude-sonnet-5.6"}
     world.client.get("/api/ai/models")
     assert len(world.asked) == 2, "both lists, once"
     assert all("authorization" not in r.headers for r in world.asked)

@@ -57,13 +57,22 @@ class Writer:
         service = self.service  # the settings page can replace it at any time
         if isinstance(service, Off):
             return self.read(name, facts)
-        try:
-            answer = ask(service, facts, MAX_LINES, self.transport)
-        except NoText as failed:
-            return self._instead(name, facts, failed.problem)
-        lines, _ = _checked(answer, facts)
-        if not lines:
-            return self._instead(name, facts, ALL_REMOVED if answer.lines else NO_LINES)
+        problem = None  # of the chosen model, not of the fallback
+        for candidate in service.in_turn:
+            try:
+                answer = ask(candidate, facts, MAX_LINES, self.transport)
+            except NoText as failed:
+                problem = problem or failed.problem
+                if failed.another_may_help:
+                    continue
+                break
+            lines, _ = _checked(answer, facts)
+            if lines:
+                return self._save(name, facts, answer, lines)
+            problem = problem or (ALL_REMOVED if answer.lines else NO_LINES)
+        return self._instead(name, facts, problem)
+
+    def _save(self, name: str, facts: Sequence[Fact], answer: Answer, lines: tuple[Line, ...]) -> Text:
         write_json(self.store.text(name), {
             "format": FORMAT,
             "fingerprint": fingerprint(facts),
@@ -74,7 +83,10 @@ class Writer:
         return Text(lines)
 
     def test(self, service: Service | Off | None = None) -> Test:
-        """Send made-up facts, to this service if one is given, and report what came back. Saves nothing."""
+        """Send made-up facts, to this service if one is given, and report what came back. Saves nothing.
+
+        It asks only the chosen model, so a fallback never hides that this one fails.
+        """
         service = service or self.service
         if isinstance(service, Off):
             return Test(self.read("test", MADE_UP), 0, 0, 0.0, None)

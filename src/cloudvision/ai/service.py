@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from urllib.parse import urlsplit
 
 URL, MODEL, KEY = "CLOUDVISION_AI_URL", "CLOUDVISION_AI_MODEL", "CLOUDVISION_AI_KEY"
+SUGGESTED, FALLBACK = "anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5.6"
+"""On OpenRouter. The fallback writes only when the suggested model was chosen and gave no usable text."""
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 
@@ -28,6 +30,11 @@ class Service:
     @property
     def is_openrouter(self) -> bool:
         return self.host == "openrouter.ai" or self.host.endswith(".openrouter.ai")
+
+    @property
+    def in_turn(self) -> tuple[Service, ...]:
+        """This service, then the one to ask if it gives no usable text. Any other choice is never swapped."""
+        return (self, replace(self, model=FALLBACK)) if self.is_openrouter and self.model == SUGGESTED else (self,)
 
     @property
     def kind(self) -> str:

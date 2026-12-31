@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const SERVER = { 'data/catalog.json': catalog(series('s1')), 'api/status': status(), 'api/ai': aiOn, 'api/ai/models': { models: aiModels } };
+const SERVER = { 'data/catalog.json': catalog(series('s1')), 'api/status': status(), 'api/ai': aiOn, 'api/ai/models': aiModels };
 
 function open(files: Record<string, unknown>, hash = '#/settings') {
   window.location.hash = hash;
@@ -84,6 +84,17 @@ it('sets up OpenRouter with a key and a model from the list', async () => {
   expect(put.sent).toEqual([{ kind: 'openrouter', url: 'https://openrouter.ai/api/v1', model: 'maker/writer', key: 'test-key-1234' }]);
   expect(screen.getByText('Saved in the app')).toBeTruthy();
   expect(field('Key').value).toBe('');
+});
+
+it('puts the suggested model first and names its fallback', async () => {
+  open({ ...SERVER, 'api/ai': aiOff });
+  await pick('OpenRouter');
+  const first = (await screen.findAllByRole('button', { name: /maker\// }))[0]!;
+  expect(first.textContent).toContain('Suggested');
+  expect(screen.queryByText(/writes it instead/)).toBeNull();
+  fireEvent.click(first);
+  expect(field('Model').value).toBe('maker/writer');
+  expect(screen.getByText(/Keeper writes it instead/)).toBeTruthy();
 });
 
 it('fills in the address of a local model and asks for no key', async () => {
