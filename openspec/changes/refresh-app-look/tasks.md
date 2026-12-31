@@ -1,7 +1,7 @@
 ## 1. Agree
 
 - [ ] 1.1 The team looks at the mockup and agrees to the new look
-- [ ] 1.2 Draw the missing pages: Lineups, Utility, heatmap, Settings, player plan and the map switch in a match with more than one map, with their empty, loading, error and turned-off states
+- [x] 1.2 Draw the missing pages: Lineups, Utility, heatmap, Settings, player plan and the map switch in a match with more than one map, with their empty, loading, error and turned-off states
 
 ## 2. Base
 

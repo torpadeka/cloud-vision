@@ -24,6 +24,10 @@ Blue and orange MUST only stand for the two teams. Buttons, links and selections
 - **WHEN** a page is viewed in grayscale
 - **THEN** circles and squares, letters and names still tell the teams apart
 
+#### Scenario: Heatmap
+- **WHEN** a heatmap is shown
+- **THEN** it uses the text color in steps of strength, and its legend says how many each step stands for
+
 ### Requirement: Same navigation on every page
 The system SHALL show one navigation bar on every page: Matches, Scouting and Settings, plus Summary, Replay, Lineups and Utility while a match is open. The current page is marked. Where space is short, Settings MAY be an icon with its name as a label for screen readers. On a phone the bar scrolls sideways.
 
@@ -93,7 +97,15 @@ A count that opens rounds SHALL be bold and underlined on every page. An estimat
 - **THEN** the same place says why there is no AI text, without a link to Settings, and the rest of the page is complete
 
 ### Requirement: Empty, loading and error states
-Every page SHALL have a state for no data, loading and errors, each with a next step.
+Every page SHALL have a state for no data, loading and errors. Empty and error states SHALL offer a next step. When only a part of a page is missing, the rest MUST stay usable, and one sentence in the place of that part SHALL say why.
+
+#### Scenario: Only a part is missing
+- **WHEN** 3D is turned off for a map
+- **THEN** the replay and the flat heatmap still work, and the place for 3D says why it is off
+
+#### Scenario: One of several games can't be read
+- **WHEN** one of four chosen games is damaged
+- **THEN** the page counts the other three, says which game is missing and offers to import it again
 
 #### Scenario: Nothing found
 - **WHEN** a search finds no matches
