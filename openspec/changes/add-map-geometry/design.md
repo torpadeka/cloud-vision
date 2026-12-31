@@ -14,6 +14,63 @@ I tested this method on the real files before writing the plan.
 - Haven's hand-drawn areas score 66%. Always guessing the most common site gives 41%, 41% and 53%.
 - Using only "nearest site on foot" for attackers failed: 37% on Haven.
 
+## Results on the real matches
+
+Measured on 31 December 2026 with all 1,983 usable maps. `uv run cloudvision build-map --all` stores these numbers in the map files, except the minimap column. `tests/test_real_maps.py` checks the limits.
+
+**Shape.** Each map was built from 80% of its matches and tested on the other 20%.
+
+| Map | Matches | Positions tested | Not on measured floor | More than 30 cm off | On measured floor | Within 30 cm | On the exact square | Overlap with the minimap | 3D |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Abyss | 52 | 13,575 | 98 | 227 | 99.3% | 98.3% | 86.5% | 90% | pass |
+| Ascent | 184 | 40,638 | 38 | 524 | 99.9% | 98.7% | 97.2% | 96% | pass |
+| Bind | 127 | 25,396 | 63 | 188 | 99.8% | 99.3% | 94.5% | 86% | pass |
+| Breeze | 73 | 14,189 | 94 | 96 | 99.3% | 99.3% | 85.3% | 95% | pass |
+| Corrode | 78 | 18,434 | 99 | 129 | 99.5% | 99.3% | 90.3% | 90% | pass |
+| Fracture | 92 | 17,802 | 32 | 227 | 99.8% | 98.7% | 93.8% | 94% | pass |
+| Haven | 396 | 93,516 | 19 | 547 | over 99.9% | 99.4% | 99.4% | 95.6% | pass |
+| Icebox | 115 | 23,695 | 115 | 550 | 99.5% | 97.7% | 92.4% | 94% | pass |
+| Lotus | 330 | 76,610 | 20 | 509 | over 99.9% | 99.3% | 99.3% | 94% | pass |
+| Pearl | 174 | 41,489 | 22 | 247 | 99.9% | 99.4% | 98.1% | 96% | pass |
+| Split | 221 | 47,552 | 22 | 291 | over 99.9% | 99.4% | 98.6% | 96% | pass |
+| Sunset | 138 | 32,422 | 45 | 199 | 99.9% | 99.4% | 97.3% | 97% | pass |
+| Summit | 3 | 1,153 | 586 | 3 | 49.2% | 99.5% | 15.4% | 85% | fail, too few matches |
+
+- **"On measured floor" includes the squares right next to a measured one.** A position on a square nobody stood on before still counts if a neighbor was measured. Without that help, Abyss (86.5%) and Breeze (85.3%) would miss the 90% limit. The limit stays on the first number, and the map file holds both.
+- About 10% of the positions are left out, because the player was jumping or falling.
+- Two other random splits changed no result. The biggest change was 0.4 points for "within 30 cm", on Icebox.
+- Heights that changed between older and newer matches cover at most 1.5 square meters per map, so no map needs to be split by version.
+- Overlap is the shared area divided by the area of both together. Only Haven has a limit, 95%. Bind's minimap also shows the teleporter routes, which are not floor.
+
+**Areas.** Learned on the oldest 70% of matches, tested on the newest 30%. Plans need 10 points more than the most common site.
+
+| Map | Rounds | Right site | Most common site | Plans and tips |
+| --- | --- | --- | --- | --- |
+| Abyss | 100 | 78.0% | 50.6% | pass |
+| Ascent | 319 | 76.2% | 52.4% | pass |
+| Bind | 247 | 68.8% | 59.0% | fail, 9.8 points |
+| Breeze | 154 | 77.3% | 61.4% | pass |
+| Corrode | 142 | 75.4% | 53.2% | pass |
+| Fracture | 242 | 75.6% | 53.6% | pass |
+| Haven | 832 | 67.1% | 41.2% | pass |
+| Icebox | 308 | 77.3% | 57.9% | pass |
+| Lotus | 797 | 59.2% | 41.2% | pass |
+| Pearl | 359 | 81.1% | 52.5% | pass |
+| Split | 515 | 72.2% | 53.5% | pass |
+| Sunset | 265 | 71.7% | 55.1% | pass |
+| Summit | 2 | not enough rounds | 53.8% | fail |
+
+- Bind misses the limit by 0.2 points. That is less than one round, but the limit was set before the test, so plans stay off there.
+- On Haven, learned areas score 63.5% against 67.1% for the hand-drawn ones. That is 3.6 points apart, and 5 are allowed.
+- Haven and Lotus have 3 sites, the others 2. The lost rounds of the six FlyQuest Red games match exactly.
+
+**Found on the way.** 643 of the 882 plants on Haven's B site were named after C Window or Mid Courtyard. The public list puts "B Site" on top of the high block in the middle of the site, and the climb made a window 21 m away look closer. Names now count the easier way, up or down. After that, every plant on Haven is named after its own site, and `tests/test_real_maps.py` checks all 12 maps.
+
+**For the player who looks over the pictures** (`uv run cloudvision map-pictures`):
+- Abyss has no outer walls, so its edge is ragged. The thin branches above A Lobby are most likely players who fell off.
+- Corrode differs from the current minimap west of A and B. Players stood there, so the minimap may show another version of the map.
+- The striped parts of Icebox and Abyss are guessed.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -52,6 +109,8 @@ I tested this method on the real files before writing the plan.
 **Learned areas for attackers.** For each 50 cm square, compare how often players standing there 10 seconds in went on to plant at each site with how common that site is overall. Smooth over about 2 m. The square belongs to a site when that ratio is 1.15 or more, otherwise it is "between".
 
 **Nearest site on foot for defenders**, if it is at least 5 m closer than the next one. Otherwise "between". This gives the same area as Haven's hand-drawn boxes for 71% of defender positions.
+
+**Names count the easier way.** The distance to a place is the shorter of the way there and the way back, because some places in the public list lie on top of a block. Alternative: only the way there, which named Haven's B plants after a window on C.
 
 **Haven keeps the hand-drawn areas**, because section 14.6 counts depend on them. Learned areas are used on every other map, and on Haven only for the comparison test.
 
