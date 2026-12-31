@@ -46,7 +46,13 @@ Alternative: only our own drawing, which looks unfamiliar and misses small crate
 
 **The address holds the view:** `#/match/<mapId>/round/<n>?t=21.3&sel=c12`. Back, reload and copy all work, also without a server.
 
-**Ability types** are `smoke`, `damage`, `flash`, `stun`, `recon`, `trap`, `wall`, `move`, `heal`, `ultimate` and `other`. They live in one JSON file in the repo. My suggestion for all 111 is in `abilities.md` in this folder, and a player on the team reviews it first. Alternative: Riot's ability icons, which we avoid. Marks use our own shapes plus the agent's letter.
+**Ability types** are `smoke`, `damage`, `flash`, `stun`, `recon`, `trap`, `wall`, `move`, `heal`, `ultimate` and `other`. They live in one JSON file in the repo. My suggestion for all 111 is in `abilities.md` in this folder, and a player on the team reviews it first. Marks use our own shapes plus the agent's letter.
+
+**Riot's ability icons** are shown as well. The team decided this on 31 December 2026, because coaches and players recognize them at once. They come from valorant-api.com like the minimaps, and Cascade, which left the game, from the VALORANT wiki. They stay in the output folder. On the map, the icon lies on the side away from the aim, so nobody takes it for a landing. Alternative: only our own shapes, which say the type but not which ability it was. They remain for new abilities and for where the icons are missing.
+
+**Utility on the map** stays for 5 seconds after the cast. That is our choice and not how long the ability lasts, which the data does not say. The sign is larger than a player's dot, so its shape and arrow show while the player still stands there. The arrow has one fixed length for the same reason.
+
+**A clicked event has its own place in the clock,** next to the chosen player. The time alone is not enough to mark both players: in our matches, 1,132 kills share their exact time with another kill of the same round. About 3% of all casts come more than 30 seconds before the barriers drop. The event list can go there, even though the bar starts later.
 
 **Colors** are the prototype's: blue circles for the first team, warm squares for the other, always with the agent's letter.
 

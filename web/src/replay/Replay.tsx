@@ -1,10 +1,12 @@
 import { type MouseEvent, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { Match, Round } from '../data/types';
 import { countdown, HOW, mapName } from '../data/words';
-import { Message } from '../ui/parts';
+import { Choice, Message } from '../ui/parts';
 import { toMatch, toRound } from '../ui/route';
+import { useIcons } from './AbilityIcon';
 import { useClock } from './clock';
 import { Controls, jump } from './Controls';
+import { EventList } from './EventList';
 import { letters } from './letters';
 import { type Site, tell } from './moments';
 import './replay.css';
@@ -35,6 +37,7 @@ export function Replay(props: Props) {
 }
 
 const NO_SITES: Site[] = [];
+const PANELS = [{ value: 'players' as const, label: 'Players' }, { value: 'events' as const, label: 'Events' }];
 
 /** Riot's own words, with our name in them. */
 const NOTICE =
@@ -51,7 +54,9 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
   // Until the clock has moved to this round, its time belongs to another one.
   const time = useClock((c) => (c.match === match.id && c.round === round.n ? c.time : 0));
   const [pointed, setPointed] = useState<string | null>(null);
+  const [panel, setPanel] = useState<'players' | 'events'>('players');
   const flat = useFlatMap(mapFile, match.madeUp);
+  const icons = useIcons();
   const teams = useMemo(() => match.teams.map((t) => t.id).sort((a, b) => order.indexOf(a) - order.indexOf(b)), [match, order]);
   const marks = useMemo(() => letters(match.players), [match]);
   const shown = stateAt(match, round, time);
@@ -60,6 +65,7 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
   const team = (id: string) => match.teams.find((t) => t.id === id);
   const at = match.rounds.indexOf(round);
   const [before, after] = [match.rounds[at - 1], match.rounds[at + 1]];
+  const pictures = flat?.minimap ? (icons.size ? 'minimap and the ability icons belong' : 'minimap belongs') : icons.size ? 'ability icons belong' : null;
   const noPositions = !Object.values(round.positions).some((samples) => samples.length);
 
   return (
@@ -103,7 +109,7 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
         </p>
       </div>
       {flat ? (
-        <Stage match={match} round={round} shown={shown} flat={flat} teams={teams} letters={marks} pointed={pointed} onPoint={setPointed} />
+        <Stage match={match} round={round} shown={shown} flat={flat} teams={teams} letters={marks} icons={icons} pointed={pointed} onPoint={setPointed} />
       ) : (
         <div className="stage" />
       )}
@@ -121,16 +127,23 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
           </p>
         )}
         <p>
-          Match data by GRID.{flat?.minimap && ' The minimap belongs to Riot Games.'} This project is not endorsed by Riot Games.
+          Match data by GRID.{pictures && ` The ${pictures} to Riot Games.`} This project is not endorsed by Riot Games.
         </p>
-        {flat?.minimap && (
+        {pictures && (
           <details>
             <summary>Riot's notice</summary>
             <p>{NOTICE}</p>
           </details>
         )}
       </div>
-      <Teams match={match} round={round} shown={shown} teams={teams} letters={marks} onPoint={setPointed} />
+      <div className="side">
+        <Choice label="Next to the map" options={PANELS} value={panel} onChange={setPanel} />
+        {panel === 'players' ? (
+          <Teams match={match} round={round} shown={shown} teams={teams} letters={marks} onPoint={setPointed} />
+        ) : (
+          <EventList match={match} round={round} time={time} teams={teams} sites={sites} icons={icons} />
+        )}
+      </div>
       <Controls match={match} round={round} time={time} teams={teams} sites={sites} />
     </div>
   );

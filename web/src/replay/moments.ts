@@ -1,5 +1,6 @@
+import { toolName } from '../data/abilities';
 import type { Kill, Match, Round, Spot } from '../data/types';
-import { HOW, nameOf } from '../data/words';
+import { HOW } from '../data/words';
 
 /** Something that happened at one exact time. */
 export type Moment =
@@ -48,7 +49,7 @@ export function tell(moment: Moment, match: Match, round: Round, sites: Site[] =
     case 'kill': {
       const { killer, victim, kind, pos, killerPos } = moment.kill;
       const far = metersApart(pos, killerPos);
-      const tool = moment.kill.with && nameOf(moment.kill.with);
+      const tool = moment.kill.with && toolName(moment.kill.with);
       if (kind === 'self') return { text: `${name(victim)} died without an enemy`, more: tool ?? '' };
       const more = [tool, far !== null && `${far} m`].filter(Boolean).join(', ');
       return { text: `${name(killer)} killed ${kind === 'team' ? 'their teammate ' : ''}${name(victim)}`, more };

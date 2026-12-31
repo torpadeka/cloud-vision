@@ -27,6 +27,7 @@ class Feed:
         self.sides = {RED: "attacker", BLUE: "defender"}
         self.loadout = {RED: 20_000, BLUE: 20_000}
         self.extra: list[dict] = []
+        self.abilities = ["recon-bolt"]
         self.count = 0
 
     @staticmethod
@@ -53,7 +54,7 @@ class Feed:
                 row |= {
                     "participationStatus": "active", "character": {"id": "sova", "name": "sova"}, "alive": True,
                     "inventory": {"items": [{"id": "melee"}, {"id": "vandal"}, {"id": "heavyshield"}]},
-                    "abilities": [{"id": "recon-bolt", "charges": 1, "ready": True}],
+                    "abilities": [{"id": a, "charges": 1, "ready": True} for a in self.abilities],
                 }
             return row
 

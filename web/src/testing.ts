@@ -1,5 +1,5 @@
 import {
-  type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Round, type Series, type Status,
+  type AiModels, type AiStatus, type AiTest, type Cast, type Catalog, type Drawing, DRAWING_FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Round, type Series, type Status,
 } from './data/types';
 
 /** Small made-up data for tests. */
@@ -111,6 +111,10 @@ export const played = (n = 1, change: Partial<Round> = {}): Round =>
     end: 82,
     ...change,
   });
+
+export const cast = (id: string, t: number, player: string, ability: string | null, change: Partial<Cast> = {}): Cast => ({
+  id, t, player, ability, slot: 'ABILITY_1', pos: [1000, 1000, 0], view: [1, 0, 0], velocity: [0, 0, 0], precision: 'good', ...change,
+});
 
 const player = (id: string, team: string, agent: string) => ({ id, name: id, team, agent });
 export const players = [player('ann', '1', 'sova'), player('dan', '1', 'sage'), player('bob', '2', 'jett'), player('cat', '2', 'omen')];

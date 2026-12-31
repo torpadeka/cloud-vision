@@ -1,4 +1,4 @@
-"""Stops licensed match data, Riot's minimaps and API keys from being committed.
+"""Stops licensed match data, Riot's pictures and API keys from being committed.
 
 Runs before every commit (see `.githooks/pre-commit`) and only uses the standard
 library, so it stays fast.
@@ -18,6 +18,7 @@ DATA_ENDINGS = {
     ".zst", ".jsonl", ".ndjson", ".npz", ".npy", ".pkl", ".pickle", ".joblib", ".parquet",
     ".feather", ".arrow", ".sqlite", ".sqlite3", ".db", ".duckdb", ".onnx",
 }
+PICTURE_FOLDERS = {"minimaps", "ability-icons"}
 DATA_FOLDERS = {"prototype", "stl-hackathon-2026-grid-starter", "cloudvision-data", "sample-grid"}
 
 # Names that only appear in GRID files, or in files made from them.
@@ -52,15 +53,15 @@ class Problem:
     reason: str
 
 
-def check_file(path: str, content: bytes, minimaps: Set[bytes] = frozenset()) -> str | None:
-    """Say why this file must not be committed, or None if it is fine. `minimaps` are hashes of Riot's images."""
+def check_file(path: str, content: bytes, pictures: Set[bytes] = frozenset()) -> str | None:
+    """Say why this file must not be committed, or None if it is fine. `pictures` are hashes of Riot's images."""
     p = PurePosixPath(path)
     folders = {part.lower() for part in p.parts[:-1]}
     endings = {s.lower() for s in p.suffixes}
     if folders & DATA_FOLDERS:
         return "it is in a folder that holds licensed match data"
-    if "minimaps" in folders or (minimaps and _hash(content) in minimaps):
-        return "it is one of Riot's minimaps, and Riot has not allowed us to publish them"
+    if folders & PICTURE_FOLDERS or (pictures and _hash(content) in pictures):
+        return "it is one of Riot's pictures, and Riot has not allowed us to publish them"
     if endings & DATA_ENDINGS:
         return "this file type can hold match data or a trained model"
     if p.name.lower().startswith(".env") and p.name != ".env.example":
@@ -98,22 +99,22 @@ def _match_content(content: bytes) -> str | None:
     return None
 
 
-def check_staged(project: Path, minimaps: Path | None = None) -> list[Problem]:
-    """Check what is about to be committed. `minimaps` is the folder with the downloaded images."""
-    return _check(project, minimaps, "diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z")
+def check_staged(project: Path, *pictures: Path) -> list[Problem]:
+    """Check what is about to be committed. `pictures` are the folders with the downloaded images."""
+    return _check(project, pictures, "diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z")
 
 
-def check_tracked(project: Path, minimaps: Path | None = None) -> list[Problem]:
+def check_tracked(project: Path, *pictures: Path) -> list[Problem]:
     """Check every file git knows. Used before a release."""
-    return _check(project, minimaps, "ls-files", "-z")
+    return _check(project, pictures, "ls-files", "-z")
 
 
 def _hash(content: bytes) -> bytes:
     return hashlib.sha256(content).digest()
 
 
-def _check(project: Path, minimaps: Path | None, *list_files: str) -> list[Problem]:
-    known = {_hash(image.read_bytes()) for image in minimaps.glob("*.png")} if minimaps else set()
+def _check(project: Path, pictures: tuple[Path, ...], *list_files: str) -> list[Problem]:
+    known = {_hash(image.read_bytes()) for folder in pictures for image in folder.glob("*.png")}
     paths = [p.decode() for p in _git(project, *list_files).split(b"\0") if p]
     return [Problem(path, reason) for path, content in _staged_content(project, paths) if (reason := check_file(path, content, known))]
 

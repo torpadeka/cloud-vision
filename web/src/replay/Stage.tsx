@@ -1,7 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Kill, Match, Round } from '../data/types';
+import { abilityOf } from '../data/abilities';
+import type { Cast, Kill, Match, Round } from '../data/types';
 import { mapName } from '../data/words';
+import { Badge, type Icons } from './AbilityIcon';
+import { Aim, behind, CastShape } from './CastMark';
 import { useClock } from './clock';
+import { aimOf, describeCast, killId } from './events';
 import { MapBack } from './MapBack';
 import { describe } from './say';
 import type { Shown } from './state';
@@ -17,13 +21,14 @@ interface Props {
   /** IDs of the two teams, circles first. */
   teams: string[];
   letters: Record<string, string>;
+  icons: Icons;
   /** The player that is pointed at, here or in the list. */
   pointed: string | null;
   onPoint: (player: string | null) => void;
 }
 
 /** The map with everything that is on it at this moment. */
-export function Stage({ match, round, shown, flat, teams, letters, pointed, onPoint }: Props) {
+export function Stage({ match, round, shown, flat, teams, letters, icons, pointed, onPoint }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
   useLayoutEffect(() => {
@@ -39,34 +44,89 @@ export function Stage({ match, round, shown, flat, teams, letters, pointed, onPo
   }, []);
   const view = useMemo(() => fit(boundsOf(flat.drawing, flat.minimap?.place ?? null, match), size.width, size.height), [flat, match, size]);
 
-  const { selected, select } = useClock();
+  const { selected, select, event, show } = useClock();
+  const [over, setOver] = useState<Cast | null>(null);
+  const casts = shown.casts.filter((c) => c.pos && onMap([c.pos[0], c.pos[1]]));
+  // A sign that disappears under the pointer never says that the pointer left.
+  if (over && !casts.includes(over)) setOver(null);
+  const card = casts.find((c) => c === over) ?? (pointed ? undefined : casts.find((c) => c.id === event));
+  const onTop = casts.filter((c) => c !== card).concat(card ?? []);
+  const kill = shown.kills.find((k) => killId(round, k) === event);
   const named = pointed ?? selected;
   const label = shown.players.find((p) => p.player.id === named);
-  // The named player lies on top of the others.
-  const order = shown.players.filter((p) => p !== label).concat(label ?? []);
+  const isNamed = (id: string) => id === named || id === kill?.killer || id === kill?.victim;
+  // Named players and utility lie on top of the others.
+  const order = [...shown.players].sort((a, b) => Number(isNamed(a.player.id)) - Number(isNamed(b.player.id)));
   const shape = (team: string) => (team === teams[0] ? 'one' : 'two');
 
   return (
     <div ref={box} className="stage" role="group" aria-label={`Map of ${mapName(match.map)}`}>
       <MapBack flat={flat} view={view} />
       <svg className="marks" width={size.width} height={size.height}>
+        {onTop.map(used)}
         {order.filter((p) => p.died !== null).map(mark)}
         {shown.spike?.pos && <Spike state={shown.spike.state} at={view.at(shown.spike.pos)} />}
         {shown.kills.map((k) => (
           <Shot key={`${k.t} ${k.victim}`} kill={k} view={view} team={shape(match.players.find((p) => p.id === k.killer)?.team ?? '')} />
         ))}
         {order.filter((p) => p.died === null).map(mark)}
+        {onTop.map(badge)}
       </svg>
-      {label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}
+      {card?.pos && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={aimOf(card) ? 50 : 30} {...describeCast(card, match)} />}
+      {!card && label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}
     </div>
   );
+
+  /** The icons lie on top of the players, because that is what a coach looks for. */
+  function badge(cast: Cast) {
+    if (!cast.pos || !cast.ability || !icons.has(cast.ability)) return null;
+    const [x, y] = view.at([cast.pos[0], cast.pos[1]]);
+    const [dx, dy] = behind(aimOf(cast));
+    return (
+      <g
+        key={cast.id}
+        className={cast === card ? 'icon named' : 'icon'}
+        transform={`translate(${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)})`}
+        aria-hidden="true"
+        onPointerEnter={() => setOver(cast)}
+        onPointerLeave={() => setOver(null)}
+        onClick={() => show(cast.t, cast.id)}
+      >
+        <Badge ability={cast.ability} team={shape(match.players.find((p) => p.id === cast.player)?.team ?? '')} />
+      </g>
+    );
+  }
+
+  function used(cast: Cast) {
+    if (!cast.pos) return null;
+    const [x, y] = view.at([cast.pos[0], cast.pos[1]]);
+    const team = shape(match.players.find((p) => p.id === cast.player)?.team ?? '');
+    const about = describeCast(cast, match);
+    return (
+      // The event list does the same with the keyboard.
+      <g
+        key={cast.id}
+        className={`cast ${team}${cast === card ? ' named' : ''}`}
+        transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
+        data-cast={cast.id}
+        role="img"
+        aria-label={`${about.title}. ${about.state}`}
+        onPointerEnter={() => setOver(cast)}
+        onPointerLeave={() => setOver(null)}
+        onClick={() => show(cast.t, cast.id)}
+      >
+        <Aim view={aimOf(cast)} />
+        <CastShape type={abilityOf(cast.ability).type} team={team} letter={letters[cast.player] ?? ''} />
+      </g>
+    );
+  }
 
   function mark(p: Shown['players'][number]) {
     if (p.where.kind === 'none') return null;
     const { id, team } = p.player;
     const [x, y] = view.at(p.where.pos);
     const about = describe(p, match, round, flat.drawing?.sites);
-    const classes = ['mark', shape(team), p.died !== null && 'dead', p.faded && 'faded', id === named && 'named'].filter(Boolean).join(' ');
+    const classes = ['mark', shape(team), p.died !== null && 'dead', p.faded && 'faded', isNamed(id) && 'named'].filter(Boolean).join(' ');
     return (
       // The list of players does the same with the keyboard.
       <g
@@ -133,10 +193,10 @@ function Shot({ kill, view, team }: { kill: Kill; view: View; team: Shape }) {
   return <path className={`shot ${team}`} d={`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`} />;
 }
 
-function Tip({ at: [x, y], view, title, state }: { at: [number, number]; view: View; title: string; state: string }) {
+function Tip({ at: [x, y], view, title, state, beside = 20 }: { at: [number, number]; view: View; title: string; state: string; beside?: number }) {
   // On the side of the mark where there is room.
   const left = x > view.width / 2;
-  const style = { top: Math.min(Math.max(y, 34), view.height - 34), ...(left ? { right: view.width - x + 20 } : { left: x + 20 }) };
+  const style = { top: Math.min(Math.max(y, 34), view.height - 34), ...(left ? { right: view.width - x + beside } : { left: x + beside }) };
   return (
     <div className="tip" style={style} aria-hidden="true">
       <b>{title}</b>

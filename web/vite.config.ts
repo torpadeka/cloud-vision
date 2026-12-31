@@ -7,6 +7,7 @@ export default defineConfig({
   // Relative paths, so the built page also works in a subfolder of any web server.
   base: './',
   plugins: [react()],
-  server: { proxy: { '/api': server, '/data': server } },
+  // The ability list lies next to the Python code, which reads it too.
+  server: { proxy: { '/api': server, '/data': server }, fs: { allow: ['.', '../src/cloudvision/abilities.json'] } },
   test: { environment: 'jsdom' },
 });
