@@ -75,6 +75,18 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
             raise HTTPException(404)
         return FileResponse(library.store.report(name), media_type="application/json", headers=FRESH)
 
+    @app.get("/data/maps/{name}.json")
+    def read_map(name: str) -> FileResponse:
+        if not SAFE_ID.fullmatch(name) or not library.has_map(name):
+            raise HTTPException(404)
+        return FileResponse(library.store.map(name), media_type="application/json", headers=FRESH)
+
+    @app.get("/data/places/{name}.json")
+    def read_places(name: str) -> FileResponse:
+        if not SAFE_ID.fullmatch(name) or not library.store.places(name).is_file():
+            raise HTTPException(404)
+        return FileResponse(library.store.places(name), media_type="application/json", headers=FRESH)
+
     @app.post("/api/games/{name}/import", status_code=202)
     def start_import(name: str) -> dict:
         return as_dict(library.start_import(name))

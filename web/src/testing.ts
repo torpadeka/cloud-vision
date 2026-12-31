@@ -1,4 +1,4 @@
-import type { AiStatus, AiTest, Catalog, Job, Match, Round, Series, Status } from './data/types';
+import type { AiStatus, AiTest, Catalog, Job, MapFile, Match, Places, Round, Series, Status } from './data/types';
 
 /** Small made-up data for tests. */
 
@@ -65,6 +65,34 @@ export const match = (change: Partial<Match> = {}): Match => ({
   rounds: [round(1), round(2, { winner: '2', endReason: 'opponentEliminated', plant: null })],
   ...change,
 });
+
+/** Two squares of floor and one without. */
+export const mapFile = (change: Partial<MapFile> = {}): MapFile => ({
+  format: 1,
+  map: 'foundry',
+  madeUp: true,
+  games: 8,
+  cell: 50,
+  origin: [0, 0],
+  size: [1, 3],
+  floor: [0, 20, null],
+  guessed: [0, 1, 0],
+  upper: [],
+  boxes: [],
+  outline: [[[0, 0], [50, 0], [50, 100], [0, 100]]],
+  ledges: [],
+  sites: [{ name: 'A', pos: [25, 25] }],
+  areaNames: ['between', 'A'],
+  areas: [1, 0, null],
+  walk: [[0, 1, null]],
+  check: {
+    heldBack: 10, onFloor: 1, within30cm: 0.97, guessedFloor: 0.5, guessedSeen: 0, changedArea: 0, use3d: true,
+    areaRounds: 40, areaHit: 0.8, areaBase: 0.5, areaLearned: 0.8, usePlans: true,
+  },
+  ...change,
+});
+
+export const places = (change: Partial<Places> = {}): Places => ({ format: 1, map: 'foundry', names: ['A Lobby'], squares: [0, 0, -1], ...change });
 
 const DONE: Job = { state: 'done', progress: 1, problem: null };
 export const status = (change: Partial<Status> = {}): Status => ({ app: 'cloudvision', version: '0.1.0', hasGrid: true, howToGetGrid: null, samples: DONE, ...change });

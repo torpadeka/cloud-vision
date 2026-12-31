@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from . import catalog
 from .catalog import Game
 from .importer.build import FORMAT, ImportFailed, import_map
+from .maps.file import FORMAT as MAP_FORMAT
 from .sample import make as sample
 from .settings import Settings
 from .store import Store
@@ -42,6 +43,9 @@ class Library:
 
     def is_ready(self, map_id: str) -> bool:
         return self.store.has_game(map_id, FORMAT)
+
+    def has_map(self, name: str) -> bool:
+        return self.store.has_map(name, MAP_FORMAT)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""
@@ -78,7 +82,7 @@ class Library:
             job.progress, job.state = 1.0, "done"
 
     def make_samples(self) -> None:
-        """Create and import the made-up matches if they are missing. Runs in the background."""
+        """Create the made-up matches and their map if they are missing. Runs in the background."""
 
         def run() -> None:
             sample.make(self.settings.samples, self.store, self.samples)

@@ -29,7 +29,7 @@ I tested this method on the real files before writing the plan.
 
 **Build a height map from positions.** Alternatives: hand-built blocks as in the prototype (one site took a lot of work), and game files or community 3D models (no permission).
 
-1. Keep caster frames that stand on the ground: `|vz| <= max(5, 0.75 * horizontal speed)`, in cm/s.
+1. Keep caster frames that stand on the ground: `|vz| < 5`, in cm/s. The game records no vertical speed for a walking player, not even on a ramp.
 2. Use 50 cm squares. Split the heights in a square into levels where there is a gap above 60 cm.
 3. The floor is the level with the most samples, at least 2. Crouching is 20 cm lower and counts as the same floor.
 4. Extra levels need at least 4 samples from at least 3 games, standing still in height (`|vz| < 1`).
@@ -47,7 +47,7 @@ I tested this method on the real files before writing the plan.
 
 **Two floors on one spot.** For a moving player, pick the level closest to their last known height. This matters for about 1.7% of positions on Haven.
 
-**Sites group themselves.** Cluster plant positions (DBSCAN, 3 m, at least 10 plants) and keep clusters with 8% of plants or more. This gives 3, 3 and 2 sites on Haven, Lotus and Ascent, and misses at most 0.5% of plants. GRID doesn't name the site, so the A, B and C labels come from the public place-name list, or from a person once per map.
+**Sites group themselves.** Join plant positions closer than 10 m to each other, and keep groups with at least 3 plants and 8% of all plants. This gives 3, 3 and 2 sites on Haven, Lotus and Ascent, and misses at most 0.5% of plants. GRID doesn't name the site, so the A, B and C labels come from the public place-name list, or from a person once per map.
 
 **Learned areas for attackers.** For each 50 cm square, compare how often players standing there 10 seconds in went on to plant at each site with how common that site is overall. Smooth over about 2 m. The square belongs to a site when that ratio is 1.15 or more, otherwise it is "between".
 

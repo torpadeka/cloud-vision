@@ -1,4 +1,4 @@
-import { type AiStatus, type AiTest, type Catalog, FORMAT, type Job, type Match, type Report, type Status } from './types';
+import { type AiStatus, type AiTest, type Catalog, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Report, type Status } from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
 
@@ -35,6 +35,15 @@ export const loadMatch = (id: string) =>
   readJson<Match>(`data/games/${encodeURIComponent(id)}.json`, (m) => m.format === FORMAT && m.id === id && Array.isArray(m.rounds) && m.rounds.length > 0);
 
 export const loadReport = (id: string) => readJson<Report>(`data/reports/${encodeURIComponent(id)}.json`, (r) => Array.isArray(r.gaps));
+
+const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
+
+export const loadMap = (name: string) =>
+  readJson<MapFile>(`data/maps/${encodeURIComponent(name)}.json`, (m) => m.format === MAP_FORMAT && m.map === name && Array.isArray(m.size) && perSquare(m.floor, m) && !!m.check);
+
+/** Fails with `missing` if the list of names was never downloaded. The map works without it. */
+export const loadPlaces = (map: MapFile) =>
+  readJson<Places>(`data/places/${encodeURIComponent(map.map)}.json`, (p) => p.map === map.map && Array.isArray(p.names) && perSquare(p.squares, map));
 
 /** The server's status, or null if only plain files are there. Then the page is read-only. */
 export async function loadStatus(): Promise<Status | null> {
