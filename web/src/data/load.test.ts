@@ -31,6 +31,12 @@ it('tells a missing map from a damaged one', async () => {
   }
 });
 
+it('loads an older version of a map under its own name', async () => {
+  const asked = files({ 'data/maps/abyss-old.json': mapFile({ map: 'abyss-old' }), 'data/places/abyss-old.json': places({ map: 'abyss-old' }) });
+  await loadPlaces(await loadMap('abyss-old'));
+  expect(asked).toEqual(['data/maps/abyss-old.json', 'data/places/abyss-old.json']);
+});
+
 it('refuses place names that belong to another build of the map', async () => {
   files({ [NAMES]: places({ squares: [0] }) });
   await expect(loadPlaces(mapFile())).rejects.toMatchObject({ failure: 'damaged' });

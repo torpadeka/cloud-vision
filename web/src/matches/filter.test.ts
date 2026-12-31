@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalog, series } from '../testing';
 import { choices, find, NO_FILTER } from './filter';
 
-const lotus = { id: 'b-1', n: 1, map: 'lotus', score: null, ready: false, whyNot: null };
+const lotus = { id: 'b-1', n: 1, map: 'lotus', mapFile: 'lotus', score: null, ready: false, whyNot: null };
 const all = catalog(
   series('a', { date: '2026-03-01' }),
   series('b', { date: '2026-02-01', games: [lotus], teams: [{ id: '1', name: 'Old Red' }, { id: '3', name: 'Twin' }] }),
