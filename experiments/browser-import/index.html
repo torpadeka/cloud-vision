@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudVision browser import test</title>
+<style>
+  body { color-scheme: light dark; font: 1rem/1.5 system-ui; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; }
+  input, button { font: inherit; }
+  pre { overflow: auto; }
+</style>
+<h1>Browser import test</h1>
+<p>Enter a GRID series ID and map number, separated by a hyphen. The test downloads that series from Cloud9 and keeps the match in memory.</p>
+<form>
+  <label for="map">Map ID</label>
+  <input id="map" required pattern="[1-9][0-9]*-[1-9][0-9]*">
+  <button id="start">Import map</button>
+  <button id="cancel" type="button" disabled>Cancel</button>
+</form>
+<p id="status" role="status">Ready</p>
+<pre id="result"></pre>
+<script type="module" src="./page.js"></script>
