@@ -1,4 +1,4 @@
-import type { Kill, Match, Player, Round, Spot } from '../data/types';
+import type { Cast, Kill, Match, Player, Round, Spot } from '../data/types';
 import { type Moment, moments } from './moments';
 import { death, type Where, where } from './where';
 
@@ -9,6 +9,8 @@ export const SPIKE = 45;
 export const OLD = 5;
 /** How long a kill's line and the text of an event stay. */
 const SHOWN = 2.5;
+/** How long the mark of an ability stays. This is not how long the ability lasts, which the data does not say. */
+const CAST_SHOWN = 5;
 
 export interface Timer {
   phase: 'before' | 'round' | 'planted' | 'over';
@@ -23,6 +25,8 @@ export interface Shown {
   alive: Record<string, number>;
   /** Kills from the last moments. */
   kills: Kill[];
+  /** Utility from the last moments. */
+  casts: Cast[];
   spike: { state: 'planted' | 'defused' | 'exploded'; pos: Spot | null } | null;
   /** The last event, while it is still new. */
   latest: Moment | null;
@@ -44,14 +48,15 @@ export function stateAt(match: Match, round: Round, t: number): Shown {
     return { player, where: found, died: death(round, player.id, t), faded: found.kind === 'last' && found.age > OLD };
   });
   const alive = Object.fromEntries(match.teams.map((team) => [team.id, players.filter((p) => p.player.team === team.id && p.died === null).length]));
-  const isNew = (e: { t: number }) => e.t <= t && t - e.t < SHOWN;
+  const isNew = (e: { t: number }, long = SHOWN) => e.t <= t && t - e.t < long;
   return {
     timer: timerAt(round, t),
     players,
     alive,
-    kills: round.kills.filter(isNew),
+    kills: round.kills.filter((k) => isNew(k)),
+    casts: round.casts.filter((c) => isNew(c, CAST_SHOWN)),
     spike: spikeAt(round, t),
-    latest: moments(round).findLast(isNew) ?? null,
+    latest: moments(round).findLast((m) => isNew(m)) ?? null,
   };
 }
 

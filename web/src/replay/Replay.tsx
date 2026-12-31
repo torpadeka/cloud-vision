@@ -1,10 +1,11 @@
 import { type MouseEvent, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { Match, Round } from '../data/types';
 import { countdown, HOW, mapName } from '../data/words';
-import { Message } from '../ui/parts';
+import { Choice, Message } from '../ui/parts';
 import { toMatch, toRound } from '../ui/route';
 import { useClock } from './clock';
 import { Controls, jump } from './Controls';
+import { EventList } from './EventList';
 import { letters } from './letters';
 import { type Site, tell } from './moments';
 import './replay.css';
@@ -35,6 +36,7 @@ export function Replay(props: Props) {
 }
 
 const NO_SITES: Site[] = [];
+const PANELS = [{ value: 'players' as const, label: 'Players' }, { value: 'events' as const, label: 'Events' }];
 
 /** Riot's own words, with our name in them. */
 const NOTICE =
@@ -51,6 +53,7 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
   // Until the clock has moved to this round, its time belongs to another one.
   const time = useClock((c) => (c.match === match.id && c.round === round.n ? c.time : 0));
   const [pointed, setPointed] = useState<string | null>(null);
+  const [panel, setPanel] = useState<'players' | 'events'>('players');
   const flat = useFlatMap(mapFile, match.madeUp);
   const teams = useMemo(() => match.teams.map((t) => t.id).sort((a, b) => order.indexOf(a) - order.indexOf(b)), [match, order]);
   const marks = useMemo(() => letters(match.players), [match]);
@@ -130,7 +133,14 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
           </details>
         )}
       </div>
-      <Teams match={match} round={round} shown={shown} teams={teams} letters={marks} onPoint={setPointed} />
+      <div className="side">
+        <Choice label="Next to the map" options={PANELS} value={panel} onChange={setPanel} />
+        {panel === 'players' ? (
+          <Teams match={match} round={round} shown={shown} teams={teams} letters={marks} onPoint={setPointed} />
+        ) : (
+          <EventList match={match} round={round} time={time} teams={teams} sites={sites} />
+        )}
+      </div>
       <Controls match={match} round={round} time={time} teams={teams} sites={sites} />
     </div>
   );
