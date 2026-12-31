@@ -37,10 +37,20 @@ export function CastShape({ type, team, letter }: { type: AbilityType; team: 'on
   );
 }
 
+/** On screen, GRID's x points up and y points right. Null if nobody recorded the aim. */
+const aimOf = (view: Vec3 | null): [number, number] | null => (view && (view[0] || view[1]) ? [view[1], -view[0]] : null);
+
+/** Where the badge goes: behind the player, so it is never taken for a landing. */
+export function behind(view: Vec3 | null): [number, number] {
+  const [x, y] = aimOf(view) ?? [0, 1];
+  const far = 35 / Math.hypot(x, y);
+  return [-x * far, -y * far];
+}
+
 /** Which way the player looked. It has one short length, because nobody recorded how far the ability went. */
 export function Aim({ view }: { view: Vec3 | null }) {
-  if (!view || (!view[0] && !view[1])) return null;
-  // On screen, GRID's x points up and y points right.
-  const turn = (Math.atan2(-view[0], view[1]) * 180) / Math.PI;
+  const aim = aimOf(view);
+  if (!aim) return null;
+  const turn = (Math.atan2(aim[1], aim[0]) * 180) / Math.PI;
   return <path className="aim" d="M27 0H44M38-5 44 0 38 5" transform={`rotate(${turn.toFixed(1)})`} />;
 }

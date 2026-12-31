@@ -53,6 +53,9 @@ What was built in each session, which JetBrains tool and which agent helped, and
 - A sign for every use of utility where the player stood, with our own shapes, and a card that says "thrown from here".
 - The event list. A click goes to the exact moment, and a kill marks both players.
 
+**Decided by the team**
+- Riot's ability icons are shown too. The first version had only our own shapes.
+
 **What the agent's own checks found**
 - The 111 abilities in the list are exactly the ones in all ability files, with the same agents.
 - Some kills happen at exactly the same time, so the app remembers which one was clicked.

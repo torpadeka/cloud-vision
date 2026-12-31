@@ -109,8 +109,8 @@ def test_riots_minimaps_are_blocked(git_repo, tmp_path):
     downloaded = tmp_path / "minimaps"
     downloaded.mkdir()
     (downloaded / "haven.png").write_bytes(b"\x89PNG haven")
-    repo = git_repo({"docs/shot.png": b"\x89PNG haven", "docs/own.png": b"\x89PNG own", "web/public/data/minimaps/x.json": b"{}"})
+    repo = git_repo({"docs/shot.png": b"\x89PNG haven", "docs/own.png": b"\x89PNG own", "web/public/data/minimaps/x.json": b"{}", "web/public/ability-icons/new.png": b"new"})
     for check in (check_staged, check_tracked):
-        assert [p.path for p in check(repo, downloaded)] == ["docs/shot.png", "web/public/data/minimaps/x.json"]
+        assert [p.path for p in check(repo, downloaded)] == ["docs/shot.png", "web/public/ability-icons/new.png", "web/public/data/minimaps/x.json"]
     assert "Riot" in check_staged(repo, downloaded)[0].reason
-    assert [p.path for p in check_staged(repo, tmp_path / "never downloaded")] == ["web/public/data/minimaps/x.json"]
+    assert [p.path for p in check_staged(repo, tmp_path / "never downloaded")] == ["web/public/ability-icons/new.png", "web/public/data/minimaps/x.json"]

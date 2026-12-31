@@ -100,6 +100,12 @@
 .cast text { fill: var(--ink); font: 700 12px/1 var(--body); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .cast .two-letters { font-size: 10.5px; letter-spacing: -.03em; }
 
+/* Riot's icons are white, so their badge is dark in both looks. */
+.badge > :first-child { fill: #1d1d1f; stroke-width: 2.5; }
+.badge.one > :first-child { stroke: var(--one); }
+.badge.two > :first-child { stroke: var(--two); }
+.icon { cursor: pointer; }
+
 /* Players or events */
 .side { grid-area: teams; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .side > * { flex: 0 1 auto; min-height: 0; }

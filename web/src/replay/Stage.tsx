@@ -2,7 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { abilityOf } from '../data/abilities';
 import type { Cast, Kill, Match, Round } from '../data/types';
 import { mapName } from '../data/words';
-import { Aim, CastShape } from './CastMark';
+import { Badge, type Icons } from './AbilityIcon';
+import { Aim, behind, CastShape } from './CastMark';
 import { useClock } from './clock';
 import { describeCast, killId } from './events';
 import { MapBack } from './MapBack';
@@ -20,13 +21,14 @@ interface Props {
   /** IDs of the two teams, circles first. */
   teams: string[];
   letters: Record<string, string>;
+  icons: Icons;
   /** The player that is pointed at, here or in the list. */
   pointed: string | null;
   onPoint: (player: string | null) => void;
 }
 
 /** The map with everything that is on it at this moment. */
-export function Stage({ match, round, shown, flat, teams, letters, pointed, onPoint }: Props) {
+export function Stage({ match, round, shown, flat, teams, letters, icons, pointed, onPoint }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
   useLayoutEffect(() => {
@@ -48,6 +50,7 @@ export function Stage({ match, round, shown, flat, teams, letters, pointed, onPo
   // A sign that disappears under the pointer never says that the pointer left.
   if (over && !casts.includes(over)) setOver(null);
   const card = casts.find((c) => c === over) ?? (pointed ? undefined : casts.find((c) => c.id === event));
+  const onTop = casts.filter((c) => c !== card).concat(card ?? []);
   const kill = shown.kills.find((k) => killId(round, k) === event);
   const named = pointed ?? selected;
   const label = shown.players.find((p) => p.player.id === named);
@@ -60,18 +63,39 @@ export function Stage({ match, round, shown, flat, teams, letters, pointed, onPo
     <div ref={box} className="stage" role="group" aria-label={`Map of ${mapName(match.map)}`}>
       <MapBack flat={flat} view={view} />
       <svg className="marks" width={size.width} height={size.height}>
-        {casts.filter((c) => c !== card).concat(card ?? []).map(used)}
+        {onTop.map(used)}
         {order.filter((p) => p.died !== null).map(mark)}
         {shown.spike?.pos && <Spike state={shown.spike.state} at={view.at(shown.spike.pos)} />}
         {shown.kills.map((k) => (
           <Shot key={`${k.t} ${k.victim}`} kill={k} view={view} team={shape(match.players.find((p) => p.id === k.killer)?.team ?? '')} />
         ))}
         {order.filter((p) => p.died === null).map(mark)}
+        {onTop.map(badge)}
       </svg>
       {card?.pos && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={card.view ? 50 : 30} {...describeCast(card, match)} />}
       {!card && label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}
     </div>
   );
+
+  /** The icons lie on top of the players, because that is what a coach looks for. */
+  function badge(cast: Cast) {
+    if (!cast.pos || !cast.ability || !icons.has(cast.ability)) return null;
+    const [x, y] = view.at([cast.pos[0], cast.pos[1]]);
+    const [dx, dy] = behind(cast.view);
+    return (
+      <g
+        key={cast.id}
+        className={cast === card ? 'icon named' : 'icon'}
+        transform={`translate(${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)})`}
+        aria-hidden="true"
+        onPointerEnter={() => setOver(cast)}
+        onPointerLeave={() => setOver(null)}
+        onClick={() => show(cast.t, cast.id)}
+      >
+        <Badge ability={cast.ability} team={shape(match.players.find((p) => p.id === cast.player)?.team ?? '')} />
+      </g>
+    );
+  }
 
   function used(cast: Cast) {
     if (!cast.pos) return null;

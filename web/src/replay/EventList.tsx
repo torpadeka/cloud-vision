@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { abilityOf } from '../data/abilities';
 import type { Match, Round } from '../data/types';
 import { countdown } from '../data/words';
+import { Badge, type Icons } from './AbilityIcon';
 import { CastShape } from './CastMark';
 import { useClock } from './clock';
 import { eventsOf, type RoundEvent, tellEvent } from './events';
@@ -15,10 +16,11 @@ interface Props {
   time: number;
   teams: string[];
   sites: Site[];
+  icons: Icons;
 }
 
 /** Everything that happened in the round, in order. A click goes to its exact moment. */
-export function EventList({ match, round, time, teams, sites }: Props) {
+export function EventList({ match, round, time, teams, sites, icons }: Props) {
   const { event: chosen, show } = useClock();
   const events = useMemo(() => eventsOf(round), [round]);
   const now = events.find((e) => e.id === chosen && e.t === time) ?? events.findLast((e) => e.t <= time);
@@ -31,7 +33,7 @@ export function EventList({ match, round, time, teams, sites }: Props) {
           <li key={e.id}>
             <button type="button" aria-current={e === now || undefined} aria-label={`${timeOf(round, e.t)}, ${text}${more && `: ${more}`}`} onClick={() => show(e.t, e.id)}>
               <time>{phase === 'before' ? `-${countdown(seconds)}` : countdown(seconds)}</time>
-              <Glyph event={e} team={(id) => (match.players.find((p) => p.id === id)?.team === teams[0] ? 'one' : 'two')} />
+              <Glyph event={e} icons={icons} team={(id) => (match.players.find((p) => p.id === id)?.team === teams[0] ? 'one' : 'two')} />
               <span>
                 <b>{text}</b>
                 {more && <small>{more}</small>}
@@ -45,9 +47,16 @@ export function EventList({ match, round, time, teams, sites }: Props) {
 }
 
 /** The same signs as on the map and on the bar. */
-function Glyph({ event, team }: { event: RoundEvent; team: (player: string) => 'one' | 'two' }) {
+function Glyph({ event, icons, team }: { event: RoundEvent; icons: Icons; team: (player: string) => 'one' | 'two' }) {
   if (event.kind === 'cast') {
     const shape = team(event.cast.player);
+    const { ability } = event.cast;
+    if (ability && icons.has(ability))
+      return (
+        <svg className="glyph" viewBox="-15 -15 30 30" aria-hidden="true">
+          <Badge ability={ability} team={shape} />
+        </svg>
+      );
     return (
       <svg className={`glyph cast ${shape}`} viewBox="-26 -26 52 52" aria-hidden="true">
         <CastShape type={abilityOf(event.cast.ability).type} team={shape} />

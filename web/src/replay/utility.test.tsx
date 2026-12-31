@@ -37,12 +37,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function open(rounds: Round[] = [busy(1), busy(2)]) {
+async function open(rounds: Round[] = [busy(1), busy(2)], more = {}) {
   window.location.hash = '#/match/s1-1/round/1';
   vi.stubGlobal('fetch', vi.fn(serve({
     'data/catalog.json': catalog(series('s1')),
     'data/games/s1-1.json': match({ players, rounds }),
     'data/drawings/haven.json': drawing(),
+    ...more,
   }).answer));
   const { container } = render(<App />);
   await screen.findByRole('group', { name: /^Map of/ });
@@ -115,7 +116,8 @@ it('shows a cast where the player stood, with shape, letter, aim and card', asyn
   expect(mark.textContent).toBe('So');
   expect(mark.querySelector('.type')?.getAttribute('d')).toBe(SHAPES.recon);
   expect(mark.querySelector('.aim')?.getAttribute('transform'), 'y points right').toMatch(/^rotate\(-?0\.0\)$/);
-  expect(page.querySelector('image, img'), 'no artwork').toBeNull();
+  expect(page.querySelector('image'), 'no icons on this computer').toBeNull();
+  expect(screen.queryByText(/icons belong/)).toBeNull();
   expect(page.querySelector('.tip')).toBeNull();
   fireEvent.pointerEnter(mark);
   expect(page.querySelector('.tip')?.textContent).toBe('Recon Boltann, Sova. Recon, thrown from here (rough position)');
@@ -141,6 +143,22 @@ it('goes to the moment of a sign that is clicked, and closes its card when it is
   fireEvent.click(page.querySelector('[data-cast="c2"]') as Element);
   expect(useClock.getState()).toMatchObject({ time: 12, event: 'c2' });
   expect(page.querySelector('.tip')?.textContent).toContain('Recon Bolt');
+});
+
+it('shows the icon behind the player and in the list, where there is one', async () => {
+  const casts = [cast('c1', 5, 'ann', "hunter's-fury", { view: [1, 0, 0] }), cast('c2', 5, 'bob', 'moon-beam')];
+  const page = await open([played(1, { casts })], { 'data/ability-icons.json': ["hunter's-fury"] });
+  await screen.findByText(/The ability icons belong to Riot Games/);
+  seek(5);
+  const [icon, ...others] = page.querySelectorAll('.stage image');
+  expect(others, 'the other one keeps our sign alone').toEqual([]);
+  expect(icon?.getAttribute('href')).toBe('data/ability-icons/hunters-fury.png');
+  const y = (g: Element | null | undefined) => Number(g?.getAttribute('transform')?.match(/[\d.]+/g)?.[1]);
+  expect(y(icon?.closest('.icon')) - y(page.querySelector('[data-cast="c1"]')), 'the aim is up, so the icon is below').toBeCloseTo(35);
+  const rows = list().getAllByRole('button');
+  expect(rows.slice(0, 2).map((row) => !!row.querySelector('image'))).toEqual([true, false]);
+  fireEvent.click(icon?.closest('.icon') as Element);
+  expect(useClock.getState()).toMatchObject({ time: 5, event: 'c1' });
 });
 
 it('points the arrow up along GRID x', async () => {
