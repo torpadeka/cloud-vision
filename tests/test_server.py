@@ -1,8 +1,12 @@
 import time
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
+from cloudvision.ai.facts import MADE_UP
+from cloudvision.ai.service import Off, Service
+from cloudvision.ai.writer import Writer
 from cloudvision.library import Library
 from cloudvision.server.app import create_app
 from cloudvision.settings import Settings
@@ -81,3 +85,46 @@ def test_status_and_missing_web_app(client):
     status = client.get("/api/status").json()
     assert status["app"] == "cloudvision" and status["hasGrid"] and status["samples"]["state"] == "waiting"
     assert "npm --prefix web run build" in client.get("/").text
+
+
+def ai_client(tmp_path, service, handler=None):
+    settings = Settings(project=tmp_path / "project", grid=tmp_path / "grid", data=tmp_path / "data", ai=service)
+    library = Library(settings)
+    writer = Writer(service, library.store, httpx2.MockTransport(handler)) if handler else None
+    return TestClient(create_app(settings, library, writer), base_url=HERE)
+
+
+@pytest.mark.parametrize(("key", "end"), [("test-key-abcd1234", "1234"), ("short-key", None), (None, None)], ids=["long", "short", "none"])
+def test_ai_status_never_holds_the_key(tmp_path, key, end):
+    reply = ai_client(tmp_path, Service("https://ai.example/v1", "m", key)).get("/api/ai")
+    assert reply.json() == {"on": True, "service": "ai.example", "url": "https://ai.example/v1", "model": "m", "keyEnd": end, "problem": None}
+    assert not key or key not in reply.text
+
+
+def test_ai_off(tmp_path):
+    client = ai_client(tmp_path, Off("Add CLOUDVISION_AI_URL to .env."))
+    assert client.get("/api/ai").json() == {
+        "on": False, "service": None, "url": None, "model": None, "keyEnd": None, "problem": "Add CLOUDVISION_AI_URL to .env.",
+    }
+    test = client.post("/api/ai/test").json()
+    assert (test["passed"], test["removed"], test["cost"]) == (0, 0, None)
+    assert len(test["text"]["lines"]) == len(MADE_UP)
+
+
+def test_ai_test_from_our_own_page_only(tmp_path):
+    sent = []
+
+    def answer(request):
+        sent.append(request)
+        content = '{"lines": [{"text": "kestrel won the opening duel.", "facts": ["test-3"]}]}'
+        return httpx2.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": content}}], "usage": {"cost": 0.5}})
+
+    client = ai_client(tmp_path, Service("https://ai.example/v1", "m"), answer)
+    assert client.post("/api/ai/test", headers={"origin": "https://evil.example"}).status_code == 403
+    assert not sent
+    test = client.post("/api/ai/test", headers={"origin": HERE}).json()
+    assert test["text"] == {
+        "lines": [{"text": "kestrel won the opening duel.", "facts": ["test-3"], "rounds": ["test-1:3"], "model": "m"}], "problem": None,
+    }
+    assert (test["passed"], test["removed"], test["cost"]) == (1, 0, 0.5)
+    assert isinstance(test["seconds"], float)

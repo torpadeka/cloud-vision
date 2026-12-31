@@ -1,4 +1,4 @@
-import type { Catalog, Job, MapFile, Match, Places, Round, Series, Status } from './data/types';
+import type { AiStatus, AiTest, Catalog, Job, MapFile, Match, Places, Round, Series, Status } from './data/types';
 
 /** Small made-up data for tests. */
 
@@ -96,6 +96,24 @@ export const places = (change: Partial<Places> = {}): Places => ({ format: 1, ma
 
 const DONE: Job = { state: 'done', progress: 1, problem: null };
 export const status = (change: Partial<Status> = {}): Status => ({ app: 'cloudvision', version: '0.1.0', hasGrid: true, howToGetGrid: null, samples: DONE, ...change });
+
+export const aiOn: AiStatus = { on: true, service: 'OpenRouter', url: 'https://openrouter.ai/api/v1', model: 'maker/writer', keyEnd: '1234', problem: null };
+export const aiOff: AiStatus = { on: false, service: null, url: null, model: null, keyEnd: null, problem: null };
+
+export const aiTest = (change: Partial<AiTest> = {}): AiTest => ({
+  text: {
+    lines: [
+      { text: 'Red went to A in 3 rounds.', facts: ['f1'], rounds: ['test-1:7', 'test-1:2', 'test-1:5', 'test-2:5'], model: 'maker/writer' },
+      { text: 'Blue lost round 9.', facts: ['f2'], rounds: ['test-1:9'], model: 'maker/writer' },
+    ],
+    problem: null,
+  },
+  passed: 5,
+  removed: 1,
+  seconds: 3.24,
+  cost: 0.05,
+  ...change,
+});
 
 /** Answers requests from a list of paths. Anything else is a 404. */
 export function serve(files: Record<string, unknown>) {

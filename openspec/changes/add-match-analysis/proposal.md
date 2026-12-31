@@ -31,7 +31,7 @@ None.
 
 ## Impact
 
-- New code in `src/cloudvision/analysis/` and `src/cloudvision/ai/`. New dependency: httpx. scikit-learn is already used for the maps.
+- New code in `src/cloudvision/analysis/` and `src/cloudvision/ai/`. New dependency: httpx2. scikit-learn is already used for the maps.
 - Needs the bulk import, so the win-chance model can learn from many maps.
 - AI text needs a key for a service such as OpenRouter, or a model running on the PC. Everything else works without it.
 - The AI gets only counted facts, never match files.

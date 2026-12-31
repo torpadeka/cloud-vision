@@ -3,9 +3,10 @@ import { useApp } from './data/useApp';
 import { MatchPage } from './match/MatchPage';
 import { type Filter, NO_FILTER } from './matches/filter';
 import { MatchList } from './matches/MatchList';
+import { SettingsPage } from './settings/SettingsPage';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Message } from './ui/parts';
-import { TO_MATCHES, useRoute } from './ui/route';
+import { TO_MATCHES, TO_SETTINGS, useRoute } from './ui/route';
 
 export function App() {
   const route = useRoute();
@@ -13,7 +14,7 @@ export function App() {
   // Kept here, so the list looks the same after coming back from a match.
   const [chosen, setFilter] = useState<Filter | null>(null);
   const filter = chosen ?? { ...NO_FILTER, madeUp: app.state === 'ready' && !app.catalog.series.some((s) => !s.madeUp) };
-  const page = route.page === 'match' ? route.id : '';
+  const page = route.page === 'match' ? `match/${route.id}` : route.page;
   useEffect(() => {
     // No short arrow form: newer browsers return a promise here, and React would call it.
     window.scrollTo(0, 0);
@@ -34,15 +35,30 @@ export function App() {
           Check that CloudVision is still running on this computer. To start it, run <code>uv run cloudvision</code> in the project folder.
         </Message>
       );
+    if (route.page === 'settings')
+      return app.status ? (
+        <SettingsPage />
+      ) : (
+        <Message title="Settings need the app on this computer" action={<a className="go" href={TO_MATCHES}>Back to all matches</a>}>
+          This copy of the page only shows saved files. To change or test anything, run CloudVision on your computer.
+        </Message>
+      );
     if (route.page === 'match') return <MatchPage id={route.id} catalog={app.catalog} status={app.status} onImported={reload} />;
     return <MatchList catalog={app.catalog} status={app.status} filter={filter} onFilter={setFilter} />;
   };
 
   return (
     <>
-      <a className="brand" href={TO_MATCHES}>
-        CloudVision
-      </a>
+      <header className="top">
+        <a className="brand" href={TO_MATCHES}>
+          CloudVision
+        </a>
+        {app.state === 'ready' && app.status && (
+          <a href={TO_SETTINGS} aria-current={route.page === 'settings' ? 'page' : undefined}>
+            Settings
+          </a>
+        )}
+      </header>
       <main>
         <ErrorBoundary key={page}>{content()}</ErrorBoundary>
       </main>

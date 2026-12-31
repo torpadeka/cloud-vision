@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,10 @@ class Store:
 
     def report(self, map_id: str) -> Path:
         return self._path("reports", map_id)
+
+    def text(self, name: str) -> Path:
+        """A saved AI text."""
+        return self._path("ai-texts", name)
 
     def map(self, name: str) -> Path:
         """The finished shape of a map. It holds no match content."""
@@ -72,7 +77,7 @@ def read_json(path: Path) -> Any:
 def write_json(path: Path, value: Any) -> None:
     """Write the whole file or nothing, so a stopped run never leaves half a file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    half = path.with_name(f"{path.name}.{os.getpid()}.half")
+    half = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.half")
     try:
         half.write_bytes(orjson.dumps(value))
         for wait in (0.05, 0.2, 0.5, None):

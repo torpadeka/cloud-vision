@@ -29,6 +29,14 @@ In PyCharm, open the folder and pick **CloudVision** in the run menu. The other 
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
 
+## AI text
+
+The app can turn its counted facts into short text with any OpenAI-style service. It is optional. Without it, the app shows the facts' own sentences.
+
+Copy `.env.example` to `.env`, fill in the three `CLOUDVISION_AI_` values and start the app again. `uv run cloudvision doctor` shows whether they are right.
+
+Only the facts are sent: their ID, sentence and names. Code checks every line that comes back and removes numbers, names and promises the facts don't hold. The match data license asks for a service that neither stores nor trains on requests. With OpenRouter the app asks for that on every request. With any other service, check it yourself.
+
 ## Tests
 
 ```bash

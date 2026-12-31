@@ -199,3 +199,36 @@ export interface Status {
   howToGetGrid: string | null;
   samples: Job;
 }
+
+export interface AiStatus {
+  on: boolean;
+  service: string | null;
+  url: string | null;
+  model: string | null;
+  /** Last 4 characters. Null for a short key and for no key. */
+  keyEnd: string | null;
+  problem: string | null;
+}
+
+export interface AiLine {
+  text: string;
+  facts: string[];
+  /** Round IDs as in match files. */
+  rounds: string[];
+  /** Null means the fact's own sentence, not AI. */
+  model: string | null;
+}
+
+export interface AiText {
+  lines: AiLine[];
+  problem: string | null;
+}
+
+export interface AiTest {
+  text: AiText;
+  passed: number;
+  removed: number;
+  seconds: number;
+  /** US dollars. */
+  cost: number | null;
+}

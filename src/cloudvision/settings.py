@@ -10,6 +10,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from .ai.service import Off, Service, from_env
+
 PROJECT = Path(__file__).resolve().parents[2]
 GRID_REPO = "https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git"
 GRID_FOLDERS = ("meta", "val", "val-ability-supplements")
@@ -26,6 +28,8 @@ class Settings:
     """The GRID data repo. Only ever read."""
     data: Path
     """Everything the app writes: imported matches, samples, maps, models, AI text."""
+    ai: Service | Off = Off()
+    """The AI service from `.env`. A wrong value there only turns AI off."""
 
     @property
     def web(self) -> Path:
@@ -62,6 +66,7 @@ def load(environ: Mapping[str, str] | None = None, project: Path = PROJECT) -> S
         project=project.resolve(),
         grid=_folder(values, "STL_DATA_DIR", "../stl-hackathon-2026-grid-starter", project),
         data=_folder(values, "CLOUDVISION_DATA_DIR", "../cloudvision-data", project),
+        ai=from_env(values),
     )
 
 
