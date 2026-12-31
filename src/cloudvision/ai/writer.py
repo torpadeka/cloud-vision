@@ -45,18 +45,20 @@ class Writer:
 
     def read(self, name: str, facts: Sequence[Fact]) -> Text:
         """The saved text for these facts, or their own sentences. Never sends anything."""
-        if isinstance(self.service, Off):
-            return own_sentences(facts, self.service.problem or "AI text is off.")
+        service = self.service
+        if isinstance(service, Off):
+            return own_sentences(facts, service.problem or "AI text is off.")
         return self._saved(name, facts) or own_sentences(facts)
 
     def write(self, name: str, facts: Sequence[Fact]) -> Text:
         """Ask again and save the checked lines. A failure keeps the text saved before."""
         if not facts:
             return Text(())
-        if isinstance(self.service, Off):
+        service = self.service  # the settings page can replace it at any time
+        if isinstance(service, Off):
             return self.read(name, facts)
         try:
-            answer = ask(self.service, facts, MAX_LINES, self.transport)
+            answer = ask(service, facts, MAX_LINES, self.transport)
         except NoText as failed:
             return self._instead(name, facts, failed.problem)
         lines, _ = _checked(answer, facts)
@@ -71,13 +73,14 @@ class Writer:
         })
         return Text(lines)
 
-    def test(self) -> Test:
-        """Send made-up facts and report what came back. Saves nothing."""
-        if isinstance(self.service, Off):
+    def test(self, service: Service | Off | None = None) -> Test:
+        """Send made-up facts, to this service if one is given, and report what came back. Saves nothing."""
+        service = service or self.service
+        if isinstance(service, Off):
             return Test(self.read("test", MADE_UP), 0, 0, 0.0, None)
         start = time.monotonic()
         try:
-            answer = ask(self.service, MADE_UP, MAX_LINES, self.transport)
+            answer = ask(service, MADE_UP, MAX_LINES, self.transport)
         except NoText as failed:
             return Test(own_sentences(MADE_UP, failed.problem), 0, 0, time.monotonic() - start, failed.cost)
         seconds = time.monotonic() - start

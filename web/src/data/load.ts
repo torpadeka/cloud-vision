@@ -1,4 +1,4 @@
-import { type AiStatus, type AiTest, type Catalog, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Report, type Status } from './types';
+import { type AiDraft, type AiModel, type AiStatus, type AiTest, type Catalog, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Report, type Status } from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
 
@@ -59,19 +59,35 @@ export const loadAi = () => readJson<AiStatus>('api/ai', (a) => typeof a.on === 
 
 const GONE = 'CloudVision on this computer stopped answering. Start it again, then reload this page.';
 
-export type TestRun = { test: AiTest } | { problem: string };
+type Problem = { problem: string };
+export type TestRun = { test: AiTest } | Problem;
 
-/** Run the AI test. A local model may need minutes, so the page sets no time limit. */
-export async function testAi(): Promise<TestRun> {
+/** Send something to the AI settings. The server explains in `problem` why it refused. */
+async function askAi<T>(path: string, method: string, looksRight: (value: T) => boolean, draft?: AiDraft): Promise<T | Problem> {
   try {
-    const answer = await fetch('api/ai/test', { method: 'POST' });
-    if (!answer.ok) return { problem: 'CloudVision could not run the test. Restart it, then reload this page.' };
-    const test = (await answer.json()) as AiTest;
-    if (!Array.isArray(test.text?.lines)) return { problem: 'The answer to the test could not be read. Reload this page, then try again.' };
-    return { test };
+    const body = draft && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(draft) };
+    const answer = await fetch(path, { method, ...body });
+    const value = await answer.json().catch(() => null);
+    if (answer.ok && value && looksRight(value)) return value;
+    return { problem: typeof value?.problem === 'string' ? value.problem : 'CloudVision could not do this. Restart it, then reload this page.' };
   } catch {
     return { problem: GONE };
   }
+}
+
+const isStatus = (a: AiStatus) => typeof a.on === 'boolean';
+
+export const saveAi = (draft: AiDraft) => askAi<AiStatus>('api/ai', 'PUT', isStatus, draft);
+
+/** Drop what was saved in the app and use `.env` again. */
+export const dropSavedAi = () => askAi<AiStatus>('api/ai', 'DELETE', isStatus);
+
+export const loadAiModels = () => askAi<{ models: AiModel[] }>('api/ai/models', 'GET', (m) => Array.isArray(m.models));
+
+/** Test what was entered, before it is saved. A local model may need minutes, so the page sets no time limit. */
+export async function testAi(draft: AiDraft): Promise<TestRun> {
+  const test = await askAi<AiTest>('api/ai/test', 'POST', (t) => Array.isArray(t.text?.lines), draft);
+  return 'text' in test ? { test } : test;
 }
 
 const importPath = (id: string) => `api/games/${encodeURIComponent(id)}/import`;

@@ -1,4 +1,4 @@
-"""Which AI service `.env` points to, if any."""
+"""Which AI service to use, and the rules for its address, model and key."""
 
 from __future__ import annotations
 
@@ -30,6 +30,13 @@ class Service:
         return self.host == "openrouter.ai" or self.host.endswith(".openrouter.ai")
 
     @property
+    def kind(self) -> str:
+        """The choice on the settings page this service belongs to."""
+        if self.is_openrouter:
+            return "openrouter"
+        return "local" if self.is_local else "other"
+
+    @property
     def name(self) -> str:
         if self.is_openrouter:
             return "OpenRouter"
@@ -38,9 +45,27 @@ class Service:
 
 @dataclass(frozen=True)
 class Off:
-    """No AI. `problem` says what to fix in `.env`, or is None if nothing is set there."""
+    """No AI. `problem` says what to fix, or is None if it was never set up or was turned off."""
 
     problem: str | None = None
+
+
+class BadService(Exception):
+    """A value that would be unsafe or can't work. The text is shown to the user and never repeats the value."""
+
+
+@dataclass(frozen=True)
+class Words:
+    """What the three values are called where the user enters them."""
+
+    url: str
+    model: str
+    key: str
+    no_key: str
+
+
+IN_FILE = Words(URL, MODEL, KEY, f"Add {KEY} to .env.")
+ON_PAGE = Words("The address", "The model", "The key", "Enter your key.")
 
 
 def from_env(values: Mapping[str, str]) -> Service | Off:
@@ -50,29 +75,44 @@ def from_env(values: Mapping[str, str]) -> Service | Off:
         return Off()
     if missing := [name for name, value in ((URL, url), (MODEL, model)) if not value]:
         return Off(f"Add {' and '.join(missing)} to .env.")
-    if problem := _url_problem(url):
-        return Off(problem)
-    service = Service(url.rstrip("/").removesuffix("/chat/completions").rstrip("/"), model, key or None)
+    try:
+        return build(url, model, key or None, IN_FILE)
+    except BadService as bad:
+        return Off(str(bad))
+
+
+def tidy(url: str) -> str:
+    """The address in the one form the app compares and saves."""
+    return url.strip().rstrip("/").removesuffix("/chat/completions").rstrip("/")
+
+
+def build(url: str, model: str, key: str | None, words: Words = ON_PAGE) -> Service:
+    """A service that is safe to send to. Raises BadService."""
+    _check_url(url, words)
+    service = Service(tidy(url), model, key)
     if key and not all(c.isascii() and c.isprintable() and not c.isspace() for c in key):
-        return Off(f"{KEY} holds a space or a character that keys don't have. Copy the key again.")
+        raise BadService(f"{words.key} holds a space or a character that keys don't have. Copy the key again.")
     if service.is_openrouter and not key:
-        return Off(f"OpenRouter needs a key. Add {KEY} to .env.")
+        raise BadService(f"OpenRouter needs a key. {words.no_key}")
+    if service.is_local and model.lower().endswith((":cloud", "-cloud")):
+        raise BadService(f"{words.model} is one that Ollama runs on its own servers, so requests would leave this PC. Pick one that runs here.")
     return service
 
 
-def _url_problem(url: str) -> str | None:
+def _check_url(url: str, words: Words) -> None:
     """The address is shown on a page, so no message here repeats it."""
-    broken = f"{URL} is not a valid address."
+    broken = BadService(f"{words.url} is not valid.")
     if any(c.isspace() or not c.isprintable() for c in url):
-        return broken
+        raise broken
     try:
         parts = urlsplit(url)
         _ = parts.port  # a bad port only fails when it is read
     except ValueError:
-        return broken
+        raise broken from None
     if parts.username is not None or parts.password is not None or "?" in url or "#" in url:
-        return f"{URL} can't hold a user name, password, ? or #, because the app shows the address. Put the key in {KEY}."
+        raise BadService(f"{words.url} can't hold a user name, password, ? or #, because the app shows it. The key has its own place.")
     host = (parts.hostname or "").rstrip(".")
     if parts.scheme != "https" and not (parts.scheme == "http" and host in LOCAL_HOSTS):
-        return f"{URL} must start with https:// (http:// only for a model on this PC)."
-    return None if host else broken
+        raise BadService(f"{words.url} must start with https:// (http:// only for a model on this PC).")
+    if not host:
+        raise broken

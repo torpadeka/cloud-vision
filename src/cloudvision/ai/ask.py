@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from .check import SMALL_WORDS
 from .facts import Fact, for_ai
-from .service import KEY, MODEL, URL, Service
+from .service import Service
 
 Transport = httpx2.BaseTransport
 TRIES = 2
@@ -147,7 +147,7 @@ def _post(client: httpx2.Client, service: Service, body: dict) -> Any:
     try:
         return response.json()
     except ValueError:
-        raise NoText(f"The address didn't answer like an AI service. Check {URL} in .env.") from None
+        raise NoText("The address didn't answer like an AI service. Check the address.") from None
 
 
 def _raise_error(service: Service, envelope: _Envelope, cost: float | None) -> None:
@@ -166,17 +166,17 @@ def _cost(reply: Any) -> float | None:
 
 def _problem(service: Service, status: int | None) -> str:
     no_provider = "No provider for this model answers in a fixed shape without storing or training on requests. Pick another model."
-    refused_key = "The AI service did not accept the key." if service.key else f"The AI service asks for a key. Add {KEY} to .env."
+    refused_key = "The AI service did not accept the key." if service.key else "The AI service asks for a key. Add one in the settings."
     plain = {
         400: "The AI service refused the request. Check the model name and the key. The model may also not support a fixed answer shape.",
         401: refused_key,
         402: "The AI account has no credit left.",
         403: "The AI service refused the request. The key may not be allowed to use this model.",
-        404: no_provider if service.is_openrouter else f"The address or the model was not found. Check {URL} and {MODEL} in .env.",
+        404: no_provider if service.is_openrouter else "The address or the model was not found. Check both in the settings.",
         429: "The AI service is getting too many requests. Try again in a moment.",
         503: no_provider if service.is_openrouter else "The AI service is not available right now.",
     }
     plain[422] = plain[400]
     if status is not None and 300 <= status < 400:
-        return f"The AI service tried to send the request somewhere else. Check {URL} in .env."
+        return "The AI service tried to send the request somewhere else. Check the address."
     return plain.get(status, "The AI service failed. Try again later.")

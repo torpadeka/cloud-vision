@@ -27,3 +27,6 @@ export function clock(seconds: number): string {
 }
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+
+/** A tiny cost keeps its digits, so it never reads as $0.00. */
+export const dollars = (cost: number) => cost.toLocaleString('en-US', { style: 'currency', currency: 'USD', ...(cost > 0 && cost < 0.01 && { maximumSignificantDigits: 2 }) });

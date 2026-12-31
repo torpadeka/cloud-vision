@@ -97,7 +97,8 @@ def ai_client(tmp_path, service, handler=None):
 @pytest.mark.parametrize(("key", "end"), [("test-key-abcd1234", "1234"), ("short-key", None), (None, None)], ids=["long", "short", "none"])
 def test_ai_status_never_holds_the_key(tmp_path, key, end):
     reply = ai_client(tmp_path, Service("https://ai.example/v1", "m", key)).get("/api/ai")
-    assert reply.json() == {"on": True, "service": "ai.example", "url": "https://ai.example/v1", "model": "m", "keyEnd": end, "problem": None}
+    assert reply.json() == {"on": True, "service": "ai.example", "url": "https://ai.example/v1", "model": "m", "keyEnd": end, "problem": None,
+                            "kind": "other", "hasKey": bool(key), "source": "env", "inEnv": True}
     assert not key or key not in reply.text
 
 
@@ -105,8 +106,9 @@ def test_ai_off(tmp_path):
     client = ai_client(tmp_path, Off("Add CLOUDVISION_AI_URL to .env."))
     assert client.get("/api/ai").json() == {
         "on": False, "service": None, "url": None, "model": None, "keyEnd": None, "problem": "Add CLOUDVISION_AI_URL to .env.",
+        "kind": "off", "hasKey": False, "source": "env", "inEnv": False,
     }
-    test = client.post("/api/ai/test").json()
+    test = client.post("/api/ai/test", headers={"origin": HERE}).json()
     assert (test["passed"], test["removed"], test["cost"]) == (0, 0, None)
     assert len(test["text"]["lines"]) == len(MADE_UP)
 
