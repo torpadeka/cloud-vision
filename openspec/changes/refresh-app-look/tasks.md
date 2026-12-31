@@ -13,6 +13,8 @@
 - [ ] 2.6 Extend the made-up matches: a revive, several deaths within a few seconds, a pistol round above 10,000, a round at exactly 10,000 and one just under it, five players too close together to separate, and a match with two maps
 - [ ] 2.7 Put the Summary's sections in the order from `match-summary`
 - [ ] 2.8 Download the official minimaps into the output folder, recolor them for light and dark, and check on every map that recorded positions line up. Fall back to our own drawing
+- [ ] 2.9 Make the repo check find official map pictures by their content, and make the public demo use our own drawing
+- [ ] 2.10 Lay the official picture on the 3D floor, with guessed floor still paler. Keep the plain floor if they don't line up
 
 ## 3. Replay
 
