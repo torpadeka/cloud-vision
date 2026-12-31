@@ -5,7 +5,7 @@ A coach reviews a match one round at a time, and today that means scrubbing thro
 ## What Changes
 
 - A match page: pick a map, see all rounds in a strip, open one.
-- A 2D replay on our own map drawing, with the round timer, players, kills, plant, defuse and utility.
+- A 2D replay on Riot's minimap, or on our own map drawing where there is none, with the round timer, players, kills, plant, defuse and utility.
 - An event list next to the replay. Clicking an event jumps to its moment.
 - Filters for team and player.
 - "All together": many rounds on top of each other at the same moment, to spot habits.

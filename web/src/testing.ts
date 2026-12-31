@@ -86,7 +86,7 @@ export const mapFile = (change: Partial<MapFile> = {}): MapFile => ({
   areas: [1, 0, null],
   walk: [[0, 1, null]],
   check: {
-    heldBack: 10, onFloor: 1, within30cm: 0.97, guessedFloor: 0.5, guessedSeen: 0, changedArea: 0, movedArea: 0, use3d: true,
+    heldBack: 10, onFloor: 1, onOwnSquare: 1, within30cm: 0.97, guessedFloor: 0.5, guessedSeen: 0, changedArea: 0, movedArea: 0, use3d: true, why2d: null,
     areaRounds: 40, areaHit: 0.8, areaBase: 0.5, areaLearned: 0.8, usePlans: true,
   },
   ...change,

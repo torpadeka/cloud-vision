@@ -12,7 +12,7 @@
 
 ## 3. Map and players
 
-- [ ] 3.1 Draw our own 2D map: outline, height shading, ledges, boxes, sites
+- [ ] 3.1 Show Riot's minimap at the right place, and our own drawing (outline, height shading, ledges, boxes, sites) where there is none
 - [ ] 3.2 Draw players with team shape, color, letter, fading and death marks
 - [ ] 3.3 Draw utility marks with type, letter and aim arrow, and a small card
 - [ ] 3.4 Draw plant, defuse and kills

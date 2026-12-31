@@ -12,12 +12,14 @@ from ..store import Store, read_json
 from .areas import BETWEEN, Areas, Site, haven
 from .shape import CELL, Box, Shape
 
-FORMAT = 2
+FORMAT = 3
 
 
 @dataclass(frozen=True)
 class GameMap:
     name: str
+    made_up: bool
+    games: int
     shape: Shape
     areas: Areas
     check: dict
@@ -103,7 +105,7 @@ def load(store: Store, name: str) -> GameMap | None:
     attack = np.array(data["areas"], float).reshape(size)[nearest].astype(int) - 1
     areas = Areas(name, sites, shape.origin, walk, attack)
     named = read_json(store.places(name)) if store.places(name).is_file() else {"names": [], "squares": []}
-    return GameMap(name, shape, areas, data["check"], named["names"], named["squares"])
+    return GameMap(name, data["madeUp"], data["games"], shape, areas, data["check"], named["names"], named["squares"])
 
 
 def _nest(rings: list[Polygon]) -> MultiPolygon:

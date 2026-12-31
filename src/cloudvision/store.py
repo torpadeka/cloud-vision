@@ -34,6 +34,11 @@ class Store:
         """The finished shape of a map. It holds no match content."""
         return self._path("maps", name)
 
+    @property
+    def map_pictures(self) -> Path:
+        """One page with a picture of every map, for a player to look over."""
+        return self.root / "map-pictures" / "index.html"
+
     def places(self, name: str) -> Path:
         """Place names for every square of a map."""
         return self._path("places", name)
@@ -42,6 +47,15 @@ class Store:
     def ai_settings(self) -> Path:
         """The AI service chosen in the app. It can hold a key, so nothing may copy or publish it."""
         return self.root / "settings" / "ai.json"
+
+    def minimap(self, name: str) -> Path:
+        """Riot's minimap image. It stays on this computer."""
+        return self._path("minimaps", name).with_suffix(".png")
+
+    @property
+    def minimap_list(self) -> Path:
+        """Where each minimap image lies on the map."""
+        return self.root / "cache" / "minimaps.json"
 
     @property
     def place_list(self) -> Path:

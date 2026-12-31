@@ -12,7 +12,7 @@ The system SHALL show each map of a match with its score and a strip of all roun
 - **THEN** the coach can switch between them, and a map that isn't imported yet starts importing with progress
 
 ### Requirement: 2D replay
-The system SHALL show both teams on our own drawing of the map at any moment of the round, using the position rule from `match-import`.
+The system SHALL show both teams on Riot's minimap at any moment of the round, using the position rule from `match-import`.
 
 #### Scenario: Old position
 - **WHEN** a player's last recorded position is more than 5 seconds old
@@ -22,9 +22,17 @@ The system SHALL show both teams on our own drawing of the map at any moment of 
 - **WHEN** a player has died
 - **THEN** a cross stays where they died
 
+#### Scenario: No minimap
+- **WHEN** a map has no minimap image on this computer
+- **THEN** the replay shows our own drawing of the map, and everything else works the same
+
+#### Scenario: Riot's images stay private
+- **WHEN** the repo or the public demo is published
+- **THEN** it holds no minimap image, unless Riot has allowed it
+
 #### Scenario: Map without 3D
 - **WHEN** a map such as Summit has no 3D shape
-- **THEN** the replay still works on its outline
+- **THEN** the 2D replay still works
 
 ### Requirement: Same time, same picture
 The replay MUST show the same picture for the same time, no matter if the coach played forward, dragged back or jumped there.

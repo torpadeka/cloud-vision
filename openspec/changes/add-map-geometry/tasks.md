@@ -32,6 +32,6 @@
 
 - [x] 5.1 Build all 12 maps and confirm at least 90% on measured floor and 93% within 30 cm on each
 - [x] 5.2 Confirm the Haven lost rounds by plant match section 14.6
-- [ ] 5.3 Render all 12 maps to pictures and have someone who plays them look for mistakes
+- [ ] 5.3 Render all 12 maps to pictures and have someone who plays them look for mistakes (the pictures are ready with `map-pictures`, nobody has looked yet)
 - [x] 5.4 Build the made-up map and confirm its ramp, box and upper floor
 - [ ] 5.5 Ask the organizers if map shapes may be public, and note the answer in `design.md`

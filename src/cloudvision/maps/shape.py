@@ -36,6 +36,8 @@ SMALLEST_ARM = 5
 """Square meters. Smaller pieces are the corners of rooms."""
 SMALLEST_STEP = 6
 """A raised or sunken patch of fewer squares is a recording error, not a ledge."""
+FLAT = 5
+"""Heights this close together are one flat floor."""
 LOOSE = 2
 """Heights copied from further away than this many squares are evened out, and never form a ledge."""
 RARE = 1.6
@@ -137,6 +139,7 @@ def build(casts: np.ndarray, seen: np.ndarray) -> Shape:
     floor, raised = _adopt(floor, small, inside)
     floor, measured = _clean(floor, ~np.isnan(floor), inside)
     floor, guessed = _fill(floor, measured, inside)
+    floor = _even(floor)
     boxes, plates = _boxes(raised, floor, measured, origin)
     upper = [(i, j, z) for (i, j), z in above.items() if z - floor[i, j] > HEADROOM]
     upper = np.array(sorted(upper + plates), float).reshape(-1, 3)
@@ -318,13 +321,29 @@ def _clean(floor: np.ndarray, measured: np.ndarray, inside: np.ndarray) -> tuple
     """Drop patches too small to be real, and take the notches out of ledges."""
     measured = measured & inside
     full, _ = _fill(floor, measured, inside)
-    group = _terraces(full)
+    group = terraces(full)
     small = np.bincount(group[inside], minlength=group.max() + 1) < SMALLEST_STEP
     measured &= ~small[group]
     full, _ = _fill(floor, measured, inside)
     smooth = ndimage.generic_filter(full, _middle, size=3, mode="constant", cval=np.nan)
     beside_step = np.nanmax(_steps(full), axis=0) > STEP
     return np.where(inside & beside_step & (np.abs(smooth - full) > STEP), smooth, full), measured
+
+
+def _even(floor: np.ndarray) -> np.ndarray:
+    """Take out the small dents that crouching players leave, about 20 cm deep.
+
+    Only where most of the 2.5 m around a square is flat. Ramps, stairs and ledges stay as measured.
+    """
+    around = np.lib.stride_tricks.sliding_window_view(np.pad(floor, 2, constant_values=np.nan), (5, 5))
+    inside = ~np.isnan(floor)
+    near, own = around[inside].reshape(-1, 25), floor[inside]
+    near = np.where(np.abs(near - own[:, None]) <= STEP, near, np.nan)
+    usual = np.nanmedian(near, axis=1)
+    flat = (np.abs(near - usual[:, None]) <= FLAT).sum(axis=1) >= 0.6 * (~np.isnan(near)).sum(axis=1)
+    evened = floor.copy()
+    evened[inside] = np.where(flat, usual, own)
+    return evened
 
 
 def _middle(window: np.ndarray) -> float:
@@ -339,7 +358,7 @@ def _steps(floor: np.ndarray) -> np.ndarray:
     return np.nan_to_num(np.abs(np.stack(sides) - floor), nan=0.0)
 
 
-def _terraces(floor: np.ndarray) -> np.ndarray:
+def terraces(floor: np.ndarray) -> np.ndarray:
     """Number the parts of the floor that can be crossed without a ledge."""
     ids = np.arange(floor.size).reshape(floor.shape)
     links = []

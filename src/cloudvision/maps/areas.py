@@ -157,10 +157,16 @@ class Ground:
         return self._everywhere(far.reshape(self.open.shape))
 
     def closest(self, places: list[tuple[float, float]]) -> np.ndarray:
-        """For every square, the number of the place that is closest on foot."""
+        """For every square, the number of the place that is closest on foot, there or back.
+
+        Some places in the public list lie on top of a high block, like Haven's B Site. Only the
+        way down from there is short, and a player at its foot is still on B Site.
+        """
         spots = [self.square(*p) for p in places]
         ids = [i * self.open.shape[1] + j for i, j in spots]
-        _, _, source = dijkstra(self._net.T, indices=ids, min_only=True, return_predecessors=True)
+        there, _, to = dijkstra(self._net.T, indices=ids, min_only=True, return_predecessors=True)
+        back, _, since = dijkstra(self._net, indices=ids, min_only=True, return_predecessors=True)
+        source = np.where(back < there, since, to)
         number = {s: n for n, s in reversed(list(enumerate(ids)))}
         found = np.array([number.get(s, -1) for s in source.tolist()]).reshape(self.open.shape)
         return self._everywhere(found)

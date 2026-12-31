@@ -76,12 +76,14 @@ def _checks(name: str, positions: Positions, shape: Shape, areas: Areas) -> dict
     floor = ~np.isnan(shape.floor)
     return {
         "heldBack": height.games,
-        "onFloor": round(height.on_floor, 3),
-        "within30cm": round(height.within, 3),
+        "onFloor": round(height.on_floor, 4),
+        "onOwnSquare": round(height.own_square, 4),
+        "within30cm": round(height.within, 4),
         "guessedFloor": round(float((shape.guessed[floor] > 0).mean()), 3) if floor.any() else 1.0,
         "guessedSeen": round(_guessed_seen(positions, shape), 3),
         "changedArea": check.changed(positions),
         "use3d": height.passed,
+        "why2d": height.why_2d(len(positions.games)),
         "areaRounds": area.rounds,
         "areaHit": round(area.hit, 3),
         "areaBase": round(area.base, 3),

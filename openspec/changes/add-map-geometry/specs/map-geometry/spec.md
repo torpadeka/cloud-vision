@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Maps come from recorded positions only
-The system SHALL build each 3D map from player positions in the GRID and ability files. It MUST NOT use game files, minimap images or 3D models from other projects.
+The system SHALL build each 3D map from player positions in the GRID and ability files. It MUST NOT use game files, minimap images or 3D models from other projects. A flat map MAY show Riot's minimap behind the players, see `round-review`.
 
 #### Scenario: Build a map
 - **WHEN** someone runs `uv run cloudvision build-map ascent`

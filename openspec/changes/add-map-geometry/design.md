@@ -31,7 +31,7 @@ I tested this method on the real files before writing the plan.
 | Breeze | 73 | 99.3% | **85.3%** | 99.3% | 77% | 61% | on | on |
 | Abyss, from 20 Nov 2025 | 18 | 95.0% | **61.9%** | 99.2% | 87% | 54% | on | on |
 | Abyss, up to 2 Nov 2025 | 34 | 99.3% | **82.1%** | 99.1% | 80% | 56% | on | on |
-| Summit | 3 | 49.2% | not measured | 99.5% | too few rounds | | **off** | **off** |
+| Summit | 3 | 49.2% | **15.4%** | 99.5% | too few rounds | | **off** | **off** |
 
 - **"On known floor" also counts the squares right next to a position,** up to about 1 m away, if its own square was never measured. The app's 90% limit uses this number. Counting only the exact square, Breeze and both versions of Abyss would miss the limit. The heights found this way are about as good, so we keep it.
 - **Bind misses the area test by 0.2 points:** 68.8% against 59.0%, and it needs 10 points more. Its plans and tips stay off.
@@ -41,7 +41,10 @@ I tested this method on the real files before writing the plan.
 - **Abyss was rebuilt between 2 and 20 November 2025** (patches 11.07 and 11.09), so it has two files. An area of about 60 square meters was used in most of the 34 older games and never again, another one appears only in the 18 newer games, and the most common plant spot on B moved by about 17 m. The new version rests on few games: only 4 were held back for the height test, and 38 rounds for the area test.
 - **The build now reports areas that come or go.** With both versions of Abyss mixed, it finds 64 square meters and names 2 November 2025. It reports nothing on the other maps. It needs 8 games on each side of the change, so it can't judge Summit.
 - **Compared with today's minimaps** (area in both divided by the area in either), the current maps, without Summit, reach 86% to 98%. No room is missing. Bind is lowest because its minimap also shows the teleporter lines. Corrode has rooms that today's minimap doesn't show, but players used them in all 78 games, so the map was probably changed after our last match on 5 April 2026.
-- **Still open:** someone who plays these maps has to look at the pictures. A known oddity is that Fracture's ropes look like narrow floor. Players do use them, so they stay. The thin spur next to A Lobby on Abyss is gone, because thin arms with less than one position per square meter are now dropped. No other map with 3D on changed.
+- **Haven's B site had the wrong names.** 643 of its 882 plants were named after C Window or Mid Courtyard. The public list puts "B Site" on top of the high block in the middle of the site, and the climb made a window 21 m away look closer. Names now count the easier way, up or down.
+- About 10% of the positions are left out, because the player was jumping or falling. Two other random splits of the matches changed no result.
+- `uv run cloudvision build-map --all` stores these numbers in the map files, and `tests/test_real_maps.py` checks the limits.
+- **Still open:** someone who plays these maps has to look at the pictures (`uv run cloudvision map-pictures`). A known oddity is that Fracture's ropes look like narrow floor. Players do use them, so they stay. The thin spur next to A Lobby on Abyss is gone, because thin arms with less than one position per square meter are now dropped. No other map with 3D on changed.
 
 ## Goals / Non-Goals
 
@@ -72,6 +75,22 @@ I tested this method on the real files before writing the plan.
 
 **Straighten the outline afterwards.** Diagonal walls look like stairs today. Simplify the outline into straight segments that stay within 50 cm of the original edge, and fit boxes to simple rectangles where at least 80% of the shape matches. This is not built yet.
 
+**Level dents in flat floor.** Crouching players are about 20 cm lower, which left small dents in 2 to 6% of the squares. A square takes the middle height of the 2.5 m around it, but only if most of that floor is flat. Heights on unseen matches stayed within 0.02 points. Alternative: smooth everything, which added ledges on Lotus and Pearl and cost up to 0.7 points on Split.
+
+**A clean drawing on top of the measured map.** `simplify.py` turns the measured shape into straight walls, level floors, ramps and big blocks, and `tactical.py` draws them flat and in 3D. Only the picture is simpler: heights, positions and tests keep using the measured shape. The style follows the clear shapes of the game's own maps, but nothing is traced or copied from them.
+
+- Every edge becomes the fewest straight lines that still follow it (`lines.py`). A line and a sharp corner have a price, so noise is not worth one. Borders between two floors use the same rule and continue nearby walls.
+- Where two floors lie on top of each other, the upper one is drawn whole and the passage below is only shaded.
+- Ramps fade from the lower floor's color to the upper one's.
+- We compared the result with Riot's minimaps by eye to choose these rules. No line is traced from them.
+- Left out: pillars and notches under 2 m, blocks under 3 square meters or lower than 90 cm, and narrow dead ends where nobody used an ability.
+- A narrow piece of floor that joins two rooms is a door, and a gap with floor on two sides is a wall. Both stay at any size. Two earlier versions closed a door on Lotus and opened a wall on Icebox, so a test now compares all routes between named places.
+- Measured on all 13 maps, with both versions of Abyss: no route is cut, and none changes by more than 3.7 m (Pearl, where a 1.6 m piece of wall is left out). Routes run on 50 cm squares, so both maps are also measured with their walls 10 cm further in and out. The outline overlaps the measured one by at least 97.1% (Summit 94.9%). At most 2.2% of the measured floor is drawn more than 50 cm off.
+- Stairs and ramps look the same, because the data can't tell them apart. They are only drawn where at least half of the height was measured.
+- The clean drawing does not mark guessed floor. The app's 3D view still has to.
+
+Alternative: simplify the measured shape itself, which would move players and throws away from where they really were.
+
 **Same axes as the prototype:** `x = gameY / 100`, `y = gameZ / 100`, `z = -gameX / 100`, in meters.
 
 **Two floors on one spot.** For a moving player, pick the level closest to their last known height. This matters for about 1.7% of positions on Haven.
@@ -81,6 +100,8 @@ I tested this method on the real files before writing the plan.
 **Learned areas for attackers.** For each 50 cm square, compare how often players standing there 10 seconds in went on to plant at each site with how common that site is overall. Smooth over about 2 m. The square belongs to a site when that ratio is 1.15 or more, otherwise it is "between".
 
 **Nearest site on foot for defenders**, if it is at least 5 m closer than the next one. Otherwise "between". This gives the same area as Haven's hand-drawn boxes for 71% of defender positions.
+
+**Names count the easier way.** The distance to a place is the shorter of the way there and the way back, because some places in the public list lie on top of a block. Alternative: only the way there, which named Haven's B plants after a window on C.
 
 **Haven keeps the hand-drawn areas**, because section 14.6 counts depend on them. Learned areas are used on every other map, and on Haven only for the comparison test.
 

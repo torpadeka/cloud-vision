@@ -121,7 +121,7 @@ export interface SpikeEvent {
 }
 
 /** The shape of a map. See src/cloudvision/maps/file.py. */
-export const MAP_FORMAT = 2;
+export const MAP_FORMAT = 3;
 
 /**
  * Lists with one value per square hold row after row: square (i, j) is at `i * size[1] + j`
@@ -158,7 +158,10 @@ export interface MapFile {
 /** How the map did on games it was not built from. Shares go from 0 to 1. */
 export interface MapCheck {
   heldBack: number;
+  /** Unseen positions on measured floor, or right next to it. */
   onFloor: number;
+  /** The same without the squares next to it. */
+  onOwnSquare: number;
   within30cm: number;
   guessedFloor: number;
   guessedSeen: number;
@@ -166,6 +169,8 @@ export interface MapCheck {
   /** Square meters that players used only in older or only in newer games. */
   movedArea: number;
   use3d: boolean;
+  /** A sentence for the page when 3D is off. */
+  why2d: string | null;
   areaRounds: number;
   areaHit: number;
   areaBase: number;
