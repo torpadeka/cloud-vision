@@ -8,6 +8,7 @@ import { Controls, jump } from './Controls';
 import { letters } from './letters';
 import { type Site, tell } from './moments';
 import './replay.css';
+import { SiteMeter } from './SiteMeter';
 import { Stage } from './Stage';
 import { stateAt, type Timer } from './state';
 import { Sign, Teams } from './Teams';
@@ -101,6 +102,7 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
             </>
           )}
         </p>
+        <SiteMeter matchId={match.id} round={round} time={time} />
       </div>
       {flat ? (
         <Stage match={match} round={round} shown={shown} flat={flat} teams={teams} letters={marks} pointed={pointed} onPoint={setPointed} />

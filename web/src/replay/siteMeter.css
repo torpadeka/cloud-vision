@@ -1,0 +1,70 @@
+/* Ink and gray only, because blue and orange are the teams. Nothing slides: the values change in steps. */
+.meter { margin-top: 14px; }
+.meter .if { min-height: 1.4em; color: var(--ink2); }
+.meter .verdict { font-size: 1.6rem; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.meter .when-said { min-height: 1.4em; color: var(--ink2); }
+
+/* One step for every 5 seconds. It fills with ink where a site could be told. */
+.meter .steps { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; }
+.meter .steps li { position: relative; display: grid; place-items: center; height: 26px; border-radius: 3px; font-size: 12px; font-weight: 700; }
+.meter .steps .sure { background: var(--ink); color: var(--around); }
+.meter .steps .open::after { content: ""; width: 6px; height: 2px; background: var(--ink2); }
+.meter .steps .later { border: 1px solid var(--track); }
+.meter .steps .current::before { content: ""; position: absolute; top: calc(100% + 2px); left: 0; right: 0; height: 2px; background: var(--ink); }
+.meter .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.meter .scale { display: flex; justify-content: space-between; margin-top: 4px; color: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+.meter .sites { margin: 8px 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.meter .sites li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) 2.8em; align-items: center; gap: 8px; }
+.meter .sites li > span:last-child { text-align: right; }
+.meter .sites .named { font-weight: 700; }
+.meter .sites i { height: 6px; background: var(--track); }
+.meter .sites b { display: block; height: 100%; background: var(--ink2); }
+.meter .sites .named b { background: var(--ink); }
+
+.meter .weak, .meter details { margin-top: 8px; color: var(--ink2); font-size: 12px; }
+.meter details { margin-top: 4px; }
+.meter summary { width: fit-content; cursor: pointer; text-decoration: underline; }
+.meter details p { margin-top: 6px; }
+
+@media (min-width: 801px) {
+  /* A short window can't hold the whole column, so it scrolls instead of running into the notes. */
+  .now:has(.meter) { overflow-y: auto; padding-right: 4px; }
+}
+@media (max-width: 800px) {
+  .now .meter { grid-column: 1 / -1; max-width: 420px; }
+}
+
+/* A laptop: the clock's words and the players alive move beside what they belong to, so that the meter fits. */
+@media (min-width: 801px) and (max-height: 900px) {
+  .replay .now:has(.meter) { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; column-gap: 10px; padding-top: 8px; }
+  .replay .now:has(.meter) .timer { font-size: 4rem; }
+  .replay .now:has(.meter) .timer + p { flex: 1 1 80px; margin: 0; line-height: 1.25; }
+  .replay .now:has(.meter) nav { gap: 0; margin: 4px -6px 0 -8px; }
+  .replay .now:has(.meter) nav a, .replay .now:has(.meter) .off { width: 28px; height: 28px; }
+  .replay .now:has(.meter) .alive { margin: 4px 0 0 auto; }
+  .replay .now:has(.meter) .latest { width: 100%; margin-top: 4px; }
+  .replay .meter { width: 100%; margin-top: 4px; }
+}
+/* A short window: everything gets smaller, and the last event takes one line. */
+@media (min-width: 801px) and (max-height: 700px) {
+  .replay .now:has(.meter) { padding-top: 2px; }
+  .replay .now:has(.meter) .timer { font-size: 2.5rem; }
+  .replay .now:has(.meter) .timer + p { font-size: 12px; }
+  .replay .now:has(.meter) nav { margin-top: 0; }
+  .replay .now:has(.meter) .alive { margin-top: 0; font-size: 1.1rem; }
+  .replay .now:has(.meter) .latest { min-height: 1.4em; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .replay .now:has(.meter) .latest > * { display: inline; margin-right: 6px; }
+  .replay:has(.meter) > header p { margin-top: 0; }
+  /* The moment sits on the verdict's line. A longer sentence wraps below it. */
+  .replay .meter { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: baseline; column-gap: 8px; margin-top: 0; line-height: 1.2; }
+  .replay .meter > * { width: 100%; }
+  .replay .meter > .verdict, .replay .meter > .when-said { width: auto; min-height: 0; }
+  .replay .meter .verdict { font-size: 1.4rem; }
+  .replay .meter .steps { margin-top: 4px; }
+  .replay .meter .steps li { height: 20px; }
+  .replay .meter .scale { margin-top: 3px; }
+  .replay .meter .sites { margin-top: 2px; }
+  .replay .meter .weak { margin-top: 4px; }
+  .replay .meter details { margin-top: 2px; }
+}
