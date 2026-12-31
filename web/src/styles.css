@@ -108,6 +108,8 @@ thead th { border: 0; font-size: .92rem; color: var(--ink2); font-weight: 600; }
 td.team-a, td.team-b { font-weight: 600; }
 .new-half > * { border-top: 2px solid var(--ink2); }
 
+.watch { margin-bottom: 14px; }
+
 /* Settings and AI text */
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; margin: 0 0 14px; }
 .facts dt { color: var(--ink2); }

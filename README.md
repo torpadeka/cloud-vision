@@ -25,10 +25,22 @@ In PyCharm, open the folder and pick **CloudVision** in the run menu. The other 
 | `uv run cloudvision` | Starts the app |
 | `uv run cloudvision doctor` | Checks the setup and says how to fix problems |
 | `uv run cloudvision import --map haven` | Imports many matches ahead of time (also `--all`, or IDs) |
-| `uv run cloudvision build-map haven` | Builds the 3D map from all matches on it (also `--all`) |
+| `uv run cloudvision build-map haven` | Builds the 3D map and our own flat drawing of it from all matches on it (also `--all`) |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
+
+## Replay
+
+Open a match and click a round number. Both teams move on Riot's minimap, which the app loads once onto your computer when it starts. Without it, the app draws the map itself. If a map has no drawing yet, run `uv run cloudvision build-map --all` once.
+
+| Key | What it does |
+| --- | --- |
+| Space | Play or pause |
+| Left, Right | One second back or forward |
+| Shift + Left, Shift + Right | Previous or next kill, plant or defuse |
+
+A dot fades when its position is more than 5 seconds old. Point at a player, on the map or in the list, to see how old it is.
 
 ## AI text
 

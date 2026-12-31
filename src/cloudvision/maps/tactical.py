@@ -45,8 +45,12 @@ class Picture:
         self.low, self.high = (float(heights[order][min(np.searchsorted(share, q), len(order) - 1)]) for q in (0.02, 0.98))
         self.edge = drawing.outline.boundary.buffer(4)
 
+    def share(self, z: float) -> float:
+        """How high this is, from 0 for the lowest floor to 1 for the highest."""
+        return float(np.clip((z - self.low) / max(self.high - self.low, 100), 0, 1))
+
     def tone(self, z: float) -> int:
-        return int(np.clip((z - self.low) / max(self.high - self.low, 100) * len(TONES), 0, len(TONES) - 1))
+        return min(int(self.share(z) * len(TONES)), len(TONES) - 1)
 
     def _shade(self, z: float) -> str:
         """The color between two tones."""
@@ -62,7 +66,7 @@ class Picture:
             if s.kind != "ramp":
                 continue
             way, middle = np.array(s.slope) / np.hypot(*s.slope), np.array(s.area.centroid.coords[0])
-            low, high = _reach(s)
+            low, high = reach(s)
             ends = [middle + way * (z - s.height) / np.hypot(*s.slope) for z in (low, high)]
             (x1, y1), (x2, y2) = [_at(*end, 0 if base is None else z - base).split() for end, z in zip(ends, (low, high), strict=True)]
             parts.append(
@@ -82,7 +86,7 @@ class Picture:
             color = self._fill(s, flat=True)
             parts.append(f'<path d="{path(s.area)}" fill="{color}" stroke="{color}"/>')
         parts += [f'<path d="{path(s.area)}" class="t-below"/>' for s in self.drawing.surfaces if s.kind == "below"]
-        parts.append(f'<path d="{_lines(self._drops())}" class="t-drop"/>')
+        parts.append(f'<path d="{_lines(self.drops())}" class="t-drop"/>')
         parts += [f'<path d="{path(s.area)}" class="t-block"/>' for s in self.drawing.surfaces if s.kind == "block"]
         parts.append(f'<path d="{path(self.drawing.outline)}" class="t-wall"/>')
         return self._svg(parts + self._labels(lambda x, y: 0.0), 0)
@@ -96,12 +100,12 @@ class Picture:
 
     def solid(self) -> str:
         """Drawn from the bottom up, so that higher things cover what is behind them."""
-        base = min(float(_reach(s)[0]) for s in self.grounds) - 80
+        base = min(float(reach(s)[0]) for s in self.grounds) - 80
         solids = [s for s in self.drawing.surfaces if s.kind != "below"]
         level = {round(s.height) for s in solids if s.slope == (0.0, 0.0)}
         leaning = [s for s in solids if s.slope != (0.0, 0.0)]
         for s in leaning:
-            low, high = _reach(s)
+            low, high = reach(s)
             level |= set(range(int(low // SLICE) * SLICE, int(high) + SLICE, SLICE))
         parts, last = [self._fades(base)], base
         for z in sorted(level):
@@ -117,7 +121,7 @@ class Picture:
                             return s.at(x, y) - base
 
                         parts.append(self._top(s, top, up))
-                        if z + SLICE > _reach(s)[1]:
+                        if z + SLICE > reach(s)[1]:
                             parts.append(self._wall(s.area, up))
                 elif round(s.height) == z:
                     parts.append(self._top(s, s.area, z - base))
@@ -141,7 +145,7 @@ class Picture:
         near = min(self.grounds, key=lambda s: s.area.distance(shapely.Point(x, y)))
         return float(near.at(x, y))
 
-    def _drops(self):
+    def drops(self):
         """Where one floor ends and another starts much lower."""
         found = []
         for n, a in enumerate(self.grounds):
@@ -178,7 +182,7 @@ class Picture:
         return f'<svg viewBox="{box}" class="tactical">{"".join(parts)}</svg>'
 
 
-def _reach(s: Surface) -> tuple[float, float]:
+def reach(s: Surface) -> tuple[float, float]:
     x, y = np.array(s.area.exterior.coords).T
     z = np.atleast_1d(s.at(x, y))
     return float(z.min()), float(z.max())

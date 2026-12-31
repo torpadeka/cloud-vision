@@ -1,6 +1,7 @@
 """The shape of maps, on small rooms whose floor is known exactly, and on the made-up map."""
 
 import shutil
+import threading
 import time
 
 import numpy as np
@@ -8,12 +9,12 @@ import orjson
 import pytest
 import shapely
 from fastapi.testclient import TestClient
-from shapely import Polygon
+from shapely import Point, Polygon
 
 from cloudvision.catalog import Game
 from cloudvision.library import Library
 from cloudvision.maps import build as map_build
-from cloudvision.maps import check, lines, minimaps, pictures, places
+from cloudvision.maps import check, flat, lines, minimaps, pictures, places
 from cloudvision.maps.areas import BETWEEN, Ground, find_sites, learn, site_of
 from cloudvision.maps.file import load
 from cloudvision.maps.outline import LIMIT, polygons, straighten
@@ -332,6 +333,28 @@ def test_without_internet_our_own_drawing_is_used(started, tmp_path, monkeypatch
     assert page.count("<image") == 1 and "Riot's minimap" in page and "our own drawing" in page
 
 
+def test_the_server_hands_out_minimaps_only_where_there_is_one(started, tmp_path, monkeypatch):
+    answers(monkeypatch, ROW)
+    library = Library(Settings(tmp_path, tmp_path, tmp_path))
+    minimaps.download(library.store, ["foundry"])
+    with TestClient(create_app(library.settings, library), base_url="http://127.0.0.1:8710") as client:
+        place = client.get("/data/minimaps/foundry.json").json()
+        assert place == {"left": pytest.approx(-2500), "top": pytest.approx(7500), "width": pytest.approx(10000), "height": pytest.approx(10000)}
+        image = client.get("/data/minimaps/foundry.png")
+        assert image.content == minimaps.PNG + b"rest" and image.headers["content-type"] == "image/png"
+        assert [client.get(f"/data/minimaps/{name}").status_code for name in ("haven.json", "haven.png", "..%2Fx.png")] == [404] * 3
+
+
+def test_only_the_maps_of_real_matches_are_asked_for(started, monkeypatch):
+    asked = []
+    monkeypatch.setattr(minimaps, "download", lambda store, names: asked.append(names))
+    started.get_minimaps()
+    for thread in threading.enumerate():
+        if thread.name == "minimaps":
+            thread.join()
+    assert asked == [[]], "the made-up map has no minimap, so nothing is loaded from the internet"
+
+
 # Checks on unseen games
 
 
@@ -484,13 +507,42 @@ def test_the_pictures_show_every_place_and_no_match_content(started):
     assert not any(name in page for team in TEAMS for name in (team.name, *(player for player, _ in team.players)))
 
 
+def test_the_flat_drawing_has_heights_ledges_boxes_sites_and_names(started):
+    drawing = flat.load(started.store, "foundry")
+    assert [(s["name"], *s["pos"]) for s in drawing["sites"]] == [(s.name, *map(round, s.pos)) for s in load(started.store, "foundry").areas.sites]
+    assert {n["name"] for n in drawing["names"]} == set(NAMES["foundry"]) - {"A Site", "B Site"}, "a site has a letter instead of a name"
+
+    def drawn(right, up):
+        """What lies here, from the bottom to the top."""
+        here = Point(at(right, up))
+        return [s for s in drawing["surfaces"] if sum(Polygon(ring).contains(here) for ring in s["rings"]) % 2]
+
+    assert [s["height"] for s in drawn(50, 40)] == [0], "mid is the lowest floor"
+    [site], [main], [ramp] = drawn(12, 65), drawn(14, 45), drawn(37, 60)
+    assert 0 < main["height"] < site["height"] < 1, "A main rises slowly, so it gets a level in between"
+    assert ramp["kind"] == "ramp" and ramp["low"] < 0.15 and ramp["high"] == pytest.approx(site["height"], abs=0.05)
+    assert ramp["foot"][1] > ramp["top"][1], "A short rises toward the site, which is on its left"
+    assert {s["kind"] for s in drawn(63, 62)} == {"floor", "below"}, "B short passes under the balcony"
+    assert drawn(27, 77)[-1]["kind"] == "block" and len([s for s in drawing["surfaces"] if s["kind"] == "block"]) == 5
+    assert drawing["ledges"] and not drawn(36, 45), "nothing is drawn inside a wall"
+    raw = started.store.drawing("foundry").read_text()
+    assert not any(name in raw for team in TEAMS for name in (team.name, *(player for player, _ in team.players)))
+
+
+def test_a_place_name_lies_on_the_floor_or_is_left_out():
+    floor = Polygon([(0, 0), (4000, 0), (4000, 2000), (0, 2000)])
+    assert flat.on_floor((500, 500), floor) == (500, 500)
+    assert flat.on_floor((500, -700), floor) == pytest.approx((500, flat.INSIDE)), "a little outside, it moves to the closest floor"
+    assert flat.on_floor((500, -3300), floor) is None, "far outside, nobody knows which floor was meant"
+
+
 def test_the_pictures_never_hide_a_miss():
     assert pictures._share(0.9996) == "over 99.9%" and pictures._share(1.0) == "100.0%"
 
 
 def test_the_server_hands_out_the_same_files(started):
     with TestClient(create_app(started.settings, started), base_url="http://127.0.0.1:8710") as client:
-        for folder in ("maps", "places"):
+        for folder in ("maps", "places", "drawings"):
             answer = client.get(f"/data/{folder}/foundry.json")
             # A plain web server with a copy of the output folder gives the same answer.
             assert answer.status_code == 200 and answer.content == (started.settings.data / folder / "foundry.json").read_bytes()
@@ -506,6 +558,9 @@ def test_the_next_start_builds_only_what_is_missing(started, tmp_path):
     old = copy.stat().st_mtime_ns
     start(data)
     assert copy.stat().st_mtime_ns == old and matches() == before
+    (data / "drawings" / "foundry.json").unlink()
+    start(data)
+    assert (data / "drawings" / "foundry.json").read_bytes() == started.store.drawing("foundry").read_bytes()
     copy.write_text('{"format":0,"map":"foundry"}')
     library = Library(Settings(data / "project", data / "no-grid", data))
     assert not library.has_map("foundry"), "a map in an older format counts as missing"

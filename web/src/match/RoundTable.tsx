@@ -1,5 +1,6 @@
 import type { Match } from '../data/types';
 import { BUY, clock, HOW } from '../data/words';
+import { toRound } from '../ui/route';
 
 /** Every round with its winner, how it ended and what both teams bought. */
 export function RoundTable({ match, order }: { match: Match; order: string[] }) {
@@ -26,7 +27,11 @@ export function RoundTable({ match, order }: { match: Match; order: string[] }) 
         <tbody>
           {match.rounds.map((r) => (
             <tr key={r.id} className={r.n === 13 ? 'new-half' : undefined}>
-              <th scope="row">{r.n}</th>
+              <th scope="row">
+                <a href={toRound(match.id, r.n)} title={`Watch round ${r.n}`}>
+                  {r.n}
+                </a>
+              </th>
               <td className={color(r.winner)}>{teams.find((t) => t.id === r.winner)?.name}</td>
               <td>{HOW[r.endReason]}</td>
               <td>{teams.find((t) => r.teams[t.id]?.side === 'attack')?.name}</td>

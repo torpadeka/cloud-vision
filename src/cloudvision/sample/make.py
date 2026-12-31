@@ -15,6 +15,7 @@ from ..catalog import read
 from ..importer.bulk import import_many
 from ..maps.build import build_maps
 from ..maps.file import FORMAT as MAP_FORMAT
+from ..maps.flat import FORMAT as DRAWING_FORMAT
 from ..store import Store
 from .arena import foundry
 from .grid_file import GridFile, write_table
@@ -83,7 +84,8 @@ def make(folder: Path, store: Store, progress: Progress, again: bool = False) ->
         import_many(games, folder, store, done, again=not fresh, workers=_workers())
         if problems:
             raise OSError(problems[0])
-        if not fresh or not store.has_map(foundry().name, MAP_FORMAT):
+        name = foundry().name
+        if not fresh or not store.has_map(name, MAP_FORMAT) or not store.has_drawing(name, DRAWING_FORMAT):
             with ProcessPoolExecutor(min(_workers(), len(todo))) as pool:
                 build_maps(games, folder, store, pool, lambda name, check: None)
         stamp.write_text(version)

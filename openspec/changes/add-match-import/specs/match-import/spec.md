@@ -70,6 +70,11 @@ The system SHALL store each living player's recorded 2D positions, and SHALL ans
 - **WHEN** the question is after the player's death
 - **THEN** the answer is where they died
 
+#### Scenario: Iso's ultimate
+- **WHEN** Iso's ultimate has taken a player to its arena, which GRID records about 500 m from the map
+- **THEN** the answer is where they were last seen on the map, marked as last known, and no line leads to or from the arena
+- **AND** if they die there, the answer is that same spot
+
 #### Scenario: No earlier sample
 - **WHEN** no sample exists yet
 - **THEN** the answer is "no position yet"

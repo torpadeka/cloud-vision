@@ -16,7 +16,7 @@ import shapely
 from scipy import ndimage
 
 from cloudvision import catalog, settings
-from cloudvision.maps import places
+from cloudvision.maps import minimaps, places
 from cloudvision.maps.areas import Ground, site_of
 from cloudvision.maps.file import load
 from cloudvision.maps.shape import CELL
@@ -94,6 +94,26 @@ def test_the_clean_drawing_is_the_same_map(name):
             drawn[here] = s.at(x[here], y[here])
     off = np.abs(drawn - top_floor(shape, drawing.outline)[0][i, j])
     assert np.mean(off[~np.isnan(off)] > 50) < 0.03
+
+
+@pytest.mark.parametrize("name", [m for m in (*MAPS, "summit") if m != "abyss-old"])
+def test_recorded_positions_lie_on_riots_minimap(name):
+    """The replay may only use an image if at least 95% of the positions are on its floor or within 50 cm of it."""
+    image, minimap = pytest.importorskip("PIL.Image"), minimaps.load(STORE, name)
+    if minimap is None:
+        pytest.skip("the minimap was never downloaded, start the app once")
+    games = [g for g in catalog.read((settings.load().grid, False)).usable(map_of(name)) if g.map_file == name][:12]
+    matches = [read_json(STORE.game(g.id)) for g in games if STORE.game(g.id).is_file()]
+    if not matches:
+        pytest.skip("no match on this map is imported")
+    seen = np.array([sample[1:] for m in matches for r in m["rounds"] for player in r["positions"].values() for sample in player], float)
+    floor = np.array(image.open(io.BytesIO(minimap.image)).convert("RGBA"))[..., 3] > 60
+    away = ndimage.distance_transform_edt(~floor) * minimap.width / floor.shape[1]
+    down = (minimap.top - seen[:, 0]) / minimap.height * floor.shape[0]
+    across = (seen[:, 1] - minimap.left) / minimap.width * floor.shape[1]
+    inside = (down >= 0) & (down < floor.shape[0]) & (across >= 0) & (across < floor.shape[1])
+    close = away[down[inside].astype(int), across[inside].astype(int)] <= 50
+    assert close.sum() / len(seen) >= 0.95
 
 
 def test_learned_areas_on_haven_are_close_to_the_hand_drawn_ones():
