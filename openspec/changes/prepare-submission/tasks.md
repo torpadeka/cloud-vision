@@ -14,6 +14,8 @@
 - [ ] 2.4 Write `docs/method.md`: import, maps, plans, landings, tips and all test results
 - [ ] 2.5 Check `.idea` for personal paths and settings, then commit the shared part
 - [ ] 2.6 Check Riot's current text for fan projects and add the notice it asks for
+- [ ] 2.7 Ask Riot or the organizers whether the public demo may show Riot's minimaps. Until then it uses our own drawing
+- [ ] 2.8 Riot's VALORANT page asks to register every product that serves players, and lists "scouting" among uses it won't approve. Ask whether that also covers GRID data from pro matches
 
 ## 3. Try it as a stranger
 

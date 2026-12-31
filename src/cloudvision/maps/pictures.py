@@ -1,7 +1,8 @@
 """One page with a picture of every built map, so that someone who plays them can find mistakes.
 
-Each map is drawn twice: flat with its place names, and as a stack of layers that shows how high
-everything is. The page is a single file without any match content.
+Each map is shown twice: from above on Riot's minimap, and in 3D as we measured it. Our own flat
+drawing is there too, for maps without a minimap. The page is a single file without any match
+content. It holds Riot's images, so it stays on this computer.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from shapely import MultiPolygon, Polygon
 from ..importer.bulk import worker_count
 from ..store import Store
 from .build import known_places
+from . import minimaps
 from .file import GameMap, load
 from .outline import polygons
 from .shape import CELL
@@ -35,11 +37,20 @@ LETTER, LINE = 7, 26
 """Half the width of a letter and the height of a line, in the drawing's units. Names that would overlap move down."""
 
 
-def write(store: Store) -> int:
-    """Draw every map that is built. Returns how many."""
+def _built(store: Store) -> list[GameMap]:
     folder = store.root / "maps"
     names = sorted(p.stem for p in folder.glob("*.json")) if folder.is_dir() else []
-    maps = [m for name in names if (m := load(store, name))]
+    return [m for name in names if (m := load(store, name))]
+
+
+def minimaps_missing(store: Store) -> list[str]:
+    """Download the minimaps of all built maps. Returns the maps without one."""
+    return minimaps.download(store, [m.name for m in _built(store) if not m.made_up])
+
+
+def write(store: Store) -> int:
+    """Draw every map that is built. Returns how many."""
+    maps = _built(store)
     maps.sort(key=lambda m: (m.made_up, not m.check["use3d"], m.name))
     if maps:
         store.map_pictures.parent.mkdir(parents=True, exist_ok=True)
@@ -86,11 +97,14 @@ def _section(m: GameMap, store: Store) -> str:
     drawing = _Drawing(m)
     places = [(p.name, p.pos) for p in known_places(m.name, store, m.made_up)]
     sites = [(s.name, s.pos) for s in m.areas.sites]
-    clean = Picture(simplify(m.shape), sites, [p for p in places if p[0] not in {f"{name} Site" for name, _ in sites}])
+    clean = Picture(simplify(m.shape), sites, [p for p in places if p[0] not in {f"{name} Site" for name, _ in sites}], m.name)
     steps = "".join(f'<i style="background:{drawing.color(z)}"></i>' for z in drawing.levels)
+    minimap = minimaps.load(store, m.name)
+    own = f'<figure class="dark">{clean.flat()}<figcaption>From above, our own drawing</figcaption></figure>'
+    flat = f'<figure class="dark">{clean.on(minimap)}<figcaption>From above, on Riot\'s minimap</figcaption></figure>' if minimap else own
     return SECTION.format(
         id=m.name, name=m.name.title(), made=made, note=note, steps=steps, top=f"{(drawing.levels[-1] - drawing.levels[0]) / 100:.1f}",
-        flat=clean.flat(), solid=f'<figure class="dark">{clean.solid()}<figcaption>In 3D, at true height</figcaption></figure>' if m.check["use3d"] else "", measured=drawing.flat(places),
+        flat=flat, own=own if minimap else "", solid=f'<figure class="dark">{clean.solid()}<figcaption>In 3D, at true height</figcaption></figure>' if m.check["use3d"] else "", measured=drawing.flat(places),
     )
 
 
@@ -179,8 +193,9 @@ def _path(area) -> str:
 SECTION = """
 <section id="{id}">
   <header><h2>{name}</h2><p>{made}.</p>{note}</header>
-  <div class="pair"><figure class="dark">{flat}<figcaption>From above</figcaption></figure>{solid}</div>
-  <details><summary>Show everything we measured on {name}</summary>
+  <div class="pair">{flat}{solid}</div>
+  <details><summary>Show our own drawing and everything we measured on {name}</summary>
+  <div class="pair">{own}</div>
   <div class="key"><span>Lowest floor</span><b>{steps}</b><span>{top} m higher</span></div>
   <ul class="signs">
 <li><svg viewBox="0 0 34 22"><rect x="4" y="3" width="26" height="16" fill="#8fbcb0" stroke="#1d1d1f" stroke-width="1.5"/></svg>Box players stood on</li>
@@ -252,26 +267,26 @@ summary:focus-visible {{ outline: 3px solid var(--text); outline-offset: 3px; }}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="guess" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#fff" fill-opacity=".45"/><rect width="4" height="14" fill="#1d1d1f" fill-opacity=".28"/></pattern></defs></svg>
 <main>
 <h1>Do these maps look right?</h1>
-<p>We built these maps only from where players stood in real matches. If you know a map well, compare it with the one in your head and write down what is wrong.</p>
+<p>Seen from above, you see Riot's minimap. We built the 3D maps only from where players stood in real matches. If you know a map well, compare it with the one in your head and write down what is wrong.</p>
 <ul class="look">
 <li>Is a wall, a path or a box missing, or is there one too many?</li>
 <li>Are the high and low places right?</li>
 <li>Are the sites and place names where they belong?</li>
 </ul>
 <ul class="signs">
-<li><svg viewBox="0 0 34 22"><rect width="34" height="22" fill="#5b626d"/><path d="M7 0V22M14 0V22M21 0V22M28 0V22" stroke="#fff" stroke-opacity=".5"/></svg>Stairs or ramp</li>
+<li><svg viewBox="0 0 34 22"><defs><linearGradient id="ramp"><stop stop-color="#3a3f47"/><stop offset="1" stop-color="#838b98"/></linearGradient></defs><rect width="34" height="22" fill="url(#ramp)"/></svg>Stairs or ramp</li>
 <li><svg viewBox="0 0 34 22"><rect width="17" height="22" fill="#3a3f47"/><rect x="17" width="17" height="22" fill="#838b98"/></svg>Low and high floor</li>
-<li><svg viewBox="0 0 34 22"><rect width="34" height="22" fill="#5b626d"/><rect x="9" y="4" width="16" height="14" fill="#a3abb8" stroke="#1f2226"/></svg>Block to stand on or hide behind</li>
-<li><svg viewBox="0 0 34 22"><rect width="34" height="22" fill="#5b626d"/><rect x="5" y="4" width="24" height="14" fill="#c3c9d2" fill-opacity=".28" stroke="#c3c9d2" stroke-dasharray="4 3"/></svg>Second floor above the first</li>
+<li><svg viewBox="0 0 34 22"><rect width="34" height="22" fill="#5b626d"/><rect x="9" y="4" width="16" height="14" fill="#8d95a2" stroke="#d5d9df"/></svg>Block to stand on or hide behind</li>
+<li><svg viewBox="0 0 34 22"><rect width="34" height="22" fill="#5b626d"/><rect x="5" y="4" width="24" height="14" fill="#17191d" fill-opacity=".3" stroke="#17191d" stroke-opacity=".55"/></svg>You can also walk below this floor</li>
 </ul>
-<p class="small">Small crates, pillars under 2 m and bumps are left out on purpose. Open the detailed picture below a map to see them.</p>
+<p class="small">Small crates, pillars under 2 m and bumps are left out of the 3D maps on purpose. Open the detailed picture below a map to see them.</p>
 <div class="table"><table>
 <thead><tr><th scope="col">Map</th><th scope="col">Matches</th><th scope="col">Unseen matches in the test</th><th scope="col">On measured floor or right next to it</th><th scope="col">On the exact measured square</th><th scope="col">Height within 30 cm</th><th scope="col">3D</th><th scope="col">Areas point to the planted site</th><th scope="col">Always the most common site</th><th scope="col">Plans and tips</th></tr></thead>
 <tbody>{rows}</tbody>
 </table></div>
 <p class="small">3D needs 90% on measured floor and 93% of those within 30 cm. Plans and tips need areas that beat the most common site by 10 points, in at least 30 rounds. Heights are tested on matches the map was not built from.</p>
 {maps}
-<p class="small" style="margin-top:72px">Match data is provided by GRID. This project is not endorsed by Riot Games.</p>
+<p class="small" style="margin-top:72px">Match data is provided by GRID. Minimaps belong to Riot Games. This project isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
 </main>
 </body>
 </html>

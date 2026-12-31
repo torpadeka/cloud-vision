@@ -55,4 +55,6 @@ They need no match data. Checks against real matches are skipped if the data is 
 
 The match data is licensed and stays outside this folder. Every commit runs `uv run cloudvision check-repo`, which stops data files and API keys.
 
-Match data is provided by GRID. This project is not endorsed by Riot Games.
+Match data is provided by GRID. Minimaps belong to Riot Games, are loaded on your own computer and are not part of this repo.
+
+CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

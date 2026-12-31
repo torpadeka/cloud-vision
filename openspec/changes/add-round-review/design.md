@@ -1,6 +1,6 @@
 ## Context
 
-The prototype has a working replay for one team on Haven. Its behavior is the reference: SVG dots, a timer, speeds, "All together", "One round" and player chips. It uses Riot's Haven minimap, which we may not have permission to ship.
+The prototype has a working replay for one team on Haven. Its behavior is the reference: SVG dots, a timer, speeds, "All together", "One round" and player chips. It uses Riot's Haven minimap, which we don't ship. The app now loads it on the user's own computer.
 
 Measured on 40 Haven games: a living player's recorded position changes about every 1.7 seconds (middle value). Three quarters of the gaps are under 3.5 seconds, and 1 in 10 is above 7.
 
@@ -23,7 +23,14 @@ Measured on 40 Haven games: a living player's recorded position changes about ev
 
 **SVG for the map and players.** 10 players and a few dozen marks per round are easy for SVG, and every mark can be focused and clicked. "All together" can reach several hundred dots, which the prototype already handles. Alternative: canvas, which needs its own click and keyboard handling. Switch only the stacked dots to canvas if they drop below 30 frames per second.
 
-**Our own map drawing.** Fill the outline from `add-map-geometry`, shade it by height, and mark ledges, boxes and sites. No minimap image is needed on any map.
+**Riot's minimap behind the players, our own drawing as the backup.** Decided on 31 December 2026. Players know the minimap, and its walls and crates are exact. `maps/minimaps.py` loads each image from valorant-api.com, together with the numbers that place it. Our drawing from `add-map-geometry` is used without internet, for made-up maps, and if we may not show the images.
+
+- It fits: at least 98.5% of the floor we measured lies on the image, on 12 of 13 maps. Corrode has 95.9%, because the image probably shows another version of the map.
+- It has no heights, so 3D keeps using our measured maps.
+- Riot's pages don't agree on whether this is allowed. Its [VALORANT developer page](https://developer.riotgames.com/docs/valorant) offers a "free to use" set of assets, which holds minimaps for 10 of our 13 maps (not Abyss, Corrode and Summit). Its [legal page](https://www.riotgames.com/en/legal) says not to use maps in a "game or app". OP.GG shows minimaps in its public 2D replay with a notice that Riot doesn't endorse it, but we don't know what Riot agreed with them.
+- So the images stay in the output folder. They are never in the repo or on the public demo until Riot or the organizers say yes. The app shows Riot's notice wherever it shows a minimap.
+
+Alternative: only our own drawing, which looks unfamiliar and misses small crates.
 
 **Show uncertainty in the dots.** A dot fades when its last recorded position is more than 5 seconds old, and the tooltip says how old it is.
 

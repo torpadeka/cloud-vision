@@ -17,7 +17,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from shapely import MultiPolygon, Polygon
 
-from . import outline
+from . import lines, outline
 from .shape import CELL, STEP, Shape, terraces
 
 SMALL = 200
@@ -49,7 +49,7 @@ BLOCK_SIZE, BLOCK_HEIGHT = 3e4, 90
 
 @dataclass(frozen=True)
 class Surface:
-    kind: Literal["floor", "ramp", "block", "bridge"]
+    kind: Literal["floor", "ramp", "block", "below"]
     area: Polygon
     height: float
     """In the middle of the area."""
@@ -66,14 +66,16 @@ class Surface:
 class Drawing:
     outline: MultiPolygon
     surfaces: list[Surface]
-    """Floors and ramps cover the whole outline. Blocks and bridges lie on top."""
+    """Floors and ramps cover the whole outline, always with the highest floor. Blocks stand on top.
+    `below` is where players can also walk underneath, with the height down there."""
 
 
 def simplify(shape: Shape) -> Drawing:
     edge = clean_outline(shape)
-    floor, raised = _without_blocks(shape.floor)
+    top, passages = top_floor(shape, edge)
+    floor, raised = _without_blocks(top)
     grounds = _grounds(shape, floor, edge)
-    return Drawing(edge, [*grounds, *_blocks(shape, raised, edge, grounds), *_bridges(shape, edge)])
+    return Drawing(edge, [*grounds, *_blocks(shape, raised, edge, grounds), *passages])
 
 
 # Walls
@@ -85,14 +87,36 @@ def clean_outline(shape: Shape) -> MultiPolygon:
     edge = _fill_notches(edge)
     edge = _cut_bumps(edge)
     walls = [Polygon(h) for p in _polygons(edge) for h in p.interiors if _matters(Polygon(h))]
-    outside = outline.straighten(MultiPolygon([Polygon(p.exterior) for p in _polygons(edge)]), corner=CORNER, limit=LIMIT)
-    return _whole(outside.difference(shapely.union_all([_straight_wall(w) for w in walls])))
+    outside = shapely.union_all([_straight(Polygon(p.exterior)) for p in _polygons(edge)])
+    return _keep_narrow(_whole(outside.difference(shapely.union_all([_straight(w) for w in walls]))), edge)
 
 
-def _straight_wall(wall: Polygon):
-    """A thin wall could shrink to nothing. Then it stays as measured."""
-    made = outline.straighten(MultiPolygon([wall]), 0, CORNER, LIMIT)
-    return made if made.area >= 0.8 * wall.area and _length(made) >= 0.9 * _length(wall) else wall
+def _keep_narrow(made: MultiPolygon, edge: MultiPolygon) -> MultiPolygon:
+    """Bring back thin walls and doors that got lost, because they are narrower than what a line may stray."""
+    walls = _polygons(edge.buffer(75, join_style="mitre").buffer(-75, join_style="mitre").difference(edge))
+    doors = _polygons(edge.difference(edge.buffer(-75, join_style="mitre").buffer(75, join_style="mitre")))
+    closed = [_box(p, 0.6) or p for w in walls for p in _polygons(w.intersection(made)) if _length(p) >= 150 and p.area > 0.4e4]
+    opened = [_box(p, 0.6) or p for d in doors for p in _polygons(d.difference(made)) if _length(p) >= 150 and p.area > 0.4e4]
+    return _whole(made.difference(shapely.union_all(closed)).union(shapely.union_all(opened).buffer(5, join_style="mitre")))
+
+
+def _straight(area: Polygon) -> Polygon:
+    """Few straight lines around it. A thin wall could shrink to nothing. Then it becomes a rectangle, or stays as measured."""
+    made = lines.ring(area.exterior.coords, LIMIT)
+    box = _box(area, 0.8)
+    for found in (made, box):
+        if found is not None and 0.8 * area.area <= found.area <= 1.25 * area.area and _length(found) >= 0.9 * _length(area):
+            return found
+    return max(_polygons(outline.straighten(MultiPolygon([area]), 0, CORNER, LIMIT)), key=lambda p: p.area, default=area)
+
+
+def _box(area: Polygon, share: float) -> Polygon | None:
+    """The rectangle that this nearly is, upright if possible, with the same size."""
+    for box in (shapely.box(*area.bounds), _turned_box(area)):
+        if box.area and area.area >= share * box.area:
+            scale = np.sqrt(area.area / box.area)
+            return shapely.affinity.scale(box, scale, scale)
+    return None
 
 
 def _matters(hole: Polygon) -> bool:
@@ -292,7 +316,7 @@ def _grounds(shape: Shape, floor: np.ndarray, edge: MultiPolygon) -> list[Surfac
     wide = _nearest(wide, wide == 0)
     origin = (shape.origin[0] - beyond * CELL, shape.origin[1] - beyond * CELL)
     numbers = np.unique(wide)
-    areas = shapely.coverage_simplify([outline.polygons(wide == n, origin, CELL) for n in numbers], BORDER)
+    areas = _straight_borders(wide, numbers, origin, lines.walls_of(edge))
     x, y = _middles(shape)
     found = []
     for n, area in zip(numbers.tolist(), areas, strict=True):
@@ -302,6 +326,42 @@ def _grounds(shape: Shape, floor: np.ndarray, edge: MultiPolygon) -> list[Surfac
             here = here if here.sum() >= 12 else spot
             found.append(_surface(part, x[here], y[here], floor[here], ramp=n <= ramps))
     return found
+
+
+def _straight_borders(label: np.ndarray, numbers: np.ndarray, origin: tuple[float, float], walls: list) -> list:
+    """The area of every surface. Where two of them meet, there is one straight line instead of the edges of squares."""
+    areas = [outline.polygons(label == n, origin, CELL) for n in numbers]
+    frame = shapely.box(origin[0], origin[1], origin[0] + label.shape[0] * CELL, origin[1] + label.shape[1] * CELL)
+    borders = shapely.union_all([a.boundary for a in areas]).difference(frame.boundary.buffer(1))
+    drawn = [frame.exterior]
+    for part in shapely.get_parts(shapely.line_merge(borders)):
+        closed = part.is_ring and lines.ring(part.coords, BORDER)
+        if closed:
+            drawn.append(closed.exterior)
+            continue
+        made = lines.arc(part.coords, BORDER, beyond=2 * BORDER, walls=walls)
+        ends = shapely.get_coordinates(part)[[0, -1]]
+        # Short links to where the borders really meet, so that no surface stays open.
+        drawn += [made, *(shapely.shortest_line(shapely.Point(end), made) for end in ends)]
+    faces = [f for f in shapely.get_parts(shapely.polygonize([*shapely.get_parts(shapely.union_all(drawn))])) if f.area > 1]
+    i, j = np.mgrid[: label.shape[0], : label.shape[1]]
+    middles = shapely.points(origin[0] + (i.ravel() + 0.5) * CELL, origin[1] + (j.ravel() + 0.5) * CELL)
+    face, square = shapely.STRtree(middles).query(faces, "contains")
+    votes = np.zeros((len(faces), label.max() + 1))
+    np.add.at(votes, (face, label.ravel()[square]), 1)
+    belongs = votes.argmax(axis=1)
+    # A sliver between two lines goes to the larger surface next to it.
+    order = sorted(range(len(faces)), key=lambda f: faces[f].area)
+    for f in order:
+        if faces[f].area >= RAMP_SIZE and votes[f].any():
+            break
+        shared = np.zeros(votes.shape[1])
+        for g in range(len(faces)):
+            if g != f and faces[g].area > faces[f].area and faces[f].intersects(faces[g]):
+                shared[belongs[g]] += faces[f].boundary.intersection(faces[g].boundary).length
+        if shared.any():
+            belongs[f] = shared.argmax()
+    return [shapely.union_all([faces[f] for f in np.flatnonzero(belongs == n)]) for n in numbers]
 
 
 def _surface(area: Polygon, x: np.ndarray, y: np.ndarray, z: np.ndarray, ramp: bool) -> Surface:
@@ -346,26 +406,31 @@ def _blocks(shape: Shape, raised: np.ndarray, edge: MultiPolygon, grounds: list[
     return sorted(found, key=lambda s: s.height)
 
 
-def _bridges(shape: Shape, edge: MultiPolygon) -> list[Surface]:
-    """Second floors that players can also walk below."""
+def top_floor(shape: Shape, edge: MultiPolygon) -> tuple[np.ndarray, list[Surface]]:
+    """The highest floor of every square, and the passages below it."""
     if not len(shape.upper):
-        return []
+        return shape.floor, []
     height = np.full(shape.floor.shape, np.nan)
-    height[tuple(shape.upper[:, :2].astype(int).T)] = shape.upper[:, 2]
-    parts, count = ndimage.label(ndimage.binary_closing(~np.isnan(height), np.ones((3, 3))), np.ones((3, 3)))
-    found = []
+    for i, j, z in sorted(shape.upper.tolist(), key=lambda u: u[2]):
+        height[int(i), int(j)] = z
+    parts, count = ndimage.label(ndimage.binary_closing(~np.isnan(height), np.ones((3, 3))) & ~np.isnan(shape.floor), np.ones((3, 3)))
+    top, found = shape.floor.copy(), []
     for n in range(1, count + 1):
-        for area in _polygons(shapely.intersection(_plain(outline.polygons(parts == n, shape.origin, CELL)), edge)):
-            if area.area >= SURFACE:
-                found.append(Surface("bridge", area, float(np.nanmedian(height[parts == n]))))
-    return found
+        spot = parts == n
+        if spot.sum() * CELL**2 < SURFACE:
+            continue
+        # Nobody stands right at a wall, so a narrow strip is missing there. The floor goes up to the wall.
+        to_wall = ndimage.binary_closing(np.pad(spot | np.isnan(shape.floor), 3, constant_values=True), np.ones((5, 5)))[3:-3, 3:-3]
+        spot |= to_wall & ndimage.binary_dilation(spot, np.ones((3, 3)), iterations=2) & ~np.isnan(shape.floor)
+        top[spot] = _nearest(np.where(spot, height, np.nan))[spot]
+        for area in _polygons(shapely.intersection(_plain(outline.polygons(spot, shape.origin, CELL)), edge)):
+            if area.area >= SURFACE / 2:
+                found.append(Surface("below", area, float(np.median(shape.floor[spot]))))
+    return top, found
 
 
 def _plain(area) -> Polygon:
     """A rectangle if it nearly is one, otherwise a shape with few corners."""
     whole = max(_polygons(area), key=lambda p: p.area)
-    for box in (shapely.box(*whole.bounds), _turned_box(whole)):
-        if whole.area >= 0.72 * box.area:
-            scale = np.sqrt(whole.area / box.area)
-            return shapely.affinity.scale(box, scale, scale)
-    return Polygon(whole.exterior).simplify(80)
+    whole = Polygon(whole.exterior)
+    return _box(whole, 0.7) or lines.ring(whole.exterior.coords, LIMIT) or whole.simplify(80)

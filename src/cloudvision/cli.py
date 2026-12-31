@@ -170,6 +170,8 @@ def _map_pictures(args) -> int:
     from .store import Store
 
     store = Store(settings_module.load().data)
+    if missing := pictures.minimaps_missing(store):
+        print(f"  No minimap for {', '.join(missing)}. Our own drawing is used there.")
     drawn = pictures.write(store)
     if not drawn:
         print("No map is built yet. Run: uv run cloudvision build-map --all", file=sys.stderr)
