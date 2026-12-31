@@ -1,6 +1,6 @@
 ## Context
 
-Users in order: coaches and analysts (short on time, on a laptop or a big screen, often presenting), then players, then judges with about two minutes. The design was tried in a clickable mockup with the made-up matches. No coach has tested it yet.
+Users in order: coaches and analysts (short on time, on a laptop or a big screen, often presenting), then players, then judges with about two minutes. The design was tried in a clickable mockup with the made-up matches. Screenshots of it are in `mockup/`. Where they differ from the specs, the specs win. No coach has tested it yet.
 
 ## Goals / Non-Goals
 
