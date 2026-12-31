@@ -42,6 +42,10 @@ Open a match and click a round number. Both teams move on Riot's minimap, which 
 
 A dot fades when its position is more than 5 seconds old. Point at a player, on the map or in the list, to see how old it is.
 
+**Events**, next to the map, lists every kill, plant, defuse and use of utility. Click one to go to its exact moment. A kill marks both players. Utility gets a sign where the player stood for 5 seconds: its shape is the type, the letter is the agent and the arrow is the aim. The data does not say where it landed.
+
+The names and types of all abilities are in `src/cloudvision/abilities.json`. A match with an ability that is not in there still opens, and "What the data is missing" on its page names the ability.
+
 ## AI text
 
 The app can turn its counted facts into short text with any OpenAI-style service. It is optional. Without it, the app shows the facts' own sentences.
