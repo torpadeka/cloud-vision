@@ -5,7 +5,7 @@ import { mapName } from '../data/words';
 import { Badge, type Icons } from './AbilityIcon';
 import { Aim, behind, CastShape } from './CastMark';
 import { useClock } from './clock';
-import { describeCast, killId } from './events';
+import { aimOf, describeCast, killId } from './events';
 import { MapBack } from './MapBack';
 import { describe } from './say';
 import type { Shown } from './state';
@@ -72,7 +72,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
         {order.filter((p) => p.died === null).map(mark)}
         {onTop.map(badge)}
       </svg>
-      {card?.pos && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={card.view ? 50 : 30} {...describeCast(card, match)} />}
+      {card?.pos && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={aimOf(card) ? 50 : 30} {...describeCast(card, match)} />}
       {!card && label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}
     </div>
   );
@@ -81,7 +81,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
   function badge(cast: Cast) {
     if (!cast.pos || !cast.ability || !icons.has(cast.ability)) return null;
     const [x, y] = view.at([cast.pos[0], cast.pos[1]]);
-    const [dx, dy] = behind(cast.view);
+    const [dx, dy] = behind(aimOf(cast));
     return (
       <g
         key={cast.id}
@@ -115,7 +115,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
         onPointerLeave={() => setOver(null)}
         onClick={() => show(cast.t, cast.id)}
       >
-        <Aim view={cast.view} />
+        <Aim view={aimOf(cast)} />
         <CastShape type={abilityOf(cast.ability).type} team={team} letter={letters[cast.player] ?? ''} />
       </g>
     );

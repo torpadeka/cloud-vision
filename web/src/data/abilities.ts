@@ -8,6 +8,8 @@ export interface Ability {
   /** Null for an ability that is newer than the list. */
   agent: string | null;
   type: AbilityType;
+  /** Placed on a map screen or from far away, so the aim says nothing about where it went. */
+  landing?: 'not_possible';
 }
 
 const known = new Map(Object.entries(list as Record<string, Ability>));

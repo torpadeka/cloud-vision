@@ -1,6 +1,6 @@
 import { abilityOf } from '../data/abilities';
 import { agentName } from '../data/words';
-import type { Cast, Kill, Match, Round } from '../data/types';
+import type { Cast, Kill, Match, Round, Vec3 } from '../data/types';
 import { type Moment, moments, type Site, tell } from './moments';
 
 /** A row of the event list. The ID is unique in its round: `c12` is a cast and `k3` the third kill. */
@@ -34,9 +34,15 @@ export function tellEvent(event: RoundEvent, match: Match, round: Round, sites: 
   return { text: `${name} used ${abilityOf(cast.ability).name}`, more: `${typeName(cast)}${cast.pos ? '' : ', no position recorded'}` };
 }
 
+/** Where the player aimed, or null if that says nothing about this ability. */
+export const aimOf = (cast: Cast): Vec3 | null => (abilityOf(cast.ability).landing === 'not_possible' ? null : cast.view);
+
 /** The card of a mark on the map. The data only knows where the player stood, never where the ability landed. */
 export function describeCast(cast: Cast, match: Match): { title: string; state: string } {
   const player = match.players.find((p) => p.id === cast.player);
   const who = player ? `${player.name}, ${agentName(player.agent)}. ` : '';
-  return { title: abilityOf(cast.ability).name, state: `${who}${typeName(cast)}, thrown from here${cast.precision === 'rough' ? ' (rough position)' : ''}` };
+  const { name, landing } = abilityOf(cast.ability);
+  const rough = cast.precision === 'rough' ? ' (rough position)' : '';
+  const from = landing === 'not_possible' ? `used from here${rough}. The data does not record where it went` : `thrown from here${rough}`;
+  return { title: name, state: `${who}${typeName(cast)}, ${from}` };
 }

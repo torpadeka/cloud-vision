@@ -132,6 +132,15 @@ it('shows a cast where the player stood, with shape, letter, aim and card', asyn
   expect(drawn(page), "not in Iso's arena far away").toEqual([]);
 });
 
+it('has no arrow where the aim says nothing, and says that the data does not know', async () => {
+  const page = await open([played(1, { casts: [cast('c1', 5, 'cat', 'dark-cover'), cast('c2', 6, 'cat', 'paranoia')] })]);
+  seek(6);
+  expect(page.querySelector('[data-cast="c1"] .aim')).toBeNull();
+  expect(page.querySelector('[data-cast="c2"] .aim')).toBeTruthy();
+  fireEvent.pointerEnter(page.querySelector('[data-cast="c1"]') as Element);
+  expect(page.querySelector('.tip')?.textContent).toBe('Dark Covercat, Omen. Smoke, used from here. The data does not record where it went');
+});
+
 it('goes to the moment of a sign that is clicked, and closes its card when it is gone', async () => {
   const page = await open();
   seek(14.5);

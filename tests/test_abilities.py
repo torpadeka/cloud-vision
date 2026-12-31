@@ -58,7 +58,7 @@ def test_every_ability_has_a_name_an_agent_and_a_type():
     assert len(used) == 111
     assert {i: a["agent"] for i, a in ABILITIES.items()} == used | ONLY_KILLS
     for ability in ABILITIES.values():
-        assert set(ability) == {"name", "agent", "type"}
+        assert set(ability) - {"landing"} == {"name", "agent", "type"}
         assert ability["name"].strip() and ability["type"] in TYPES
     assert len({a["name"] for a in ABILITIES.values()}) == 113
 
@@ -70,6 +70,12 @@ def test_types_the_team_confirmed():
     assert Counter(a["type"] for a in ABILITIES.values()) == {
         "ultimate": 25, "stun": 14, "damage": 13, "flash": 11, "move": 10, "smoke": 9, "wall": 8, "trap": 7, "other": 6, "recon": 6, "heal": 4,
     }
+
+
+def test_abilities_whose_aim_says_nothing():
+    """The ones that `abilities.md` calls "not possible to know"."""
+    assert {i for i, a in ABILITIES.items() if a.get("landing") == "not_possible"} == set(
+        "gravity-well nova-pulse nebula-dissipate stars sky-smoke orbital-strike ruse cove waveform dark-cover from-the-shadows guided-salvo armageddon".split())
 
 
 def test_made_up_matches_use_abilities_from_the_list():
