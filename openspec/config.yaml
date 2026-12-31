@@ -30,6 +30,9 @@ context: |
   - Plan: where a team's five players are 10 seconds after time zero.
   - Files keep GRID's units, 1 unit = 1 cm. The app shows meters.
 
+  Prototype document
+  - Sections 14.5 (rules) and 14.6 (expected results) are in docs/haven-rules.md.
+
   Never do this
   1. Never commit, upload or publish match data, anything that contains it or
      lets someone rebuild it, trained models or the prototype folder.
