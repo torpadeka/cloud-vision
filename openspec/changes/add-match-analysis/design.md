@@ -51,7 +51,9 @@ The prototype counts plans for one team over six games and has no numbers for si
 
 An answer counts only if it ended normally (`finish_reason` is `stop`) and fits the shape. If not, try once more, then show the version without AI. Alternative: let the AI read match files, which costs more, breaks the "only totals" rule and invites made-up facts.
 
-**The user picks the AI.** One adapter talks to any service with an OpenAI-style address (`POST /chat/completions`) through `httpx`. That covers OpenRouter, Ollama, LM Studio and many others. Alternatives: one package per AI company (several to keep up to date), and LiteLLM (large, for a single kind of request).
+**The user picks the AI.** One adapter talks to any service with an OpenAI-style address (`POST /chat/completions`) through `httpx2`, which the tests already use. That covers OpenRouter, Ollama, LM Studio and many others. Alternatives: one package per AI company (several to keep up to date), and LiteLLM (large, for a single kind of request).
+
+**A line may only use words we know.** Those are the words of its cited facts plus a short list of small words such as "the", "in" and "also". Alternative: look for capital letters, which misses the many players who write their name in lowercase. In a first try on made-up facts, two Claude models kept to this list in all 18 lines. Real matches are not measured yet (task 5.5).
 
 **Every model goes through the same checks.** A weak model gets more of its lines removed. The checks catch wrong numbers, names and promises, but not a sentence that twists the meaning of a right number. That's why every line opens its rounds, and why we compare a few models on real matches before suggesting one.
 

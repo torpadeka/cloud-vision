@@ -27,8 +27,8 @@
 ## 5. AI text
 
 - [ ] 5.1 Build facts with ID, sentence, numbers, names and rounds
-- [ ] 5.2 Write one adapter for OpenAI-style services with a fixed answer shape, and treat every failure as "no AI text"
-- [ ] 5.3 Write the checks for facts, numbers, names and banned claims, and test them with bad answers on purpose
+- [x] 5.2 Write one adapter for OpenAI-style services with a fixed answer shape, and treat every failure as "no AI text"
+- [x] 5.3 Write the checks for facts, numbers, names and banned claims, and test them with bad answers on purpose
 - [ ] 5.4 Save and reuse texts with the model's name, and add "Write again" and the version without AI
 - [ ] 5.5 Compare three or four models on five real matches: lines kept, lines removed, time and real cost. Read every kept line against its rounds, then suggest one model
 
@@ -37,7 +37,7 @@
 - [ ] 6.1 Read `.env`, add `.env.example` without a key, and save app settings in the output folder
 - [ ] 6.2 Build the settings page: service, address, key, model list with prices, and the test
 - [ ] 6.3 Protect the key: last four characters only, removed with a new address, changes only from our own page, https only. Test each one
-- [ ] 6.4 Ask OpenRouter for no storage and no training, with a test that checks every request
+- [x] 6.4 Ask OpenRouter for no storage and no training, with a test that checks every request
 - [ ] 6.5 Try it with OpenRouter and with one model running on the PC
 
 ## 7. Summary page
