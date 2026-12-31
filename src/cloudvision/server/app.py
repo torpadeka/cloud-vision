@@ -12,11 +12,14 @@ from urllib.parse import urlsplit
 
 import orjson
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .. import doctor
-from ..ai.service import Off, Service
+from ..ai.choice import Choice, Draft
+from ..ai.models import NoList
+from ..ai.service import FALLBACK, SUGGESTED, BadService, Off
 from ..ai.writer import Writer
 from ..library import Library, as_dict
 from ..settings import Settings
@@ -31,9 +34,11 @@ NOT_BUILT = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Cloud
 <pre style="background:#eef2f6;padding:1rem;border-radius:8px">{commands}</pre></body></html>"""
 
 
-def create_app(settings: Settings, library: Library | None = None, writer: Writer | None = None) -> FastAPI:
+def create_app(settings: Settings, library: Library | None = None, writer: Writer | None = None, choice: Choice | None = None) -> FastAPI:
     library = library or Library(settings)
-    writer = writer or Writer(settings.ai, library.store)
+    choice = choice or Choice(settings.ai, library.store)
+    writer = writer or Writer(choice.service, library.store)
+    writer.service = choice.service
     app = FastAPI(title="CloudVision", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.library = library
 
@@ -44,7 +49,9 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
         if urlsplit(f"//{host}").hostname not in {n.strip("[]") for n in LOCAL_NAMES}:
             return Response("This app only answers on this computer.", 403)
         origin = request.headers.get("origin")
-        if request.method not in ("GET", "HEAD") and origin and urlsplit(origin).netloc != host:
+        # Browsers name the page behind every change. The AI settings can hold a key, so there a missing name is refused too.
+        named = origin or request.url.path.startswith("/api/ai")
+        if request.method not in ("GET", "HEAD") and named and urlsplit(origin or "").netloc != host:
             return Response("Only CloudVision's own page can do this.", 403)
         return await call_next(request)
 
@@ -98,13 +105,46 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
             raise HTTPException(404)
         return as_dict(job)
 
+    @app.exception_handler(RequestValidationError)
+    def not_readable(request: Request, error: RequestValidationError) -> JSONResponse:
+        """FastAPI's own answer repeats what was sent, and that can hold a key."""
+        return _problem("The app could not read this request. Reload the page, then try again.", 422)
+
+    @app.exception_handler(BadService)
+    def not_usable(request: Request, error: BadService) -> JSONResponse:
+        return _problem(str(error), 400)
+
+    @app.exception_handler(NoList)
+    def no_list(request: Request, error: NoList) -> JSONResponse:
+        return _problem(str(error), 502)
+
     @app.get("/api/ai")
     def ai_status() -> dict:
-        return _ai_for_page(writer.service)
+        return _ai_for_page(choice)
+
+    @app.put("/api/ai")
+    def save_ai(draft: Draft) -> dict:
+        choice.save(draft)
+        writer.service = choice.service
+        return _ai_for_page(choice)
+
+    @app.delete("/api/ai")
+    def use_env_again() -> dict:
+        choice.forget()
+        writer.service = choice.service
+        return _ai_for_page(choice)
+
+    @app.get("/api/ai/models")
+    def ai_models() -> dict:
+        return {"models": [
+            {"id": m.id, "name": m.name, "input": m.input, "output": m.output, "mayKeep": m.may_keep} for m in choice.models.that_fit()
+        ], "suggested": SUGGESTED, "fallback": FALLBACK}
 
     @app.post("/api/ai/test")
-    def test_ai() -> dict:
-        return asdict(writer.test())
+    def test_ai(draft: Draft | None = None) -> dict:
+        """Test what is on the page before it is saved, or the AI in use."""
+        chosen = choice.check(draft) if draft else choice.service
+        return asdict(writer.test(chosen))
 
     @app.get("/api/{rest:path}")
     def unknown(rest: str):
@@ -119,12 +159,23 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
     return app
 
 
-def _ai_for_page(ai: Service | Off) -> dict:
+def _problem(text: str, status: int) -> JSONResponse:
+    return JSONResponse({"problem": text}, status)
+
+
+def _ai_for_page(choice: Choice) -> dict:
     """What the page may know. Of the key, only the end of a long one."""
+    ai = choice.service
+    in_env = not isinstance(choice.env, Off)
+    source = "app" if choice.is_saved else "env" if in_env or choice.env.problem else None
+    page = {"on": False, "kind": "off", "service": None, "url": None, "model": None, "hasKey": False, "keyEnd": None}
     if isinstance(ai, Off):
-        return {"on": False, "service": None, "url": None, "model": None, "keyEnd": None, "problem": ai.problem}
+        return page | {"problem": ai.problem, "source": source, "inEnv": in_env}
     key_end = ai.key[-4:] if ai.key and len(ai.key) >= 12 else None
-    return {"on": True, "service": ai.name, "url": ai.url, "model": ai.model, "keyEnd": key_end, "problem": None}
+    return {
+        "on": True, "kind": ai.kind, "service": ai.name, "url": ai.url, "model": ai.model, "hasKey": bool(ai.key), "keyEnd": key_end,
+        "problem": None, "source": source, "inEnv": in_env,
+    }
 
 
 class _Page(StaticFiles):

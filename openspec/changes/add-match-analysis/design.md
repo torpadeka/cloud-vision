@@ -57,9 +57,11 @@ An answer counts only if it ended normally (`finish_reason` is `stop`) and fits 
 
 **Every model goes through the same checks.** A weak model gets more of its lines removed. The checks catch wrong numbers, names and promises, but not a sentence that twists the meaning of a right number. That's why every line opens its rounds, and why we compare a few models on real matches before suggesting one.
 
-**OpenRouter is the suggested service,** because one key reaches hundreds of models. On 30 December 2026, 236 of them offered both a fixed answer shape and zero storage. Claude Opus 5.6 was not one of them. Claude Opus 5.5, Sonnet 5.6 and Haiku 5.5 were. The lists come from `/api/v1/models` and `/api/v1/endpoints/zdr`. Every request carries `"provider": {"require_parameters": true, "data_collection": "deny", "zdr": true}`.
+**OpenRouter is the suggested service,** because one key reaches hundreds of models. On 30 December 2026, 236 of them offered both a fixed answer shape and zero storage. Claude Opus 5.6 was not one of them. Claude Opus 5.5, Sonnet 5.6 and Haiku 5.5 were. The lists come from `/api/v1/models` and `/api/v1/endpoints/zdr`. The settings page is stricter and showed 222 on 31 December 2026: one single offer must have both, and offers that only answer a special speed tier don't count. If the lists can't be loaded, no OpenRouter model is saved. Every request carries `"provider": {"require_parameters": true, "data_collection": "deny", "zdr": true}`.
 
-**Where settings live.** `.env` gives the starting values. The settings page saves to one file in the output folder and wins over `.env`. The repo has a `.env.example` without a key. Alternative: the password store of the operating system, which needs one more package and behaves differently on each system.
+**We suggest Claude Haiku 5.5, with Claude Sonnet 5.6 as the fallback.** Six models each ran three times on made-up facts (PR #43), and every line passed. So cost and speed decided: Haiku took 4.1 to 5.4 seconds and $0.0006 per run, Sonnet 2.9 to 3.6 seconds and $0.0062. The fallback only steps in when Haiku was chosen and gave no usable text. The connection test asks only the chosen model, so a fallback never hides a failure. Alternative: OpenRouter's own fallback list, which doesn't notice a wrong shape or lines our checks remove.
+
+**Where settings live.** `.env` gives the starting values. The settings page saves to one file in the output folder and wins over `.env`. The repo has a `.env.example` without a key. A damaged settings file turns AI off and doesn't fall back to `.env`, because the user may have said no. Turning AI off removes the saved key. Alternative: the password store of the operating system, which needs one more package and behaves differently on each system.
 
 **Cost:** I estimate roughly 6,000 tokens in and 3,500 out per summary. At OpenRouter's prices on 30 December 2026, that is about 9 cents with Claude Opus 5.5, 5 cents with Claude Sonnet 5.6 and under 1 cent with Claude Haiku 5.5. It is not measured yet.
 
@@ -70,9 +72,10 @@ An answer counts only if it ended normally (`finish_reason` is `stop`) and fits 
 - [One match has few rounds per plan] → Always show "3 of 12 rounds". Mark plans seen fewer than 3 times as "only once or twice".
 - [The data license asks to turn off AI training and storage where a tool offers it] → Send only totals, and ask OpenRouter for no storage and no training on every request. Some providers may still keep requests to prevent abuse. The account setting "ZDR only" excludes them, so the settings page links to it.
 - [A website changes the address to get the key] → The server accepts changes only from its own page, and a new address always removes the old key.
+- [Ollama can pass a "local" model on to its own servers] → Refuse names that end in `cloud` on a local address, and say on the page that "nothing leaves this PC" is only true for models that run here.
 - [A small or local model writes poorly] → The test shows it before saving, and the version without AI is always there.
 - [AI text sounds more certain than the data] → Banned words, and every line opens its rounds.
 
 ## Open Questions
 
-- Which model do we suggest? Decide after the comparison in task 5.5.
+- Does Haiku 5.5 hold up on real matches? The comparison in task 5.5 confirms or changes the suggestion.

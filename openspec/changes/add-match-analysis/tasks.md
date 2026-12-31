@@ -34,11 +34,11 @@
 
 ## 6. AI settings
 
-- [ ] 6.1 Read `.env`, add `.env.example` without a key, and save app settings in the output folder
-- [ ] 6.2 Build the settings page: service, address, key, model list with prices, and the test
-- [ ] 6.3 Protect the key: last four characters only, removed with a new address, changes only from our own page, https only. Test each one
+- [x] 6.1 Read `.env`, add `.env.example` without a key, and save app settings in the output folder
+- [x] 6.2 Build the settings page: service, address, key, model list with prices, and the test
+- [x] 6.3 Protect the key: last four characters only, removed with a new address, changes only from our own page, https only. Test each one
 - [x] 6.4 Ask OpenRouter for no storage and no training, with a test that checks every request
-- [ ] 6.5 Try it with OpenRouter and with one model running on the PC
+- [x] 6.5 Try it with OpenRouter and with one model running on the PC
 
 ## 7. Summary page
 

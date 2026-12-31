@@ -6,8 +6,10 @@ import shutil
 from dataclasses import dataclass
 
 from . import repo_check
+from .ai.choice import Choice
 from .ai.service import Off
 from .settings import GRID_FOLDERS, GRID_REPO, Settings
+from .store import Store
 
 LOW_DISK_GB = 5
 
@@ -87,11 +89,15 @@ def _commits(settings: Settings) -> Check:
 
 
 def _ai(settings: Settings) -> Check:
-    title, ai = "AI text", settings.ai
+    choice = Choice(settings.ai, Store(settings.data))
+    title, ai = "AI text", choice.service
+    where = "saved in the app" if choice.is_saved else "from .env"
     if not isinstance(ai, Off):
-        return Check(True, title, f"{ai.name}, model {ai.model}", needed=False)
+        return Check(True, title, f"{ai.name}, model {ai.model} ({where})", needed=False)
     if ai.problem:
         return Check(False, title, f"Off. {ai.problem}", needed=False)
+    if choice.is_saved:
+        return Check(True, title, "Turned off in the app", needed=False)
     return Check(False, title, "Off, because no AI service is set up. Everything else works.", needed=False)
 
 

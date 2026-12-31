@@ -45,23 +45,34 @@ class Writer:
 
     def read(self, name: str, facts: Sequence[Fact]) -> Text:
         """The saved text for these facts, or their own sentences. Never sends anything."""
-        if isinstance(self.service, Off):
-            return own_sentences(facts, self.service.problem or "AI text is off.")
+        service = self.service
+        if isinstance(service, Off):
+            return own_sentences(facts, service.problem or "AI text is off.")
         return self._saved(name, facts) or own_sentences(facts)
 
     def write(self, name: str, facts: Sequence[Fact]) -> Text:
         """Ask again and save the checked lines. A failure keeps the text saved before."""
         if not facts:
             return Text(())
-        if isinstance(self.service, Off):
+        service = self.service  # the settings page can replace it at any time
+        if isinstance(service, Off):
             return self.read(name, facts)
-        try:
-            answer = ask(self.service, facts, MAX_LINES, self.transport)
-        except NoText as failed:
-            return self._instead(name, facts, failed.problem)
-        lines, _ = _checked(answer, facts)
-        if not lines:
-            return self._instead(name, facts, ALL_REMOVED if answer.lines else NO_LINES)
+        problem = None  # of the chosen model, not of the fallback
+        for candidate in service.in_turn:
+            try:
+                answer = ask(candidate, facts, MAX_LINES, self.transport)
+            except NoText as failed:
+                problem = problem or failed.problem
+                if failed.another_may_help:
+                    continue
+                break
+            lines, _ = _checked(answer, facts)
+            if lines:
+                return self._save(name, facts, answer, lines)
+            problem = problem or (ALL_REMOVED if answer.lines else NO_LINES)
+        return self._instead(name, facts, problem)
+
+    def _save(self, name: str, facts: Sequence[Fact], answer: Answer, lines: tuple[Line, ...]) -> Text:
         write_json(self.store.text(name), {
             "format": FORMAT,
             "fingerprint": fingerprint(facts),
@@ -71,13 +82,17 @@ class Writer:
         })
         return Text(lines)
 
-    def test(self) -> Test:
-        """Send made-up facts and report what came back. Saves nothing."""
-        if isinstance(self.service, Off):
+    def test(self, service: Service | Off | None = None) -> Test:
+        """Send made-up facts, to this service if one is given, and report what came back. Saves nothing.
+
+        It asks only the chosen model, so a fallback never hides that this one fails.
+        """
+        service = service or self.service
+        if isinstance(service, Off):
             return Test(self.read("test", MADE_UP), 0, 0, 0.0, None)
         start = time.monotonic()
         try:
-            answer = ask(self.service, MADE_UP, MAX_LINES, self.transport)
+            answer = ask(service, MADE_UP, MAX_LINES, self.transport)
         except NoText as failed:
             return Test(own_sentences(MADE_UP, failed.problem), 0, 0, time.monotonic() - start, failed.cost)
         seconds = time.monotonic() - start

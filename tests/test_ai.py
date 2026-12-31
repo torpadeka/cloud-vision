@@ -5,7 +5,7 @@ import httpx2
 import pytest
 
 from cloudvision.ai.facts import MADE_UP, Fact, own_sentences
-from cloudvision.ai.service import Off, Service
+from cloudvision.ai.service import FALLBACK, SUGGESTED, Off, Service
 from cloudvision.ai.writer import Writer
 from cloudvision.store import Store, read_json
 
@@ -240,6 +240,53 @@ def test_off_shows_the_facts_and_sends_nothing(store, off, said):
     assert ai.read("match", MADE_UP) == ai.write("match", MADE_UP) == own_sentences(MADE_UP, said)
     assert ai.test().text == own_sentences(MADE_UP, said)
     assert store.text("match").is_file() and len(fake.requests) == 1
+
+
+BAD_LINES = reply([("Vortex did it.", ["test-1"])])
+HAIKU = replace(ROUTER, model=SUGGESTED)
+
+
+@pytest.mark.parametrize("bad", [leak(404), leak(429), leak(500), httpx2.ReadTimeout, BAD_LINES, reply([])],
+                         ids=["no provider", "too many", "server", "timeout", "all removed", "no lines"])
+def test_the_fallback_writes_when_the_suggested_model_gives_no_text(store, bad):
+    fake = Fake(bad, reply(model=FALLBACK))
+    text = writer(store, fake, HAIKU).write("match", MADE_UP)
+    assert (text.problem, text.lines[0].model) == (None, FALLBACK)
+    assert [b["model"] for b in fake.bodies] == [SUGGESTED, FALLBACK]
+    assert all(b["provider"]["zdr"] and b["provider"]["data_collection"] == "deny" for b in fake.bodies)
+    assert read_json(store.text("match"))["model"] == FALLBACK
+
+
+def test_the_fallback_writes_after_two_wrong_shapes(store):
+    fake = Fake(reply(finish="length"), reply(finish="length"), reply(model=FALLBACK))
+    assert writer(store, fake, HAIKU).write("match", MADE_UP).lines[0].model == FALLBACK
+    assert [b["model"] for b in fake.bodies] == [SUGGESTED, SUGGESTED, FALLBACK]
+
+
+@pytest.mark.parametrize("failure", [leak(401), leak(402), httpx2.ConnectError], ids=["wrong key", "no credit", "no internet"])
+def test_no_fallback_when_it_would_fail_the_same_way(store, failure):
+    fake = Fake(failure)
+    assert writer(store, fake, HAIKU).write("match", MADE_UP).problem
+    assert len(fake.requests) == 1
+
+
+def test_if_both_fail_the_problem_is_the_chosen_models(store):
+    fake = Fake(BAD_LINES, leak(429))
+    text = writer(store, fake, HAIKU).write("match", MADE_UP)
+    assert "removed every line" in text.problem and text.lines == own_sentences(MADE_UP).lines
+
+
+@pytest.mark.parametrize("service", [ROUTER, replace(ROUTER, model=FALLBACK), replace(OTHER, model=SUGGESTED)], ids=["another model", "the fallback", "another service"])
+def test_any_other_choice_is_never_swapped(store, service):
+    fake = Fake(leak(500))
+    writer(store, fake, service).write("match", MADE_UP)
+    assert [b["model"] for b in fake.bodies] == [service.model]
+
+
+def test_the_connection_test_asks_only_the_chosen_model(store):
+    fake = Fake(leak(500), reply())
+    assert "failed" in writer(store, fake, HAIKU).test().text.problem
+    assert len(fake.requests) == 1
 
 
 def test_no_facts_no_request(store):

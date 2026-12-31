@@ -29,7 +29,7 @@ class Settings:
     data: Path
     """Everything the app writes: imported matches, samples, maps, models, AI text."""
     ai: Service | Off = Off()
-    """The AI service from `.env`. A wrong value there only turns AI off."""
+    """The AI service from `.env`. A wrong value there only turns AI off. A choice saved in the app wins, see `ai.choice`."""
 
     @property
     def web(self) -> Path:

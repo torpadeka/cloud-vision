@@ -200,14 +200,49 @@ export interface Status {
   samples: Job;
 }
 
+export type AiKind = 'off' | 'openrouter' | 'local' | 'other';
+
 export interface AiStatus {
   on: boolean;
+  kind: AiKind;
   service: string | null;
   url: string | null;
   model: string | null;
+  hasKey: boolean;
   /** Last 4 characters. Null for a short key and for no key. */
   keyEnd: string | null;
   problem: string | null;
+  /** Saved in the app, or from `.env`. Null if nothing is set up. */
+  source: 'app' | 'env' | null;
+  /** True if `.env` holds working settings. */
+  inEnv: boolean;
+}
+
+/** What the user entered. Without a key, the server keeps the one that belongs to this address. */
+export interface AiDraft {
+  kind: AiKind;
+  url: string;
+  model: string;
+  key: string | null;
+}
+
+/** OpenRouter's models that fit, and the ones the app suggests. */
+export interface AiModels {
+  models: AiModel[];
+  suggested: string;
+  /** Writes if the suggested model gives no usable text. */
+  fallback: string;
+}
+
+/** A model on OpenRouter that fits the app. */
+export interface AiModel {
+  id: string;
+  name: string;
+  /** US dollars per million tokens. */
+  input: number;
+  output: number;
+  /** Some providers may keep requests to look into abuse. */
+  mayKeep: boolean;
 }
 
 export interface AiLine {

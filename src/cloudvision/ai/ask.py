@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from .check import SMALL_WORDS
 from .facts import Fact, for_ai
-from .service import KEY, MODEL, URL, Service
+from .service import Service
 
 Transport = httpx2.BaseTransport
 TRIES = 2
@@ -85,10 +85,12 @@ class Answer:
 class NoText(Exception):
     """No usable answer. The text is shown to the user and never repeats the service's own words."""
 
-    def __init__(self, problem: str, cost: float | None = None):
+    def __init__(self, problem: str, cost: float | None = None, another_may_help: bool = False):
         super().__init__(problem)
         self.problem = problem
         self.cost = cost
+        self.another_may_help = another_may_help
+        """False if another model of the same service would fail the same way."""
 
 
 def ask(service: Service, facts: Sequence[Fact], max_lines: int, transport: Transport | None = None) -> Answer:
@@ -101,7 +103,7 @@ def ask(service: Service, facts: Sequence[Fact], max_lines: int, transport: Tran
             try:
                 reply = _post(client, service, body)
             except NoText as failed:
-                raise NoText(failed.problem, cost) from None
+                raise NoText(failed.problem, cost, failed.another_may_help) from None
             if (spent := _cost(reply)) is not None:
                 cost = (cost or 0) + spent
             try:
@@ -115,7 +117,7 @@ def ask(service: Service, facts: Sequence[Fact], max_lines: int, transport: Tran
                 continue
             lines = [(line.text, tuple(line.facts)) for line in content.lines]
             return Answer(lines, envelope.model or service.model, cost, body)
-    raise NoText("This model doesn't suit the app, because it didn't answer in the fixed shape twice. Pick another one.", cost)
+    raise NoText("This model doesn't suit the app, because it didn't answer in the fixed shape twice. Pick another one.", cost, another_may_help=True)
 
 
 def _body(service: Service, facts: Sequence[Fact], max_lines: int) -> dict:
@@ -138,16 +140,16 @@ def _post(client: httpx2.Client, service: Service, body: dict) -> Any:
     try:
         response = client.post(f"{service.url}/chat/completions", json=body, headers=headers)
     except httpx2.TimeoutException:
-        raise NoText("The AI service took too long to answer.") from None
+        raise NoText("The AI service took too long to answer.", another_may_help=True) from None
     except (httpx2.HTTPError, httpx2.InvalidURL):
         hint = "Check that the model program is running." if service.is_local else "Check the address and your internet connection."
         raise NoText(f"Can't reach the AI service. {hint}") from None
     if not response.is_success:
-        raise NoText(_problem(service, response.status_code))
+        raise NoText(_problem(service, response.status_code), another_may_help=_another_may_help(response.status_code))
     try:
         return response.json()
     except ValueError:
-        raise NoText(f"The address didn't answer like an AI service. Check {URL} in .env.") from None
+        raise NoText("The address didn't answer like an AI service. Check the address.") from None
 
 
 def _raise_error(service: Service, envelope: _Envelope, cost: float | None) -> None:
@@ -155,7 +157,13 @@ def _raise_error(service: Service, envelope: _Envelope, cost: float | None) -> N
     error = envelope.error or next((c.error for c in (envelope.choices or [])[:1] if c.error), None)
     if error:
         code = error.get("code") if isinstance(error, dict) else None
-        raise NoText(_problem(service, code if isinstance(code, int) else None), cost)
+        status = code if isinstance(code, int) else None
+        raise NoText(_problem(service, status), cost, _another_may_help(status))
+
+
+def _another_may_help(status: int | None) -> bool:
+    """Not for a wrong key, an empty account or a redirect."""
+    return status not in (401, 402) and not (status is not None and 300 <= status < 400)
 
 
 def _cost(reply: Any) -> float | None:
@@ -166,17 +174,17 @@ def _cost(reply: Any) -> float | None:
 
 def _problem(service: Service, status: int | None) -> str:
     no_provider = "No provider for this model answers in a fixed shape without storing or training on requests. Pick another model."
-    refused_key = "The AI service did not accept the key." if service.key else f"The AI service asks for a key. Add {KEY} to .env."
+    refused_key = "The AI service did not accept the key." if service.key else "The AI service asks for a key. Add one in the settings."
     plain = {
         400: "The AI service refused the request. Check the model name and the key. The model may also not support a fixed answer shape.",
         401: refused_key,
         402: "The AI account has no credit left.",
         403: "The AI service refused the request. The key may not be allowed to use this model.",
-        404: no_provider if service.is_openrouter else f"The address or the model was not found. Check {URL} and {MODEL} in .env.",
+        404: no_provider if service.is_openrouter else "The address or the model was not found. Check both in the settings.",
         429: "The AI service is getting too many requests. Try again in a moment.",
         503: no_provider if service.is_openrouter else "The AI service is not available right now.",
     }
     plain[422] = plain[400]
     if status is not None and 300 <= status < 400:
-        return f"The AI service tried to send the request somewhere else. Check {URL} in .env."
+        return "The AI service tried to send the request somewhere else. Check the address."
     return plain.get(status, "The AI service failed. Try again later.")

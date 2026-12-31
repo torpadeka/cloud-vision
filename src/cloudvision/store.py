@@ -39,6 +39,11 @@ class Store:
         return self._path("places", name)
 
     @property
+    def ai_settings(self) -> Path:
+        """The AI service chosen in the app. It can hold a key, so nothing may copy or publish it."""
+        return self.root / "settings" / "ai.json"
+
+    @property
     def place_list(self) -> Path:
         """The downloaded public list of place names."""
         return self.root / "cache" / "place-names.json"
@@ -74,11 +79,12 @@ def read_json(path: Path) -> Any:
     return orjson.loads(path.read_bytes())
 
 
-def write_json(path: Path, value: Any) -> None:
-    """Write the whole file or nothing, so a stopped run never leaves half a file."""
+def write_json(path: Path, value: Any, private: bool = False) -> None:
+    """Write the whole file or nothing, so a stopped run never leaves half a file. Only this user can read a private file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     half = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.half")
     try:
+        half.touch(0o600 if private else 0o666)
         half.write_bytes(orjson.dumps(value))
         for wait in (0.05, 0.2, 0.5, None):
             try:

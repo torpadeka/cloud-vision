@@ -1,4 +1,4 @@
-import type { AiStatus, AiTest, Catalog, Job, MapFile, Match, Places, Round, Series, Status } from './data/types';
+import type { AiModels, AiStatus, AiTest, Catalog, Job, MapFile, Match, Places, Round, Series, Status } from './data/types';
 
 /** Small made-up data for tests. */
 
@@ -97,8 +97,17 @@ export const places = (change: Partial<Places> = {}): Places => ({ format: 1, ma
 const DONE: Job = { state: 'done', progress: 1, problem: null };
 export const status = (change: Partial<Status> = {}): Status => ({ app: 'cloudvision', version: '0.1.0', hasGrid: true, howToGetGrid: null, samples: DONE, ...change });
 
-export const aiOn: AiStatus = { on: true, service: 'OpenRouter', url: 'https://openrouter.ai/api/v1', model: 'maker/writer', keyEnd: '1234', problem: null };
-export const aiOff: AiStatus = { on: false, service: null, url: null, model: null, keyEnd: null, problem: null };
+export const aiOn: AiStatus = { on: true, kind: 'openrouter', service: 'OpenRouter', url: 'https://openrouter.ai/api/v1', model: 'maker/writer', hasKey: true, keyEnd: '1234', problem: null, source: 'env', inEnv: true };
+export const aiOff: AiStatus = { on: false, kind: 'off', service: null, url: null, model: null, hasKey: false, keyEnd: null, problem: null, source: null, inEnv: false };
+
+export const aiModels: AiModels = {
+  suggested: 'maker/writer',
+  fallback: 'maker/keeper',
+  models: [
+    { id: 'maker/keeper', name: 'Keeper', input: 0.05, output: 0.4, mayKeep: true },
+    { id: 'maker/writer', name: 'Writer', input: 2, output: 10, mayKeep: false },
+  ],
+};
 
 export const aiTest = (change: Partial<AiTest> = {}): AiTest => ({
   text: {
@@ -119,10 +128,12 @@ export const aiTest = (change: Partial<AiTest> = {}): AiTest => ({
 export function serve(files: Record<string, unknown>) {
   const asked: string[] = [];
   const answer = async (path: RequestInfo | URL, options?: RequestInit) => {
-    const key = `${options?.method === 'POST' ? 'POST ' : ''}${path}`;
+    const method = options?.method ?? 'GET';
+    const key = `${method === 'GET' ? '' : `${method} `}${path}`;
     asked.push(key);
     let found = files[key];
-    if (typeof found === 'function') found = found();
+    if (typeof found === 'function') found = await found(options);
+    if (found instanceof Response) return found;
     if (found === undefined) return new Response('not found', { status: 404 });
     return new Response(typeof found === 'string' ? found : JSON.stringify(found), { headers: { 'content-type': 'application/json' } });
   };
