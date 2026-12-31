@@ -1,26 +1,31 @@
-/* Every round in a row. The match page uses its blue and orange, the replay the colors of its marks. */
-.strip { --fill-one: var(--blue); --on-fill-one: #000000; --fill-two: var(--orange); --on-fill-two: #000000; min-width: 0; font-size: 12px; line-height: 14px; font-variant-numeric: tabular-nums; }
-.strip nav { display: flex; gap: 8px; width: fit-content; max-width: 100%; padding: 4px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.replay .strip { --fill-one: var(--one); --on-fill-one: var(--on-one); --fill-two: var(--two); --on-fill-two: var(--on-two); }
-.replay .strip nav { border-color: var(--edge); border-radius: 18px; background: var(--panel); }
-.strip .rows, .strip a { display: grid; grid-template-rows: 14px 18px 18px 16px 14px; row-gap: 1px; align-items: center; }
-.strip .rows { flex: none; align-self: start; color: var(--ink2); }
-.strip .sign.one { fill: var(--fill-one); }
-.strip .sign.two { fill: var(--fill-two); }
-.strip .rows > :not(:first-child) { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+/* The score and every round in a row. The match page uses its blue and orange, the replay the colors of its marks. */
+.strip { --mark-one: var(--blue-text); --mark-two: var(--orange-text); display: flex; gap: 14px; width: fit-content; max-width: 100%; min-width: 0; padding: 6px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 15px; font-variant-numeric: tabular-nums; }
+.replay .strip { --mark-one: var(--one); --mark-two: var(--two); border-color: var(--edge); border-radius: 18px; background: var(--panel); }
+.strip .rows { flex: none; max-width: 40%; }
+.strip .rows p { display: flex; align-items: center; gap: 8px; height: 26px; }
+.strip .rows span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip .rows b { margin-left: auto; padding-left: 8px; font-size: 1.2rem; }
+.strip .one { color: var(--mark-one); }
+.strip .two { color: var(--mark-two); }
+.strip .rows .sign { flex: none; fill: currentColor; }
+.strip .rows span { color: var(--ink); }
 .strip ol { display: flex; flex: 1; min-width: 0; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: thin; list-style: none; }
-.strip li { flex: none; }
-.strip .after-switch { margin-left: 5px; padding-left: 5px; border-left: 2px solid var(--ink2); }
-.strip a { justify-items: center; width: 28px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.strip li { flex: 0 1 auto; width: 31px; min-width: 23px; }
+.strip .after-switch { margin-left: 4px; padding-left: 4px; border-left: 1px solid var(--ink2); }
+.strip a { display: grid; grid-template-rows: 26px 26px 18px; place-items: center; width: 100%; min-width: 23px; max-width: 34px; border-radius: 7px; color: var(--ink2); font-size: 12px; text-decoration: none; }
+.strip a > span { display: grid; place-items: center; }
 .strip a:hover { background: var(--line); }
 .strip a:focus-visible { outline-offset: -3px; }
-.strip a[aria-current] { box-shadow: inset 0 0 0 1.5px var(--ink); font-weight: 700; }
-.strip .cell { display: grid; place-items: center; width: 18px; height: 18px; color: var(--ink2); font-size: 11px; font-weight: 700; }
-.strip .cell.one { border-radius: 50%; }
-.strip .cell.two { border-radius: 4px; }
-.strip .won.one { background: var(--fill-one); color: var(--on-fill-one); }
-.strip .won.two { background: var(--fill-two); color: var(--on-fill-two); }
-.strip .ending { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.strip + .scroll { margin-top: 14px; }
-.strip .key { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: none; margin-top: 8px; color: var(--ink2); font-size: .82rem; }
-.strip .key span { display: inline-flex; align-items: center; gap: 4px; }
+.strip a[aria-current] { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); font-weight: 700; }
+.strip i { width: 3px; height: 3px; border-radius: 50%; background: var(--ink2); }
+.ending { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.ending.bombExploded { fill: currentColor; stroke-width: 1; }
+.ending.bombDefused { stroke-width: 2.8; }
+.strip + details { margin-top: 18px; }
+.strip + details summary { width: fit-content; margin-bottom: 10px; cursor: pointer; font-weight: 600; }
+@media (max-width: 800px) {
+  .strip { gap: 10px; padding: 6px 12px; }
+  .strip .rows { max-width: 46%; font-size: 13px; }
+  .strip .rows p { gap: 6px; }
+  .strip li { flex: none; width: 30px; }
+}

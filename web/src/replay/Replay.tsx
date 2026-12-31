@@ -12,7 +12,7 @@ import './replay.css';
 import { involves } from './selection';
 import { Stage } from './Stage';
 import { stateAt, type Timer } from './state';
-import { Sign, Teams } from './Teams';
+import { Teams } from './Teams';
 import { useAddress } from './useAddress';
 import { useFlatMap } from './useFlatMap';
 
@@ -72,22 +72,14 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
   return (
     <div className="replay" onClick={leaveControl}>
       <header>
-        <h1>
-          {teams.map((id, n) => (
-            <span key={id}>
-              <Sign shape={n ? 'two' : 'one'} />
-              {team(id)?.name} <b>{team(id)?.score}</b>
-            </span>
-          ))}
-        </h1>
+        <h1>{mapName(match.map)}</h1>
         <p>
-          {match.madeUp && (tabs ? 'Made-up match. ' : 'Made-up match on ')}
-          {!tabs && `${mapName(match.map)}. `}
+          {match.madeUp && 'Made-up match. '}
           <a href={toMatch(match.id)}>All rounds</a>
         </p>
         {tabs && (
           <details className="maps-menu">
-            <summary>{mapName(match.map)}</summary>
+            <summary>Other maps</summary>
             {tabs}
           </details>
         )}
@@ -129,7 +121,8 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
         </div>
       )}
       <div className="notes">
-        <p>Faded: last seen more than 5 s ago. A line between two players joins killer and victim, it is not the shot.</p>
+        {shown.kills.length > 0 && <p>The line joins killer and victim, it is not the shot.</p>}
+        <p>Faded: last seen more than 5 s ago.</p>
         {flat && !flat.drawing && !flat.minimap && (
           <p>
             There is no picture of this map yet.{canBuild && <> To make one, run <code>uv run cloudvision build-map {match.map}</code></>}

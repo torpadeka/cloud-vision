@@ -99,7 +99,10 @@ function Review({ match, report, order }: { match: Match; report: Report | null;
           Watch the rounds
         </a>
         <RoundStrip match={match} order={order} />
-        <RoundTable match={match} order={order} />
+        <details>
+          <summary>Sides, round types and times</summary>
+          <RoundTable match={match} order={order} />
+        </details>
       </section>
       {report && <Missing report={report} />}
     </>

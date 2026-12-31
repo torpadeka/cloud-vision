@@ -34,7 +34,7 @@ In PyCharm, open the folder and pick **CloudVision** in the run menu. The other 
 
 Open a match and click a round number. Both teams move on Riot's minimap, which the app loads once onto your computer when it starts. Without it, the app draws the map itself. If a map has no drawing yet, run `uv run cloudvision build-map --all` once.
 
-The strip of rounds shows who won each round, how, on which side and what both teams bought. Click a player or a team to see only them. The address keeps the round, the time and that choice, so you can reload the page or send someone the link.
+The strip of rounds shows the score, and who won each round and how. Point at a round for the side and what both teams bought. Click a player or a team to see only them. The address keeps the round, the time and that choice, so you can reload the page or send someone the link.
 
 | Key | What it does |
 | --- | --- |

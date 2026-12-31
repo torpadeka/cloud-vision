@@ -25,10 +25,8 @@
 .replay { display: grid; grid-template: "about strip teams" auto "about stage teams" auto "now stage teams" 1fr "notes stage teams" auto "controls controls controls" auto / 236px minmax(0, 1fr) 256px; gap: 0 12px; height: 100%; padding: 0 12px 12px; font-size: 15px; line-height: 1.4; }
 .replay p { max-width: none; }
 .replay > header { grid-area: about; padding: 4px 0 0 12px; }
-.replay h1 { display: grid; gap: 2px; font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
-.replay h1 span { display: flex; align-items: center; gap: 8px; }
-.replay h1 b { margin-left: auto; font-variant-numeric: tabular-nums; }
-.replay > header p { margin-top: 6px; color: var(--ink2); }
+.replay h1 { font-size: 1.35rem; letter-spacing: 0; }
+.replay > header p { margin-top: 2px; color: var(--ink2); }
 .replay > header p a { white-space: nowrap; }
 .maps-menu { position: relative; width: fit-content; margin-top: 6px; }
 .maps-menu summary { padding: 3px 12px; border: 1px solid var(--ink2); border-radius: 99px; font-weight: 600; cursor: pointer; }
@@ -108,11 +106,9 @@
 .teams button[aria-pressed="true"] { background: var(--ink); color: var(--around); }
 .teams button svg { flex: none; }
 .loadout { padding: 0 8px 4px; color: var(--ink2); font-size: .87rem; font-variant-numeric: tabular-nums; }
-.who-is { display: grid; min-width: 0; line-height: 1.2; }
 .teams .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.teams .about { color: var(--ink2); font-size: 12px; white-space: nowrap; }
-.weapon { margin-left: auto; font-size: .87rem; white-space: nowrap; }
-.teams [aria-pressed="true"] :is(.about, small) { color: inherit; }
+.weapon { margin-left: auto; color: var(--ink2); font-size: .87rem; white-space: nowrap; }
+.teams [aria-pressed="true"] :is(.weapon, small) { color: inherit; }
 .teams .dead .name { text-decoration: line-through; font-weight: 400; color: var(--ink2); }
 .teams .dead svg { opacity: .5; }
 .teams .dead[aria-pressed="true"] .name { color: inherit; }
@@ -170,7 +166,9 @@ svg.sign.two { fill: var(--two); }
   .stage { flex: none; height: min(104vw, 70dvh); }
   .controls { position: sticky; bottom: 8px; order: 1; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; backdrop-filter: blur(16px); background: var(--panel); }
   .bar { order: -1; flex-basis: 100%; }
+  .buttons { gap: 6px; }
   .speeds { margin-left: auto; }
+  .speeds button { min-width: 38px; padding: 6px 4px; }
   .teams { order: 2; max-height: none; width: 100%; }
   .notes { order: 3; }
 }

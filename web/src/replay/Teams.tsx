@@ -1,8 +1,8 @@
 import type { Match, Round } from '../data/types';
-import { agentName, BUY } from '../data/words';
+import { BUY } from '../data/words';
 import { useClock } from './clock';
 import { itemName, weapon } from './gear';
-import { ago, describe } from './say';
+import { describe } from './say';
 import { toggle } from './selection';
 import { Dot } from './Stage';
 import type { Shown } from './state';
@@ -69,10 +69,7 @@ export function Teams({ match, round, shown, teams, letters, onPoint }: Props) {
                           <Dot team={shape} letter={letters[p.player.id] ?? ''} />
                         </g>
                       </svg>
-                      <span className="who-is">
-                        <span className="name">{p.player.name}</span>
-                        <span className="about">{p.faded && 'age' in p.where ? ago(p.where.age) : agentName(p.player.agent)}</span>
-                      </span>
+                      <span className="name">{p.player.name}</span>
                       {main && <span className="weapon">{itemName(main)}</span>}
                     </button>
                   </li>

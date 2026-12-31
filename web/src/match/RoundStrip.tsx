@@ -6,12 +6,12 @@ import { Sign } from '../replay/Teams';
 import { toRound } from '../ui/route';
 import './strip.css';
 
-const LETTER = { pistol: 'P', gun: 'G', low: 'L' };
+/** Our own signs on a 20 by 20 square, close to the ones players know. */
 const ENDINGS: Record<EndReason, string> = {
-  opponentEliminated: 'M4 4l8 8M12 4l-8 8',
-  bombExploded: 'M8 1v4M8 11v4M1 8h4M11 8h4M3 3l2.5 2.5M13 3l-2.5 2.5M3 13l2.5-2.5M13 13l-2.5-2.5',
-  bombDefused: 'M3 8.5l3.5 3.5L13 4.5',
-  timeExpired: 'M14 8A6 6 0 1 1 2 8a6 6 0 1 1 12 0M8 4.5V8l2.5 1.5',
+  opponentEliminated: 'M10 4.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11M3 3l14 14M17 3 3 17',
+  bombExploded: 'M4.5 17.5 1 11l4.8 1.5L4 4.5l4.2 5.5L10 1l1.8 9L16 4.5l-1.8 8L19 11l-3.5 6.5z',
+  bombDefused: 'M6 2.5C3.5 6 5.5 8.5 10 10.5l4.5 7M14 2.5c2.5 3.5.5 6-4 8l-4.5 7',
+  timeExpired: 'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M10 6.5V10l2.5 2',
 };
 /** The first round of the second half, and of overtime. */
 const NEW_HALF = [13, 25];
@@ -19,16 +19,15 @@ const NEW_HALF = [13, 25];
 interface Props {
   match: Match;
   order: string[];
-  /** The round in the replay. Without it, this is the page of the match, with team names and a key. */
+  /** The round in the replay. */
   open?: number;
   /** Stays with the coach from round to round. */
   selected?: Selection | null;
 }
 
-/** Every round at a glance: what both teams bought, who won, how and on which side. */
+/** The score, and who won every round and how. Sides and round types are in each round's text. */
 export function RoundStrip({ match, order, open, selected }: Props) {
   const teams = [...match.teams].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const full = open === undefined;
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const show = () => {
@@ -56,56 +55,35 @@ export function RoundStrip({ match, order, open, selected }: Props) {
   };
 
   return (
-    <div className="strip">
-      <nav aria-label="All rounds">
-        <div className="rows" aria-hidden="true">
-          <span />
-          {teams.map((t, n) => (
-            <span key={t.id}>
-              <Sign shape={n ? 'two' : 'one'} />
-              {full && t.name}
-            </span>
-          ))}
-          <span>Ended</span>
-          <span>Won on</span>
-        </div>
-        <ol ref={list}>
-          {match.rounds.map((r) => (
-            <li key={r.id} className={NEW_HALF.includes(r.n) ? 'after-switch' : undefined}>
-              <a href={toRound(match.id, r.n, { selected })} aria-current={r.n === open ? 'true' : undefined} aria-label={tell(r)} title={tell(r)}>
-                <span>{r.n}</span>
-                {teams.map((t, n) => {
-                  const buy = r.teams[t.id]?.buy;
-                  return (
-                    <span key={t.id} className={`cell ${n ? 'two' : 'one'}${r.winner === t.id ? ' won' : ''}`}>
-                      {buy && LETTER[buy]}
-                    </span>
-                  );
-                })}
-                <Ending how={r.endReason} />
-                <span>{{ attack: 'Atk', defense: 'Def', none: '' }[r.teams[r.winner]?.side ?? 'none']}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      {full && (
-        <p className="key">
-          P pistol round, G gun round, L low buy. The filled letter shows who won.
-          {Object.entries(HOW).map(([how, words]) => (
-            <span key={how}>
-              <Ending how={how as EndReason} />
-              {words}
-            </span>
-          ))}
-        </p>
-      )}
-    </div>
+    <nav className="strip" aria-label="All rounds">
+      <div className="rows">
+        {teams.map((t, n) => (
+          <p key={t.id} className={n ? 'two' : 'one'}>
+            <Sign shape={n ? 'two' : 'one'} />
+            <span>{t.name}</span> <b>{t.score}</b>
+          </p>
+        ))}
+      </div>
+      <ol ref={list}>
+        {match.rounds.map((r) => (
+          <li key={r.id} className={NEW_HALF.includes(r.n) ? 'after-switch' : undefined}>
+            <a href={toRound(match.id, r.n, { selected })} aria-current={r.n === open ? 'true' : undefined} aria-label={tell(r)} title={tell(r)}>
+              {teams.map((t, n) => (
+                <span key={t.id} className={n ? 'two' : 'one'}>
+                  {r.winner === t.id ? <Ending how={r.endReason} /> : <i />}
+                </span>
+              ))}
+              <span>{r.n}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
 const Ending = ({ how }: { how: EndReason }) => (
-  <svg className="ending" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+  <svg className={`ending ${how}`} width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
     <path d={ENDINGS[how]} />
   </svg>
 );

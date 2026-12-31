@@ -48,6 +48,8 @@ Alternative: only our own drawing, which looks unfamiliar and misses small crate
 
 **Ability types** are `smoke`, `damage`, `flash`, `stun`, `recon`, `trap`, `wall`, `move`, `heal`, `ultimate` and `other`. They live in one JSON file in the repo. My suggestion for all 111 is in `abilities.md` in this folder, and a player on the team reviews it first. Alternative: Riot's ability icons, which we avoid. Marks use our own shapes plus the agent's letter.
 
+**The round strip looks like the one players know** from match trackers: both teams with their score, a sign in the winner's row for how the round ended, and the round numbers below. The signs are our own drawings. Sides and round types are in each round's tooltip, in the table on the match page and, for the open round, next to the players. Alternative: show them in the strip too, tried first and dropped because it was too crowded.
+
 **Colors** are the prototype's: blue circles for the first team, warm squares for the other, always with the agent's letter.
 
 ## Risks / Trade-offs

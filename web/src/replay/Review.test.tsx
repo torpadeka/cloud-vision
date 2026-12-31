@@ -61,7 +61,9 @@ describe('the strip of rounds', () => {
     expect(roundLink(1).getAttribute('aria-label')).toBe('Round 1. Red won on attack: spike exploded. Red: Gun round. Blue: Low buy.');
     expect(roundLink(2).getAttribute('aria-label')).toBe('Round 2. Blue won on defense: everyone eliminated. Red: Gun round. Blue: Low buy.');
     expect(roundLink(2).getAttribute('href')).toBe('#/match/s1-1/round/2');
-    expect([...roundLink(2).children].map((c) => c.textContent)).toEqual(['2', 'G', 'L', '', 'Def']);
+    const [red, blue] = roundLink(2).children;
+    expect(red?.querySelector('svg'), 'the sign is in the row of the winner').toBeNull();
+    expect(blue?.querySelector('svg')).toBeTruthy();
     await follow('#/match/s1-1/round/2');
     expect(timer()).toBe('1:40');
     expect(roundLink(2).getAttribute('aria-current')).toBe('true');
@@ -95,7 +97,7 @@ describe('the maps of a match', () => {
         }),
     });
     // The browser opens the menu with the space bar, so the replay must leave that key alone.
-    expect(fireEvent.keyDown(screen.getByText('Haven', { selector: 'summary' }), { key: ' ' })).toBe(true);
+    expect(fireEvent.keyDown(screen.getByText('Other maps', { selector: 'summary' }), { key: ' ' })).toBe(true);
     expect(useClock.getState().playing).toBe(false);
     const tab = await screen.findByRole('link', { name: /Bind.*not imported yet/ });
     await follow(tab.getAttribute('href') ?? '');
