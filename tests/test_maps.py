@@ -12,7 +12,7 @@ from shapely import Polygon
 from cloudvision.catalog import Game
 from cloudvision.library import Library
 from cloudvision.maps import build as map_build
-from cloudvision.maps import check, places
+from cloudvision.maps import check, pictures, places
 from cloudvision.maps.areas import BETWEEN, Ground, find_sites, learn, site_of
 from cloudvision.maps.file import load
 from cloudvision.maps.outline import LIMIT, polygons, straighten
@@ -178,6 +178,17 @@ def test_places_are_named_by_the_way_on_foot(corridors):
     assert names[corridors.square(300, 300)] == "Lower", "Upper is closer, but behind the wall"
 
 
+def test_a_place_on_top_of_a_block_also_names_the_floor_below():
+    """Haven's B Site lies on a block 4 m high. The plants next to it were named after the window 21 m away."""
+    floor = stand(0, 0, 4000, 2000)
+    under = (np.abs(floor[:, 0] - 1000) < 300) & (np.abs(floor[:, 1] - 1000) < 300)
+    ground = Ground(shape_of(floor[~under], stand(700, 700, 1300, 1300, z=400)))
+    found = places.by_square([Place("Site", (1000, 1000)), Place("Window", (2800, 1000))], ground)
+    names = np.array(found["names"])[found["squares"]].reshape(ground.open.shape)
+    assert names[ground.square(1500, 1000)] == "Site" and names[ground.square(1000, 1000)] == "Site"
+    assert names[ground.square(2300, 1000)] == "Window"
+
+
 # Checks on unseen games
 
 
@@ -187,7 +198,7 @@ def positions(casts, rounds=(), games=10):
 
 def test_heights_are_tested_on_unseen_games():
     good = check.heights(positions(stand(0, 0, 2000, 2000, games=10)))
-    assert good.passed and good.games == 2 and good.on_floor == 1
+    assert good.passed and good.games == 2 and good.on_floor == good.own_square == 1 and good.why_2d(10) is None
     alone = [stand(3000 * g, 0, 3000 * g + 1000, 1000, games=1) for g in range(5)]
     for g, part in enumerate(alone):
         part[:, 6] = g
@@ -195,9 +206,17 @@ def test_heights_are_tested_on_unseen_games():
     assert few.on_floor < 0.9 and not few.passed
 
 
+def test_help_from_the_squares_around_is_reported():
+    spots = stand(0, 0, 1000, 1000)
+    made = shape_of(spots[~((spots[:, 0] > 400) & (spots[:, 0] < 450))])
+    hole = np.array([[425.0, 500.0, 0.0]])
+    assert check.misses(made, hole) == [0] and np.isnan(check.misses(made, hole, around=False)).all()
+
+
 @pytest.mark.parametrize(("floor", "within", "passed"), [(0.98, 0.95, True), (0.90, 0.93, True), (0.89, 0.99, False), (0.99, 0.92, False)])
 def test_when_3d_is_on(floor, within, passed):
-    assert check.HeightCheck(5, floor, within).passed is passed
+    result = check.HeightCheck(5, floor, within, own_square=0.5)
+    assert result.passed is passed and (result.why_2d(9) is None) is passed
 
 
 @pytest.mark.parametrize(("rounds", "hit", "base", "passed"), [(200, 0.59, 0.41, True), (200, 0.50, 0.41, False), (29, 0.9, 0.4, False)])
@@ -222,6 +241,7 @@ def test_a_map_with_too_few_games_stays_2d(tmp_path):
     map_build.finish("summit", Positions(games, casts, NOWHERE, []), tmp_path)
     made = load(Library(Settings(tmp_path, tmp_path, tmp_path)).store, "summit")
     assert not made.check["use3d"] and not made.check["usePlans"]
+    assert made.check["why2d"] == "Only 3 matches on this map. That is too few for 3D."
     assert not made.shape.outline.is_empty and made.place(500, 500) is None
 
 
@@ -311,6 +331,18 @@ def test_the_map_file_holds_no_match_content(started):
     squares = data["size"][0] * data["size"][1]
     assert all(len(data[k]) == squares for k in ("floor", "guessed", "areas")) and all(len(w) == squares for w in data["walk"])
     assert data["check"]["use3d"]
+
+
+def test_the_pictures_show_every_place_and_no_match_content(started):
+    assert pictures.write(started.store) == 1
+    page = started.store.map_pictures.read_text(encoding="utf-8")
+    assert all(f">{name}</text>" in page for name in NAMES["foundry"] if name not in ("A Site", "B Site"))
+    assert '<text class="site"' in page and page.count("<figure>") == 2
+    assert not any(name in page for team in TEAMS for name in (team.name, *(player for player, _ in team.players)))
+
+
+def test_the_pictures_never_hide_a_miss():
+    assert pictures._share(0.9996) == "over 99.9%" and pictures._share(1.0) == "100.0%"
 
 
 def test_the_server_hands_out_the_same_files(started):

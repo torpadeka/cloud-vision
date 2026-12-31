@@ -55,6 +55,8 @@ def _parser() -> argparse.ArgumentParser:
     shape.add_argument("--workers", type=int, help="how many matches to read at the same time")
     shape.set_defaults(run=_build_map)
 
+    commands.add_parser("map-pictures", help="draw all built maps on one page, to look for mistakes").set_defaults(run=_map_pictures)
+
     made_up = commands.add_parser("samples", help="create the made-up matches")
     made_up.add_argument("--again", action="store_true", help="also if they are already there")
     made_up.set_defaults(run=_samples)
@@ -137,8 +139,8 @@ def _build_map(args) -> int:
             print(f"  {game.id}: {problem}")
 
     def built(name, check) -> None:
-        shape = f"3D on, heights right in {check['within30cm']:.0%}" if check["use3d"] else f"3D off, only {check['onFloor']:.0%} of the floor is known"
-        plans = f"{check['areaHit']:.0%} against {check['areaBase']:.0%}"
+        shape = f"3D on, heights right in {check['within30cm']:.1%}" if check["use3d"] else f"3D off. {check['why2d'].removesuffix('.')}"
+        plans = f"{check['areaHit']:.0%} of {check['areaRounds']} rounds, against {check['areaBase']:.0%}"
         print(f"  {name}: {shape}. Plans {'on' if check['usePlans'] else 'off'}, areas point to the right site in {plans}.", flush=True)
         if check["changedArea"] > 50:
             print(f"    The floor changed in {check['changedArea']:.0f} m². This may be a new version of the map.")
@@ -161,6 +163,19 @@ def _build_map(args) -> int:
             build_maps([g for g in games if g.id not in failed], folder, store, pool, built)
     print(f"Done in {clock(time.perf_counter() - began)}.")
     return 1 if failed else 0
+
+
+def _map_pictures(args) -> int:
+    from .maps import pictures
+    from .store import Store
+
+    store = Store(settings_module.load().data)
+    drawn = pictures.write(store)
+    if not drawn:
+        print("No map is built yet. Run: uv run cloudvision build-map --all", file=sys.stderr)
+        return 1
+    print(f"{drawn} maps drawn. Open {store.map_pictures}")
+    return 0
 
 
 def _samples(args) -> int:

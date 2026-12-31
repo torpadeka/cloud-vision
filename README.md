@@ -26,6 +26,7 @@ In PyCharm, open the folder and pick **CloudVision** in the run menu. The other 
 | `uv run cloudvision doctor` | Checks the setup and says how to fix problems |
 | `uv run cloudvision import --map haven` | Imports many matches ahead of time (also `--all`, or IDs) |
 | `uv run cloudvision build-map haven` | Builds the 3D map from all matches on it (also `--all`) |
+| `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
 

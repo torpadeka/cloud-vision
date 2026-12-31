@@ -33,10 +33,18 @@ class HeightCheck:
     """Share of unseen positions where the map has a measured height."""
     within: float
     """Share of those that are at most 30 cm off."""
+    own_square: float
+    """Like `on_floor`, but without help from the squares around it. Only reported, so sparse maps don't look better than they are."""
 
     @property
     def passed(self) -> bool:
         return self.on_floor >= ON_FLOOR and self.within >= WITHIN
+
+    def why_2d(self, games: int) -> str | None:
+        """Why the map isn't shown in 3D, for the app's pages."""
+        if self.on_floor < ON_FLOOR:
+            return f"Only {games} {'match' if games == 1 else 'matches'} on this map. That is too few for 3D."
+        return None if self.passed else "The heights don't fit newer matches well enough for 3D."
 
 
 def heights(positions: Positions) -> HeightCheck:
@@ -46,25 +54,33 @@ def heights(positions: Positions) -> HeightCheck:
     held = set(order[: max(1, round(len(order) * HELD_BACK))])
     rest = positions.only(set(order) - held)
     if len(rest.casts) == 0:
-        return HeightCheck(len(held), 0.0, 0.0)
+        return HeightCheck(len(held), 0.0, 0.0, 0.0)
     made = build(rest.casts, rest.seen)
     unseen = positions.only(held).casts
-    off = misses(made, unseen[on_ground(unseen)])
+    unseen = unseen[on_ground(unseen)]
+    if len(unseen) == 0:
+        return HeightCheck(len(held), 0.0, 0.0, 0.0)
+    off = misses(made, unseen)
     known = ~np.isnan(off)
-    return HeightCheck(len(held), float(known.mean()) if len(off) else 0.0, float((off[known] <= CLOSE).mean()) if known.any() else 0.0)
+    return HeightCheck(
+        len(held),
+        float(known.mean()),
+        float((off[known] <= CLOSE).mean()) if known.any() else 0.0,
+        float((~np.isnan(misses(made, unseen, around=False))).mean()),
+    )
 
 
-def misses(made: Shape, spots: np.ndarray) -> np.ndarray:
+def misses(made: Shape, spots: np.ndarray, around: bool = True) -> np.ndarray:
     """How far each 3D position is from the closest floor in its square, or nan where none was measured.
 
-    If nobody stood in that square before, the squares around it count.
+    If nobody stood in that square before, the squares around it count, unless `around` is off.
     """
     levels = _levels(made)
     size = made.floor.shape
     at = np.floor((spots[:, :2] - made.origin) / CELL).astype(int)
     best = np.full(len(spots), np.nan)
-    around = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a, b) != (0, 0)]
-    for ring in ([(0, 0)], around):
+    beside = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a, b) != (0, 0)]
+    for ring in ([(0, 0)], beside) if around else ([(0, 0)],):
         open_ = np.isnan(best)
         found = np.full((len(spots), len(ring) * len(levels)), np.nan)
         for n, (a, b) in enumerate(ring):
