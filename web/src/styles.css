@@ -61,6 +61,7 @@ button { cursor: pointer; }
 .seg > [aria-pressed="true"], .seg > [aria-current] { background: var(--ink); color: var(--surface); }
 .seg > [aria-disabled] { color: var(--ink2); text-decoration: line-through; cursor: not-allowed; }
 .seg + .hint { margin-top: 12px; }
+.seg small { margin-left: 8px; font-size: .82rem; font-weight: 400; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .filters label { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; color: var(--ink2); min-width: 0; }

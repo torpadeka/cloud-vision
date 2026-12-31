@@ -4,6 +4,8 @@ import { day, mapName } from '../data/words';
 import { Replay } from '../replay/Replay';
 import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
 import { TO_MATCHES, toMatch, toRound } from '../ui/route';
+import { MapTabs } from './MapTabs';
+import { RoundStrip } from './RoundStrip';
 import { RoundTable } from './RoundTable';
 
 interface Props {
@@ -44,7 +46,9 @@ function Opened({ series, game, round, canImport, onImported }: { series: Series
     </button>
   );
   const order = series.teams.map((t) => t.id);
-  if (state.step === 'ready' && round !== null) return <Replay match={state.match} mapFile={game.mapFile} n={round} order={order} canBuild={canImport} />;
+  // In the replay, the other map opens in the replay too.
+  const tabs = series.games.length > 1 && <MapTabs series={series} open={game.id} canImport={canImport} to={round === null ? toMatch : (id) => toRound(id, 1)} />;
+  if (state.step === 'ready' && round !== null) return <Replay match={state.match} mapFile={game.mapFile} n={round} order={order} canBuild={canImport} tabs={tabs} />;
   return (
     <>
       <Back />
@@ -57,7 +61,7 @@ function Opened({ series, game, round, canImport, onImported }: { series: Series
         </h1>
         <p>{[mapName(game.map), day(series.date), series.event, series.stage].filter(Boolean).join(', ')}</p>
       </header>
-      {series.games.length > 1 && <MapTabs series={series} open={game.id} />}
+      {tabs}
 
       {state.step === 'reading' && <p className="hint">Opening the match…</p>}
       {state.step === 'importing' && (
@@ -86,25 +90,6 @@ function Opened({ series, game, round, canImport, onImported }: { series: Series
   );
 }
 
-function MapTabs({ series, open }: { series: Series; open: string }) {
-  return (
-    <nav className="seg tabs" aria-label="Maps of this match">
-      {series.games.map((g) => {
-        const text = `${mapName(g.map)}${g.score ? ` ${g.score.join(':')}` : ''}`;
-        return g.whyNot ? (
-          <span key={g.id} aria-disabled="true" title={g.whyNot}>
-            {text}
-          </span>
-        ) : (
-          <a key={g.id} href={toMatch(g.id)} aria-current={g.id === open ? 'page' : undefined}>
-            {text}
-          </a>
-        );
-      })}
-    </nav>
-  );
-}
-
 function Review({ match, report, order }: { match: Match; report: Report | null; order: string[] }) {
   return (
     <>
@@ -113,6 +98,7 @@ function Review({ match, report, order }: { match: Match; report: Report | null;
         <a className="go watch" href={toRound(match.id, match.rounds[0]?.n ?? 1)}>
           Watch the rounds
         </a>
+        <RoundStrip match={match} order={order} />
         <RoundTable match={match} order={order} />
       </section>
       {report && <Missing report={report} />}

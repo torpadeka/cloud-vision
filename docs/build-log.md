@@ -43,3 +43,17 @@ What was built in each session, which JetBrains tool and which agent helped, and
 - In the light theme, the first floor was bright blue. The build shortens `#ffffff` to `#fff`, and the code that repaints the minimap misread it.
 - In the made-up matches, all dots started faded, unlike in real ones. Made-up players stood perfectly still, which GRID's format can't tell from an old position. Now they fidget a little, as people do.
 - Three rounds show the same positions as the prototype's replay, with half of them less than 5 cm apart.
+
+## 31 December 2026: browse rounds and share a moment (issue #6)
+
+**Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet for the first version of the code) in Orca. The result was checked in a real browser with made-up and real matches.
+
+**Built**
+- A strip of all rounds with winner, side, ending and round types, on the match page and above the map in the replay.
+- A filter for one player or one team, with round type, loadout and the weapon each player held.
+- An address that keeps match, round, time and filter, for going back, reloading and sharing.
+- A menu in the replay to switch between the maps of a match.
+
+**What the agent's own checks found**
+- In 3 real maps, a player and a team have the same ID. The address therefore says which of the two it means.
+- With five maps, the first version of the map tabs pushed the clock into the notes. They are a menu now, as in the approved design.

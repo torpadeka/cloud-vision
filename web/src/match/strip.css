@@ -1,0 +1,26 @@
+/* Every round in a row. The match page uses its blue and orange, the replay the colors of its marks. */
+.strip { --fill-one: var(--blue); --on-fill-one: #000000; --fill-two: var(--orange); --on-fill-two: #000000; min-width: 0; font-size: 12px; line-height: 14px; font-variant-numeric: tabular-nums; }
+.strip nav { display: flex; gap: 8px; width: fit-content; max-width: 100%; padding: 4px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.replay .strip { --fill-one: var(--one); --on-fill-one: var(--on-one); --fill-two: var(--two); --on-fill-two: var(--on-two); }
+.replay .strip nav { border-color: var(--edge); border-radius: 18px; background: var(--panel); }
+.strip .rows, .strip a { display: grid; grid-template-rows: 14px 18px 18px 16px 14px; row-gap: 1px; align-items: center; }
+.strip .rows { flex: none; align-self: start; color: var(--ink2); }
+.strip .sign.one { fill: var(--fill-one); }
+.strip .sign.two { fill: var(--fill-two); }
+.strip .rows > :not(:first-child) { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.strip ol { display: flex; flex: 1; min-width: 0; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: thin; list-style: none; }
+.strip li { flex: none; }
+.strip .after-switch { margin-left: 5px; padding-left: 5px; border-left: 2px solid var(--ink2); }
+.strip a { justify-items: center; width: 28px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.strip a:hover { background: var(--line); }
+.strip a:focus-visible { outline-offset: -3px; }
+.strip a[aria-current] { box-shadow: inset 0 0 0 1.5px var(--ink); font-weight: 700; }
+.strip .cell { display: grid; place-items: center; width: 18px; height: 18px; color: var(--ink2); font-size: 11px; font-weight: 700; }
+.strip .cell.one { border-radius: 50%; }
+.strip .cell.two { border-radius: 4px; }
+.strip .won.one { background: var(--fill-one); color: var(--on-fill-one); }
+.strip .won.two { background: var(--fill-two); color: var(--on-fill-two); }
+.strip .ending { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.strip + .scroll { margin-top: 14px; }
+.strip .key { display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: none; margin-top: 8px; color: var(--ink2); font-size: .82rem; }
+.strip .key span { display: inline-flex; align-items: center; gap: 4px; }

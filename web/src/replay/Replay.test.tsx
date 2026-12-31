@@ -179,7 +179,7 @@ describe('the players', () => {
     fireEvent.click(list.getByRole('button', { name: /^cat/ }));
     act(() => (document.activeElement as HTMLElement).blur());
     expect(page.querySelector('.tip')?.textContent, 'it stays selected').toContain('cat, Omen');
-    expect(useClock.getState().selected).toBe('cat');
+    expect(useClock.getState().selected).toEqual({ kind: 'player', id: 'cat' });
   });
 });
 

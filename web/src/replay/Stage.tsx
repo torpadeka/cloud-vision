@@ -4,6 +4,7 @@ import { mapName } from '../data/words';
 import { useClock } from './clock';
 import { MapBack } from './MapBack';
 import { describe } from './say';
+import { toggle } from './selection';
 import type { Shown } from './state';
 import type { FlatMap } from './useFlatMap';
 import { boundsOf, fit, type View } from './view';
@@ -40,10 +41,11 @@ export function Stage({ match, round, shown, flat, teams, letters, pointed, onPo
   const view = useMemo(() => fit(boundsOf(flat.drawing, flat.minimap?.place ?? null, match), size.width, size.height), [flat, match, size]);
 
   const { selected, select } = useClock();
-  const named = pointed ?? selected;
-  const label = shown.players.find((p) => p.player.id === named);
+  const named = pointed ?? (selected?.kind === 'player' ? selected.id : null);
+  const visible = shown.players.filter((p) => !p.hidden);
+  const label = visible.find((p) => p.player.id === named);
   // The named player lies on top of the others.
-  const order = shown.players.filter((p) => p !== label).concat(label ?? []);
+  const order = visible.filter((p) => p !== label).concat(label ?? []);
   const shape = (team: string) => (team === teams[0] ? 'one' : 'two');
 
   return (
@@ -78,7 +80,7 @@ export function Stage({ match, round, shown, flat, teams, letters, pointed, onPo
         aria-label={`${about.title}. ${about.state}`}
         onPointerEnter={() => onPoint(id)}
         onPointerLeave={() => onPoint(null)}
-        onClick={() => select(selected === id ? null : id)}
+        onClick={() => select(toggle(selected, { kind: 'player', id }))}
       >
         {p.died !== null ? <Cross team={shape(team)} letter={letters[id] ?? ''} /> : <Dot team={shape(team)} letter={letters[id] ?? ''} />}
       </g>

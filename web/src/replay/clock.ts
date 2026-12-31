@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import type { Round } from '../data/types';
+import type { At } from '../ui/route';
+import type { Selection } from './selection';
 
 export const SPEEDS = [0.5, 1, 2, 4] as const;
 export type Speed = (typeof SPEEDS)[number];
@@ -19,15 +21,14 @@ export interface Clock {
   to: number;
   speed: Speed;
   playing: boolean;
-  /** ID of a player. */
-  selected: string | null;
-  /** Show another round, paused at the moment the barriers drop. Speed stays, and the selection within a match. */
-  open: (match: string, round: Round) => void;
+  selected: Selection | null;
+  /** Show a round, paused, at the moment the barriers drop unless told otherwise. Only the speed stays. */
+  open: (match: string, round: Round, at?: At) => void;
   seek: (time: number) => void;
   play: () => void;
   pause: () => void;
   setSpeed: (speed: Speed) => void;
-  select: (player: string | null) => void;
+  select: (selected: Selection | null) => void;
   /** Real seconds went by. */
   tick: (seconds: number) => void;
 }
@@ -43,16 +44,10 @@ export const useClock = create<Clock>()((set) => ({
   speed: 1,
   playing: false,
   selected: null,
-  open: (match, round) =>
-    set((now) => ({
-      match,
-      round: round.n,
-      time: 0,
-      from: Math.min(0, Math.max(round.start, EARLIEST)),
-      to: Math.max(round.end, round.decided, 0),
-      playing: false,
-      selected: now.match === match ? now.selected : null,
-    })),
+  open: (match, round, { t = 0, selected = null } = {}) => {
+    const range = { from: Math.min(0, Math.max(round.start, EARLIEST)), to: Math.max(round.end, round.decided, 0) };
+    set({ match, round: round.n, ...range, time: within(t, range), playing: false, selected });
+  },
   seek: (time) => set((now) => ({ time: within(time, now) })),
   // At the end, it starts again from the moment the barriers drop.
   play: () => set((now) => ({ playing: true, time: now.time >= now.to ? 0 : now.time })),
