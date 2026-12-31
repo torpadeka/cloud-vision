@@ -18,6 +18,10 @@ The app opens in your browser with made-up matches. `uv run cloudvision doctor` 
 
 In PyCharm, open the folder and pick **CloudVision** in the run menu. The other entries there start the tests and the web dev server.
 
+## Match coverage
+
+The hackathon GRID dataset covers January 2025 to September 2026. It includes VCT Americas 2025, Masters Toronto 2025 and Game Changers in 2025 and 2026. Newer matches are outside that dataset. **Pro matches** shows the dates and event list for the data on your computer.
+
 ## Commands
 
 | Command | What it does |
