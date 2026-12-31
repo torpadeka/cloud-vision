@@ -29,6 +29,17 @@ The system SHALL filter the list by team, map and date, and search by team name 
 - **WHEN** no match fits the filters
 - **THEN** the list says so and offers to clear them
 
+### Requirement: Show the real dataset's coverage
+The system SHALL show the first and last month and the events in the real match catalog above the Pro matches list. The note SHALL describe the installed dataset even when a filter finds no matches.
+
+#### Scenario: Real and made-up matches
+- **WHEN** the list contains both real and made-up matches
+- **THEN** Pro matches shows the dates and events from the real matches, and switching to Made-up matches hides the note and still labels those matches
+
+#### Scenario: Made-up data only
+- **WHEN** only made-up matches are installed
+- **THEN** the real match coverage note is hidden
+
 ### Requirement: Follow teams by ID
 The system MUST use GRID's team ID to connect a team's matches, because names change between events and two teams can share one.
 

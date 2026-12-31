@@ -32,6 +32,41 @@ const go = (hash: string) =>
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
 
+it('shows the real catalog dates and events even when a filter finds no matches', async () => {
+  open({
+    [LIST]: catalog(
+      series('new', { date: '2026-09-03', event: 'Summer Cup' }),
+      series('old', { date: '2025-01-16', event: 'Winter Cup' }),
+      series('middle', { date: '2025-06-15', event: 'Summer Cup' }),
+    ),
+    'api/status': status(),
+  });
+  const coverage = await screen.findByRole('complementary', { name: 'Real match coverage' });
+  expect(within(coverage).getByText('Real matches from January 2025 to September 2026. Newer matches are outside this dataset.')).toBeTruthy();
+  fireEvent.click(within(coverage).getByText('2 events covered'));
+  expect(within(coverage).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Summer Cup', 'Winter Cup']);
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '2027-01-01' } });
+  expect(screen.getByText('No match fits')).toBeTruthy();
+  expect(coverage.isConnected).toBe(true);
+});
+
+it('keeps real coverage out of the made-up view when both kinds are installed', async () => {
+  open({
+    [LIST]: catalog(
+      series('real', { date: '2026-05-12', event: 'Pro Final' }),
+      series('sample', { date: '2027-11-01', event: 'Made-up Cup', madeUp: true }),
+    ),
+    'api/status': status(),
+  });
+  const coverage = await screen.findByRole('complementary', { name: 'Real match coverage' });
+  expect(within(coverage).getByText('Real matches in May 2026. Newer matches are outside this dataset.')).toBeTruthy();
+  expect(within(coverage).getByText('1 event covered')).toBeTruthy();
+  expect(within(coverage).queryByText('Made-up Cup')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Made-up matches' }));
+  expect(screen.queryByRole('complementary', { name: 'Real match coverage' })).toBeNull();
+  expect(screen.getByText('Made-up match')).toBeTruthy();
+});
+
 it('shows closed maps with the reason and without a link', async () => {
   const closed = { id: 's2-1', n: 1, map: 'lotus', mapFile: 'lotus', score: null, ready: false, whyNot: 'GRID marked this match as not valid.' };
   open({ [LIST]: catalog(series('s1'), series('s2', { games: [closed] })), 'api/status': status() });
@@ -115,6 +150,7 @@ it('only reads when no server answers', async () => {
   expect(await screen.findByRole('link', { name: /Foundry/ })).toBeTruthy();
   expect(screen.queryByRole('link', { name: /Bind/ })).toBeNull();
   expect(screen.getAllByText('Made-up match')).toHaveLength(1);
+  expect(screen.queryByRole('complementary', { name: 'Real match coverage' })).toBeNull();
   await go('#/match/x-1');
   expect(await screen.findByText(/is not available here/)).toBeTruthy();
   expect(screen.getByText('Made-up match')).toBeTruthy();
