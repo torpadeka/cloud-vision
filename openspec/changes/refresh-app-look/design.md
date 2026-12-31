@@ -60,6 +60,8 @@ Text needs 4.5 and marks need 3. Alternative: keep the prototype's blue-gray pag
 
 **Width.** Reading pages stop at 1132px, so tables and lines of text stay easy to follow and every section starts at the same edge. Alternative: the full window everywhere, which spreads a scoreboard too far on an external monitor.
 
+**Lists that scroll.** Panels use our own scroll bar: a thin bar without a track, 16px away from the numbers, darker under the pointer. The wheel, touch and keyboard work as usual, because only the look changes. A list fades at an edge only while there is more in that direction, so a cut-off row doesn't look like the end. Buttons stay outside the fade. The arrow in a dropdown is 14px from the edge. Alternative: the browser's own scroll bar, which looks different on every computer and sat against the numbers.
+
 ## Pages
 
 How a coach moves through the app:
@@ -81,6 +83,8 @@ flowchart LR
 ```
 
 Matches, Scouting and Settings are on every page. Every count opens its rounds in the replay, and the replay has a button back to the page the coach came from.
+
+**Economy on Summary** ([picture](mockup/economy.webp)). One line per team on the same axis, so a coach sees at once who had more and where a team bought low. Loadout has a dashed line at 10,000, where a gun round starts. The lines break at halftime, because money starts over. Circles and squares tell the teams apart without color. Pointing at a round shows both teams' numbers. "Both together" adds loadout and money left. On a phone each half is its own chart. Alternative: bars, tried first. With 24 rounds and two teams, that is 48 bars to compare one by one.
 
 **Lineups** ([picture](mockup/lineups.webp)). The map is in the middle. The list on the left sorts abilities by what to do about them: "Prepare for these spots", "Know the common spots", "They mix it up". The panel on the right shows up to four spots, numbered like on the map. Below them is one box for every round on that side, game by game, filled where the lineup was used, so a coach sees when a team dropped a habit. The landing label sits right under the spots. "rough position" is next to the spot's time, in the table and on the 3D view's label. "Watch 21 rounds" opens all 21, from every chosen game. The mockup can open only one of the four games, and says so. An ability without a repeated spot says that there is nothing to prepare for. All lineups are in a table under the map.
 

@@ -15,6 +15,8 @@
 - [ ] 2.8 Download the official minimaps into the output folder, recolor them for light and dark, and check on every map that recorded positions line up. Fall back to our own drawing
 - [ ] 2.9 Make the repo check find official map pictures by their content, and make the public demo use our own drawing
 - [ ] 2.10 Lay the official picture on the 3D floor, with guessed floor still paler. Keep the plain floor if they don't line up
+- [ ] 2.11 Draw the Summary's economy as lines, with the gun-round line, the break at halftime and each round's numbers for pointer and keyboard
+- [ ] 2.12 Give scrolling panels their own scroll bar and the fade, and check them with wheel, touch and keyboard
 
 ## 3. Replay
 
