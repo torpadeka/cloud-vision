@@ -18,7 +18,8 @@ from cloudvision.maps.file import load
 from cloudvision.maps.outline import LIMIT, polygons, straighten
 from cloudvision.maps.places import Place
 from cloudvision.maps.positions import Positions, Round
-from cloudvision.maps.shape import build
+from cloudvision.maps.shape import Shape, build
+from cloudvision.maps.simplify import clean_outline, simplify
 from cloudvision.sample.arena import NAMES, foundry
 from cloudvision.sample.grid_file import grid_xyz
 from cloudvision.sample.teams import TEAMS
@@ -198,6 +199,37 @@ def test_a_place_on_top_of_a_block_also_names_the_floor_below():
     assert names[ground.square(2300, 1000)] == "Window"
 
 
+# The clean drawing
+
+
+def test_the_drawing_keeps_doors_and_thin_walls_but_no_notches():
+    """Two rooms with one door. For 1.5 m the wall between them is only 1 m thick."""
+    rooms = shapely.box(0, 0, 4400, 2000) - shapely.box(2000, -1, 2400, 2001)
+    thin, door = shapely.box(1990, 300, 2150, 450) | shapely.box(2250, 300, 2410, 450), shapely.box(1990, 1500, 2410, 1650)
+    notch, bump = shapely.box(-1, 900, 100, 1000), shapely.box(4390, 900, 4500, 1000)
+    edge = shapely.MultiPolygon([((rooms | thin | door | bump) - notch)])
+    floor = np.zeros((100, 50))
+    clean = clean_outline(Shape((-250.0, -250.0), floor, floor.astype(np.int8), np.zeros((0, 3)), [], edge, np.zeros((0, 6))))
+    assert not shapely.box(2190, 350, 2210, 400).intersects(clean), "the thin wall stays"
+    assert shapely.box(1950, 1560, 2450, 1590).within(clean), "the door stays"
+    assert shapely.box(20, 920, 80, 980).within(clean) and not shapely.box(4420, 920, 4480, 980).intersects(clean)
+
+
+def test_the_drawing_has_level_floors_ramps_and_only_big_blocks():
+    lower = stand(0, 0, 1500, 1500)
+    crate, block = [(np.abs(lower[:, 0] - x) < half) & (np.abs(lower[:, 1] - 700) < half) for x, half in ((400, 60), (1000, 150))]
+    drawing = simplify(shape_of(
+        lower[~crate & ~block], stand(350, 650, 450, 750, z=100), stand(850, 550, 1150, 850, z=200),
+        stand(1500, 0, 2500, 1500, z=lambda x: (x - 1500) * 0.3), stand(2500, 0, 4000, 1500, z=300),
+    ))
+    kinds = {kind: [s for s in drawing.surfaces if s.kind == kind] for kind in ("floor", "ramp", "block", "bridge")}
+    assert sorted(round(s.height) for s in kinds["floor"]) == [0, 300]
+    assert len(kinds["ramp"]) == 1 and kinds["ramp"][0].slope == (pytest.approx(0.3, abs=0.03), pytest.approx(0, abs=0.01))
+    assert [s.height for s in kinds["block"]] == [200] and not kinds["bridge"]
+    ground = shapely.union_all([s.area for s in kinds["floor"] + kinds["ramp"]])
+    assert drawing.outline.difference(ground).area < 1, "no holes in the floor"
+
+
 # Checks on unseen games
 
 
@@ -346,7 +378,7 @@ def test_the_pictures_show_every_place_and_no_match_content(started):
     assert pictures.write(started.store) == 1
     page = started.store.map_pictures.read_text(encoding="utf-8")
     assert all(f">{name}</text>" in page for name in NAMES["foundry"] if name not in ("A Site", "B Site"))
-    assert '<text class="site"' in page and page.count("<figure>") == 2
+    assert '<text class="site"' in page and page.count("<figure") == 3 and "In 3D" in page
     assert not any(name in page for team in TEAMS for name in (team.name, *(player for player, _ in team.players)))
 
 

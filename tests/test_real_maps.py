@@ -7,15 +7,20 @@ Skipped without the GRID data, or for maps that aren't built.
 
 import io
 import urllib.request
+from dataclasses import replace
 
 import numpy as np
 import orjson
 import pytest
 import shapely
+from scipy import ndimage
 
 from cloudvision import catalog, settings
-from cloudvision.maps.areas import site_of
+from cloudvision.maps import places
+from cloudvision.maps.areas import Ground, site_of
 from cloudvision.maps.file import load
+from cloudvision.maps.shape import CELL
+from cloudvision.maps.simplify import simplify
 from cloudvision.store import Store, read_json
 
 pytestmark = pytest.mark.grid
@@ -53,6 +58,33 @@ def test_every_plant_is_named_after_its_own_site(name):
     plants = [tuple(r["plant"]["pos"]) for g in games for r in read_json(STORE.game(g.id))["rounds"] if (r.get("plant") or {}).get("pos")]
     right = [made.place(*p)[0] == site_of(made.areas.sites, p) for p in plants]
     assert len(right) > 500 and np.mean(right) > 0.99
+
+
+@pytest.mark.parametrize("name", MAPS)
+def test_the_clean_drawing_is_the_same_map(name):
+    """No way through is closed, none is opened, and the floor keeps its height."""
+    shape = built(name).shape
+    drawing = simplify(shape)
+    assert drawing.outline.intersection(shape.outline).area / drawing.outline.union(shape.outline).area > 0.97
+
+    inside = ~np.isnan(shape.floor)
+    nearest = tuple(ndimage.distance_transform_edt(~inside, return_distances=False, return_indices=True))
+    before = Ground(shape)
+    after = Ground(replace(shape, floor=shape.floor[nearest], guessed=shape.guessed[nearest], outline=drawing.outline))
+    spots = [p.pos for p in places.load(STORE, name)]
+    for start in spots:
+        far, now = before.to(*start), after.to(*start)
+        assert all(abs(far[before.square(*end)] - now[after.square(*end)]) <= 3.5 for end in spots)
+
+    i, j = np.nonzero(shape.guessed == 0)
+    x, y = shape.origin[0] + (i + 0.5) * CELL, shape.origin[1] + (j + 0.5) * CELL
+    drawn = np.full(len(x), np.nan)
+    for s in drawing.surfaces:
+        here = shapely.contains_xy(s.area, x, y)
+        if s.kind != "bridge":
+            drawn[here] = s.at(x[here], y[here])
+    off = np.abs(drawn - shape.floor[i, j])
+    assert np.mean(off[~np.isnan(off)] > 50) < 0.03
 
 
 def test_learned_areas_on_haven_are_close_to_the_hand_drawn_ones():
