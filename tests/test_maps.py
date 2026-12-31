@@ -68,6 +68,15 @@ def test_crouching_is_the_same_floor():
     assert made.height(750, 500)[0] == pytest.approx(-10, abs=11)
 
 
+def test_a_few_crouching_players_leave_no_dents():
+    floor = stand(0, 0, 3000, 1000, z=lambda x: np.where(x < 2000, 0, 100))
+    crouched = np.isin(np.floor(floor[:, 0] / 50) % 7, [3]) & np.isin(np.floor(floor[:, 1] / 50) % 6, [2, 3])
+    floor[crouched, 2] -= 20
+    made = shape_of(floor)
+    heights = made.floor[~np.isnan(made.floor)]
+    assert set(np.unique(heights)) == {0, 100}, "the ledge stays, the dents go"
+
+
 def test_jumping_players_are_left_out():
     jump = stand(500, 0, 1000, 1000, z=90)
     jump[:, 5] = 200

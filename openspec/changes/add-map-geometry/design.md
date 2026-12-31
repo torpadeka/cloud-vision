@@ -23,17 +23,17 @@ Measured on 31 December 2026 with all 1,983 usable maps. `uv run cloudvision bui
 | Map | Matches | Positions tested | Not on measured floor | More than 30 cm off | On measured floor | Within 30 cm | On the exact square | Overlap with the minimap | 3D |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Abyss | 52 | 13,575 | 98 | 227 | 99.3% | 98.3% | 86.5% | 90% | pass |
-| Ascent | 184 | 40,638 | 38 | 524 | 99.9% | 98.7% | 97.2% | 96% | pass |
-| Bind | 127 | 25,396 | 63 | 188 | 99.8% | 99.3% | 94.5% | 86% | pass |
-| Breeze | 73 | 14,189 | 94 | 96 | 99.3% | 99.3% | 85.3% | 95% | pass |
-| Corrode | 78 | 18,434 | 99 | 129 | 99.5% | 99.3% | 90.3% | 90% | pass |
-| Fracture | 92 | 17,802 | 32 | 227 | 99.8% | 98.7% | 93.8% | 94% | pass |
-| Haven | 396 | 93,516 | 19 | 547 | over 99.9% | 99.4% | 99.4% | 95.6% | pass |
-| Icebox | 115 | 23,695 | 115 | 550 | 99.5% | 97.7% | 92.4% | 94% | pass |
-| Lotus | 330 | 76,610 | 20 | 509 | over 99.9% | 99.3% | 99.3% | 94% | pass |
-| Pearl | 174 | 41,489 | 22 | 247 | 99.9% | 99.4% | 98.1% | 96% | pass |
-| Split | 221 | 47,552 | 22 | 291 | over 99.9% | 99.4% | 98.6% | 96% | pass |
-| Sunset | 138 | 32,422 | 45 | 199 | 99.9% | 99.4% | 97.3% | 97% | pass |
+| Ascent | 184 | 40,638 | 38 | 525 | 99.9% | 98.7% | 97.2% | 96% | pass |
+| Bind | 127 | 25,396 | 63 | 189 | 99.8% | 99.3% | 94.5% | 86% | pass |
+| Breeze | 73 | 14,189 | 94 | 95 | 99.3% | 99.3% | 85.3% | 95% | pass |
+| Corrode | 78 | 18,434 | 99 | 131 | 99.5% | 99.3% | 90.3% | 90% | pass |
+| Fracture | 92 | 17,802 | 32 | 229 | 99.8% | 98.7% | 93.8% | 94% | pass |
+| Haven | 396 | 93,516 | 19 | 562 | over 99.9% | 99.4% | 99.4% | 95.6% | pass |
+| Icebox | 115 | 23,695 | 115 | 551 | 99.5% | 97.7% | 92.4% | 94% | pass |
+| Lotus | 330 | 76,610 | 20 | 518 | over 99.9% | 99.3% | 99.3% | 94% | pass |
+| Pearl | 174 | 41,489 | 22 | 251 | 99.9% | 99.4% | 98.1% | 96% | pass |
+| Split | 221 | 47,552 | 22 | 295 | over 99.9% | 99.4% | 98.6% | 96% | pass |
+| Sunset | 138 | 32,422 | 45 | 194 | 99.9% | 99.4% | 97.3% | 97% | pass |
 | Summit | 3 | 1,153 | 586 | 3 | 49.2% | 99.5% | 15.4% | 85% | fail, too few matches |
 
 - **"On measured floor" includes the squares right next to a measured one.** A position on a square nobody stood on before still counts if a neighbor was measured. Without that help, Abyss (86.5%) and Breeze (85.3%) would miss the 90% limit. The limit stays on the first number, and the map file holds both.
@@ -99,6 +99,8 @@ Measured on 31 December 2026 with all 1,983 usable maps. `uv run cloudvision bui
 **Measured floor decides if a map is 3D, not the number of games.** Five Haven games cover only 57% of unseen positions, 20 games cover 92%. The made-up map can still pass with six games, because its generator covers the whole floor.
 
 **Straighten the outline afterwards.** Diagonal walls look like stairs today. Simplify the outline into straight segments that stay within 50 cm of the original edge, and fit boxes to simple rectangles where at least 80% of the shape matches. This is not built yet.
+
+**Level dents in flat floor.** Crouching players are about 20 cm lower, which left small dents in 2 to 6% of the squares. A square takes the middle height of the 2.5 m around it, but only if most of that floor is flat. Heights on unseen matches stayed within 0.02 points. Alternative: smooth everything, which added ledges on Lotus and Pearl and cost up to 0.7 points on Split.
 
 **Same axes as the prototype:** `x = gameY / 100`, `y = gameZ / 100`, `z = -gameX / 100`, in meters.
 
