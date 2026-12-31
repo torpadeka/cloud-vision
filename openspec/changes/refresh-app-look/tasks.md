@@ -5,11 +5,11 @@
 
 ## 2. Base
 
-- [ ] 2.1 Put the new colors, type and spacing in `web/src/styles.css`, in light and dark
-- [ ] 2.2 Store Mona Sans and its license in the repo, and check that the app loads nothing from the internet
-- [ ] 2.3 Build the navigation bar and mark the current page
+- [x] 2.1 Put the new colors, type and spacing in `web/src/styles.css`, in light and dark
+- [x] 2.2 Store Mona Sans and its license in the repo, and check that the app loads nothing from the internet
+- [x] 2.3 Build the navigation bar and mark the current page. Scouting, Lineups and Utility join it when those pages exist
 - [ ] 2.4 Build the shared parts: counts that open rounds, estimates, AI text, "why this is off", empty, loading and error states
-- [ ] 2.5 Move the match list to the new look without changing what it does
+- [x] 2.5 Move the match list to the new look without changing what it does
 - [ ] 2.6 Extend the made-up matches: a revive, several deaths within a few seconds, a pistol round above 10,000, a round at exactly 10,000 and one just under it, five players too close together to separate, and a match with two maps
 - [ ] 2.7 Put the Summary's sections in the order from `match-summary`
 - [x] 2.8 Download the official minimaps into the output folder, recolor them for light and dark, and check on every map that recorded positions line up. Fall back to our own drawing

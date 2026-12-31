@@ -2,6 +2,7 @@ import type { Catalog, Game, Match, Report, Series, Status } from '../data/types
 import { useMatch } from '../data/useMatch';
 import { day, mapName } from '../data/words';
 import { Replay } from '../replay/Replay';
+import { Sign } from '../replay/Teams';
 import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
 import { TO_MATCHES, toMatch, toRound } from '../ui/route';
 import { MapTabs } from './MapTabs';
@@ -22,20 +23,18 @@ export function MatchPage({ id, round, catalog, status, onImported }: Props) {
   const game = series?.games.find((g) => g.id === id);
   if (series && game) return <Opened key={id} series={series} game={game} round={round} canImport={!!status} onImported={onImported} />;
   return (
-    <>
-      <Back />
-      <Message title="This match is not in the list" action={<a className="go" href={TO_MATCHES}>Show all matches</a>}>
-        The link may be old, or its match data is missing on this computer.
-      </Message>
-    </>
+    <Message title="This match is not in the list" action={<a className="go" href={TO_MATCHES}>Show all matches</a>}>
+      The link may be old, or its match data is missing on this computer.
+    </Message>
   );
 }
 
-const Back = () => (
-  <a className="back" href={TO_MATCHES}>
-    All matches
-  </a>
-);
+/** "Red beat Blue", or only the names while the score is not known. */
+function result({ teams }: Series, { score }: Game): string {
+  const [one = '', two = ''] = teams.map((t) => t.name);
+  if (!score || score[0] === score[1]) return `${one} vs ${two}`;
+  return score[0] > score[1] ? `${one} beat ${two}` : `${two} beat ${one}`;
+}
 
 function Opened({ series, game, round, canImport, onImported }: { series: Series; game: Game; round: number | null; canImport: boolean; onImported: () => void }) {
   const { state, importAgain } = useMatch(game.id, canImport && !game.whyNot, onImported);
@@ -49,19 +48,26 @@ function Opened({ series, game, round, canImport, onImported }: { series: Series
   // In the replay, the other map opens in the replay too.
   const tabs = series.games.length > 1 && <MapTabs series={series} open={game.id} canImport={canImport} to={round === null ? toMatch : (id) => toRound(id, 1)} />;
   if (state.step === 'ready' && round !== null) return <Replay match={state.match} mapFile={game.mapFile} n={round} order={order} canBuild={canImport} tabs={tabs} />;
+  const [one, two] = series.teams;
   return (
     <>
-      <Back />
       <header className="match-head">
-        {series.madeUp && <MadeUpLabel />}
-        <h1 className="score">
-          <span className="team-a">{series.teams[0]?.name}</span>
-          <b>{game.score?.join(' : ') ?? 'vs'}</b>
-          <span className="team-b">{series.teams[1]?.name}</span>
-        </h1>
-        <p>{[mapName(game.map), day(series.date), series.event, series.stage].filter(Boolean).join(', ')}</p>
+        <div>
+          <h1>{result(series, game)}</h1>
+          <p>{[mapName(game.map), day(series.date), series.event, series.stage].filter(Boolean).join(', ')}</p>
+          {series.madeUp && <MadeUpLabel />}
+          {tabs}
+        </div>
+        {[one, two].map((team, n) => (
+          <p key={team?.id ?? n} className="score">
+            <b>{game.score?.[n] ?? ' '}</b>
+            <span>
+              <Sign shape={n ? 'two' : 'one'} />
+              {team?.name}
+            </span>
+          </p>
+        ))}
       </header>
-      {tabs}
 
       {state.step === 'reading' && <p className="hint">Opening the match…</p>}
       {state.step === 'importing' && (
@@ -94,10 +100,12 @@ function Review({ match, report, order }: { match: Match; report: Report | null;
   return (
     <>
       <section>
-        <h2>Rounds</h2>
-        <a className="go watch" href={toRound(match.id, match.rounds[0]?.n ?? 1)}>
-          Watch the rounds
-        </a>
+        <div className="section-head">
+          <h2>Rounds</h2>
+          <a className="go" href={toRound(match.id, match.rounds[0]?.n ?? 1)}>
+            Watch the rounds
+          </a>
+        </div>
         <RoundStrip match={match} order={order} />
         <details>
           <summary>Sides, round types and times</summary>

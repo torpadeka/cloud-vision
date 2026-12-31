@@ -1,24 +1,20 @@
-/* The replay fills the window. Its colors are the new look from the OpenSpec change `refresh-app-look`.
-   When the other pages move to that look, the colors can move to styles.css. */
+/* The replay fills the window. These are the colors that only the map and its panels need. */
 :root:has(.replay) {
   --map-floor: #ffffff; --map-raised: #eeeef2; --map-site: #e6e6eb; --map-top: #d5d5df; --map-line: #92929b; --map-block: #a5a5ae;
   --around: #e4e4ea; --panel: rgb(250 250 252 / .82); --edge: rgb(255 255 255 / .9); --track: #c7c7cf;
-  --one: #1560e6; --on-one: #ffffff; --two: #e35200; --on-two: #000000;
-  /* The names that the shared parts use. */
-  --page: #e4e4ea; --surface: #ffffff; --ink: #1d1d1f; --ink2: #66666c; --line: #d2d2d9; --focus: #1d1d1f; --blue-text: #1d1d1f;
-  --display: "Mona Sans", system-ui, "Segoe UI", sans-serif; --body: var(--display);
+  --page: #e4e4ea;
 }
 @media (prefers-color-scheme: dark) {
   :root:has(.replay) {
     --map-floor: #2b2b30; --map-raised: #38383e; --map-site: #3f3f45; --map-top: #4b4b54; --map-line: #8b8b94; --map-block: #6d6d76;
     --around: #0a0a0c; --panel: rgb(30 30 33 / .82); --edge: rgb(255 255 255 / .16); --track: #4a4a52;
-    --one: #3d86ff; --on-one: #000000; --two: #ff7430; --on-two: #000000;
-    --page: #0a0a0c; --surface: #1e1e21; --ink: #f5f5f7; --ink2: #a3a3ab; --line: #38383e; --focus: #f5f5f7; --blue-text: #f5f5f7;
+    --page: #0a0a0c;
   }
 }
 
 #root:has(.replay) { display: grid; grid-template-rows: auto minmax(0, 1fr); max-width: none; height: 100dvh; min-height: 520px; padding: 0; }
-#root:has(.replay) > .top { margin: 0; padding: 10px 24px 6px; font-size: 1rem; }
+#root:has(.replay) > .top { position: static; max-width: calc(100% - 24px); margin: 6px 12px; padding: 3px; font-size: 15px; box-shadow: none; }
+#root:has(.replay) > .top > :not(i) { padding: 3px 13px; }
 #root:has(.replay) > main { min-height: 0; }
 #root:has(.replay) > footer { display: none; }
 
@@ -33,14 +29,14 @@
 .maps-menu .tabs { position: absolute; top: 100%; left: 0; z-index: 3; display: grid; width: max-content; margin-top: 4px; box-shadow: 0 6px 24px rgb(0 0 0 / .18); }
 .replay > .strip { grid-area: strip; }
 .now { grid-area: now; min-height: 0; padding: 14px 0 0 12px; }
-.timer { font: 700 clamp(3rem, 6.5vw, 5.25rem)/1 var(--display); font-stretch: 75%; letter-spacing: -.045em; font-variant-numeric: tabular-nums; margin-left: -.03em; }
+.timer { font: 700 clamp(3rem, 6.5vw, 5.25rem)/1 var(--display); font-stretch: 75%; letter-spacing: -.01em; margin-left: -.03em; }
 .timer + p { margin-top: 6px; color: var(--ink2); }
-.now nav { display: flex; align-items: center; gap: 4px; margin: 14px 0 0 -8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.now nav { display: flex; align-items: center; gap: 4px; margin: 14px 0 0 -8px; font-weight: 600; }
 .now nav a, .now .off { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
 .now nav a:hover { background: var(--panel); }
 .now .off { opacity: .3; }
 .now nav svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.alive { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.alive { font-size: 1.35rem; font-weight: 700; }
 .latest { min-height: 3.2em; margin-top: 10px; }
 .latest > * { display: block; }
 .latest span { color: var(--ink2); }
@@ -105,7 +101,7 @@
 .teams button:hover { background: var(--line); }
 .teams button[aria-pressed="true"] { background: var(--ink); color: var(--around); }
 .teams button svg { flex: none; }
-.loadout { padding: 0 8px 4px; color: var(--ink2); font-size: .87rem; font-variant-numeric: tabular-nums; }
+.loadout { padding: 0 8px 4px; color: var(--ink2); font-size: .87rem; }
 .teams .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .weapon { margin-left: auto; color: var(--ink2); font-size: .87rem; white-space: nowrap; }
 .teams [aria-pressed="true"] :is(.weapon, small) { color: inherit; }
@@ -115,9 +111,6 @@
 /* Outside the filter. Only the marks fade, so the text stays easy to read. */
 .teams .out svg, .teams section.out h2 svg { opacity: .3; }
 .teams .out .name { font-weight: 400; }
-.sign { flex: none; }
-svg.sign.one { fill: var(--one); }
-svg.sign.two { fill: var(--two); }
 
 /* Playback */
 .controls { grid-area: controls; display: flex; align-items: center; gap: 20px; padding: 10px 18px; border: 1px solid var(--edge); border-radius: 24px; background: var(--panel); }
@@ -146,7 +139,7 @@ svg.sign.two { fill: var(--two); }
 .moment.two { stroke: var(--two); }
 .moment:hover::after, .moment:focus-visible::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; z-index: 2; padding: 6px 11px; border-radius: 10px; background: var(--ink); color: var(--around); font-size: 13px; white-space: nowrap; transform: translateX(-50%); }
 .speeds { display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: var(--line); }
-.speeds button { min-width: 42px; padding: 6px 8px; border: 0; border-radius: 99px; background: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.speeds button { min-width: 42px; padding: 6px 8px; border: 0; border-radius: 99px; background: none; font-weight: 600; }
 .speeds [aria-pressed="true"] { background: var(--ink); color: var(--around); }
 
 @media (max-width: 1000px) {

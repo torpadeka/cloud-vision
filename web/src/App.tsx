@@ -5,8 +5,9 @@ import { type Filter, NO_FILTER } from './matches/filter';
 import { MatchList } from './matches/MatchList';
 import { SettingsPage } from './settings/SettingsPage';
 import { ErrorBoundary } from './ui/ErrorBoundary';
+import { NavBar } from './ui/NavBar';
 import { Message } from './ui/parts';
-import { TO_MATCHES, TO_SETTINGS, useRoute } from './ui/route';
+import { TO_MATCHES, useRoute } from './ui/route';
 
 export function App() {
   const route = useRoute();
@@ -50,16 +51,7 @@ export function App() {
 
   return (
     <>
-      <header className="top">
-        <a className="brand" href={TO_MATCHES}>
-          CloudVision
-        </a>
-        {app.state === 'ready' && app.status && (
-          <a href={TO_SETTINGS} aria-current={route.page === 'settings' ? 'page' : undefined}>
-            Settings
-          </a>
-        )}
-      </header>
+      <NavBar route={route} settings={app.state === 'ready' && !!app.status} />
       <main>
         <ErrorBoundary key={page}>{content()}</ErrorBoundary>
       </main>

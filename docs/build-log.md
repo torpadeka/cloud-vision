@@ -60,3 +60,15 @@ What was built in each session, which JetBrains tool and which agent helped, and
 **What the agent's own checks found**
 - In 3 real maps, a player and a team have the same ID. The address therefore says which of the two it means.
 - With five maps, the first version of the map tabs pushed the clock into the notes. They are a menu now, as in the approved design.
+
+## 31 December 2026: the new look on every page (issue #40)
+
+**Tools:** Claude Code (Claude Opus 5.6) in Orca. Every page was compared with the approved mockups in a real browser.
+
+**Built**
+- One navigation bar on every page, with Summary and Replay while a match is open.
+- The match page, match list and settings in the approved colors and type, in light and dark.
+- Mona Sans is stored with the app, so it looks the same on every computer and without internet.
+
+**Decided by a person**
+- The redesign has its own pull request, apart from the round strip and the filter.

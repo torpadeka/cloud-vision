@@ -1,12 +1,12 @@
-/* The score and every round in a row. The match page uses its blue and orange, the replay the colors of its marks. */
-.strip { --mark-one: var(--blue-text); --mark-two: var(--orange-text); display: flex; gap: 14px; width: fit-content; max-width: 100%; min-width: 0; padding: 6px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 15px; font-variant-numeric: tabular-nums; }
-.replay .strip { --mark-one: var(--one); --mark-two: var(--two); border-color: var(--edge); border-radius: 18px; background: var(--panel); }
+/* The score and every round in a row. On the match page it is as wide as the page. */
+.strip { display: flex; gap: 14px; width: fit-content; max-width: 100%; min-width: 0; padding: 6px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 15px; }
+.replay .strip { border-color: var(--edge); border-radius: 18px; background: var(--panel); }
 .strip .rows { flex: none; max-width: 40%; }
 .strip .rows p { display: flex; align-items: center; gap: 8px; height: 26px; }
 .strip .rows span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .strip .rows b { margin-left: auto; padding-left: 8px; font-size: 1.2rem; }
-.strip .one { color: var(--mark-one); }
-.strip .two { color: var(--mark-two); }
+.strip .one { color: var(--one); }
+.strip .two { color: var(--two); }
 .strip .rows .sign { flex: none; fill: currentColor; }
 .strip .rows span { color: var(--ink); }
 .strip ol { display: flex; flex: 1; min-width: 0; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: thin; list-style: none; }
@@ -21,6 +21,9 @@
 .ending { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .ending.bombExploded { fill: currentColor; stroke-width: 1; }
 .ending.bombDefused { stroke-width: 2.8; }
+main > section .strip { width: 100%; padding: 14px 20px; border: 0; border-radius: 18px; background: var(--band); }
+main > section .strip li { flex: 1 1 auto; }
+main > section .strip li a { max-width: none; }
 .strip + details { margin-top: 18px; }
 .strip + details summary { width: fit-content; margin-bottom: 10px; cursor: pointer; font-weight: 600; }
 @media (max-width: 800px) {

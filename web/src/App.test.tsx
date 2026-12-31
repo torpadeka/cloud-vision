@@ -144,3 +144,19 @@ it('says so when the list cannot be loaded, or a link is wrong', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await screen.findByText('This match is not in the list')).toBeTruthy();
 });
+
+it('has one bar on every page, with the pages of a match only while one is open', async () => {
+  open({ [LIST]: catalog(series('s1')), 'api/status': status(), [FILE]: match() });
+  await screen.findByRole('link', { name: 'Settings' });
+  const bar = within(screen.getByRole('navigation', { name: 'Pages' }));
+  const current = () => bar.getAllByText(/./).filter((e) => e.getAttribute('aria-current')).map((e) => e.textContent);
+  expect(current()).toEqual(['Matches']);
+  expect(bar.queryByText('Replay')).toBeNull();
+  await go('#/match/s1-1');
+  expect(await screen.findByRole('heading', { name: 'Red beat Blue' })).toBeTruthy();
+  expect(current()).toEqual(['Summary']);
+  await go(bar.getByRole('link', { name: 'Replay' }).getAttribute('href') ?? '');
+  expect(current()).toEqual(['Replay']);
+  expect(bar.queryByRole('link', { name: 'Replay' }), 'a click must not lose the moment').toBeNull();
+  expect(bar.getByRole('link', { name: 'Summary' }).getAttribute('href')).toBe('#/match/s1-1');
+});

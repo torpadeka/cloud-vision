@@ -1,11 +1,11 @@
 import type { Match } from '../data/types';
 import { BUY, clock, HOW } from '../data/words';
+import { Sign } from '../replay/Teams';
 import { toRound } from '../ui/route';
 
 /** Every round with its winner, how it ended and what both teams bought. */
 export function RoundTable({ match, order }: { match: Match; order: string[] }) {
   const teams = [...match.teams].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const color = (id: string) => (id === teams[0]?.id ? 'team-a' : 'team-b');
   return (
     <div className="scroll">
       <table>
@@ -32,7 +32,10 @@ export function RoundTable({ match, order }: { match: Match; order: string[] }) 
                   {r.n}
                 </a>
               </th>
-              <td className={color(r.winner)}>{teams.find((t) => t.id === r.winner)?.name}</td>
+              <td className="winner">
+                <Sign shape={r.winner === teams[0]?.id ? 'one' : 'two'} />
+                {teams.find((t) => t.id === r.winner)?.name}
+              </td>
               <td>{HOW[r.endReason]}</td>
               <td>{teams.find((t) => r.teams[t.id]?.side === 'attack')?.name}</td>
               {teams.map((t) => {
