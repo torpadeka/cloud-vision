@@ -36,6 +36,21 @@ def on_map(x: float, y: float) -> bool:
     return abs(x) < FAR_AWAY and abs(y) < FAR_AWAY
 
 
+def last_seen(rnd: dict, player: str, t: float) -> tuple[float, float] | None:
+    """The last position on the map recorded at or before time T, or before death. Never a line toward a later sample.
+
+    A few recordings are not in time order, so this looks at all of them. A search by halves could
+    end somewhere else because of a later sample.
+    """
+    died = death(rnd, player, t)
+    now = t if died is None else died
+    known = [s for s in rnd["positions"].get(player) or () if s[0] <= now and on_map(*s[1:])]
+    if not known:
+        return None
+    _, x, y = max(reversed(known), key=lambda s: s[0])
+    return x, y
+
+
 def where(rnd: dict, player: str, t: float) -> Where:
     """A straight line between two samples up to 6 seconds apart, otherwise the last known position on the map."""
     samples = rnd["positions"].get(player) or []

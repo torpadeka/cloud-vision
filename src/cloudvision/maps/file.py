@@ -26,12 +26,18 @@ class GameMap:
     places: list[str]
     _place: list[int]
 
-    def place(self, x: float, y: float) -> str | None:
-        """The name of a place, or "near A" without a list of names."""
+    def place_number(self, x: float, y: float) -> int | None:
+        """Which entry of `places` this spot belongs to, or None."""
         i, j = self.shape.square(x, y)
         rows, cols = self.shape.floor.shape
         if self._place and 0 <= i < rows and 0 <= j < cols and self._place[i * cols + j] >= 0:
-            return self.places[self._place[i * cols + j]]
+            return self._place[i * cols + j]
+        return None
+
+    def place(self, x: float, y: float) -> str | None:
+        """The name of a place, or "near A" without a list of names."""
+        if (number := self.place_number(x, y)) is not None:
+            return self.places[number]
         site = self.areas.nearest_site(x, y) if self.areas.sites else BETWEEN
         return None if site == BETWEEN else f"near {site}"
 

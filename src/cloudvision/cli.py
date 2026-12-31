@@ -55,6 +55,12 @@ def _parser() -> argparse.ArgumentParser:
     shape.add_argument("--workers", type=int, help="how many matches to read at the same time")
     shape.set_defaults(run=_build_map)
 
+    meter = commands.add_parser("site-meter", help="test the plant site meter on each map, and save its values")
+    meter.add_argument("names", nargs="*", metavar="MAP", help="such as haven or ascent")
+    meter.add_argument("--all", action="store_true", help="every map")
+    meter.add_argument("--workers", type=int, help="how many processes to run at the same time")
+    meter.set_defaults(run=_site_meter)
+
     commands.add_parser("map-pictures", help="draw all built maps on one page, to look for mistakes").set_defaults(run=_map_pictures)
 
     made_up = commands.add_parser("samples", help="create the made-up matches")
@@ -167,6 +173,68 @@ def _build_map(args) -> int:
             build_maps([g for g in games if g.id not in failed], folder, store, pool, built)
     print(f"Done in {clock(time.perf_counter() - began)}.")
     return 1 if failed else 0
+
+
+def _site_meter(args) -> int:
+    from concurrent.futures import ProcessPoolExecutor
+
+    from . import catalog
+    from .analysis import site_meter
+    from .importer.bulk import clock, import_many, worker_count
+    from .maps.file import FORMAT as MAP_FORMAT
+    from .sample import make
+    from .store import Store
+
+    settings = settings_module.load()
+    store, began = Store(settings.data), time.perf_counter()
+    failed = []
+
+    def imported(game, report, problem) -> None:
+        if problem:
+            failed.append(game.id)
+            print(f"  {game.id}: {problem}")
+
+    todo = []
+    for folder, made_up in ((settings.grid, False), (settings.samples, True)):
+        games = catalog.read((folder, made_up)).usable(made_up=made_up)
+        todo.append((folder, [g for g in games if args.all or g.map in args.names]))
+    missing = set(args.names) - {g.map for _, games in todo for g in games}
+    if missing or not any(games for _, games in todo):
+        print(f"No matches on {', '.join(sorted(missing)) or 'any map'}. Say which map, such as haven, or use --all.", file=sys.stderr)
+        return 1
+
+    by_map: dict[str, list] = {}
+    for folder, games in todo:
+        if games:
+            import_many(games, folder, store, imported, workers=args.workers)
+        for game in games:
+            by_map.setdefault(game.map_file, []).append(game)
+    unbuilt = []
+    workers = worker_count(args.workers)
+    practice = {name: make.practice(settings.samples) for name, games in by_map.items() if games[0].made_up}
+    with ProcessPoolExecutor(workers) as pool:
+        for name in sorted(by_map, key=lambda m: -len(by_map[m])):
+            if not store.has_map(name, MAP_FORMAT):
+                unbuilt.append(name)
+                print(f"  {name}: no map yet. Run: uv run cloudvision build-map {by_map[name][0].map}", flush=True)
+                continue
+            print(f"  {name}: {_meter_line(site_meter.run(by_map[name], store, pool, workers, practice.get(name)))}", flush=True)
+    print(f"Done in {clock(time.perf_counter() - began)}.")
+    return 1 if failed or unbuilt else 0
+
+
+def _meter_line(result: dict) -> str:
+    state = "on" if result["passed"] else "off"
+    if result["why"]:
+        return f"{state}. {result['why']}"
+    test, (low, high), weak = result["test"], result["range"], result["test"]["weak"]
+    rounds = test["rounds"]
+    sure = f"right {test['sureRight'] / test['sure']:.1%} of {test['sure']} rounds" if test["sure"] else "never sure"
+    return (
+        f"{state}. At 20 s right {test['right'] / rounds:.1%} ({test['right']} of {rounds}), "
+        f"counting players {test['counting'] / rounds:.1%} ({test['counting']}), gain {100 * low:+.1f} to {100 * high:+.1f} points (95%). "
+        f"When sure, {sure}. Weak on {weak['site']}: {weak['found']} of {weak['planted']} found."
+    )
 
 
 def _map_pictures(args) -> int:

@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import catalog
+from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .catalog import Game
 from .importer.build import FORMAT, ImportFailed, import_map
 from .maps import minimaps
@@ -51,6 +52,9 @@ class Library:
 
     def has_drawing(self, name: str) -> bool:
         return self.store.has_drawing(name, DRAWING_FORMAT)
+
+    def has_site_chances(self, map_id: str) -> bool:
+        return self.store.has_site_chances(map_id, SITE_FORMAT)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""
