@@ -17,6 +17,7 @@
 - [ ] 2.10 Lay the official picture on the 3D floor, with guessed floor still paler. Keep the plain floor if they don't line up
 - [ ] 2.11 Draw the Summary's economy as lines, with the gun-round line, the break at halftime and each round's numbers for pointer and keyboard
 - [ ] 2.12 Give scrolling panels their own scroll bar and the fade, and check them with wheel, touch and keyboard
+- [ ] 2.13 Let long matches scroll sideways in the match list, with the scroll bar, fade and arrow buttons. Add a made-up match with overtime, and check that its rounds also fit on Summary and in the replay
 
 ## 3. Replay
 
