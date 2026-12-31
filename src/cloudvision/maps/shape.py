@@ -470,7 +470,8 @@ def _turned(seen: np.ndarray, corner: tuple[float, float]) -> np.ndarray | None:
     if len(parts) != 1 or solid.sum() < 6:
         return None
     around = Polygon(parts[0].exterior)
-    turned = shapely.minimum_rotated_rectangle(around)
+    with np.errstate(divide="ignore", invalid="ignore"):  # shapely divides by zero on upright boxes, the result is right
+        turned = shapely.minimum_rotated_rectangle(around)
     fits, plain = around.area / turned.area, around.area / shapely.box(*around.bounds).area
     return np.array(turned.exterior.coords)[:-1] if fits >= 0.8 and fits > plain + 0.1 else None
 

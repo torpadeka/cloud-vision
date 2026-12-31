@@ -56,12 +56,10 @@ def _places(row: dict) -> list[dict]:
 
 
 def by_square(places: list[Place], ground: Ground) -> dict:
-    """The name for every square of a map, by walking distance."""
+    """The name for every square, by walking distance. -1 where no known place can be reached."""
     names = sorted({p.name for p in places})
     if not places:
         return {"names": [], "squares": []}
     closest = ground.closest([p.pos for p in places])
     index = [names.index(p.name) for p in places] + [-1]
-    inside = ~ground.shape.guessed.astype(bool) | ground.open
-    squares = [index[n] if ok else -1 for n, ok in zip(closest.ravel().tolist(), inside.ravel().tolist(), strict=True)]
-    return {"names": names, "squares": squares}
+    return {"names": names, "squares": [index[n] for n in closest.ravel().tolist()]}
