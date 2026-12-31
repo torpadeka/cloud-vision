@@ -30,6 +30,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision doctor` | Checks the setup and says how to fix problems |
 | `uv run cloudvision import --map haven` | Imports many matches ahead of time (also `--all`, or IDs) |
 | `uv run cloudvision build-map haven` | Builds the 3D map and our own flat drawing of it from all matches on it (also `--all`) |
+| `uv run cloudvision site-meter haven` | Tests the site meter on a map and saves its values for the replay (also `--all`) |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
@@ -45,6 +46,12 @@ Open a match and click a round number. Both teams move on Riot's minimap, which 
 | Shift + Left, Shift + Right | Previous or next kill, plant or defuse |
 
 A dot fades when its position is more than 5 seconds old. Point at a player, on the map or in the list, to see how old it is.
+
+### Site meter
+
+On attack rounds, the replay shows which site the attackers' positions point to, if they plant. It changes every 5 seconds, names a site from 70%, and only uses what was recorded before that moment. At the plant it shows the real site and when the meter first settled on it.
+
+Run `uv run cloudvision site-meter --all` once after `build-map`, and again after adding matches. It takes about a minute. The meter shows only on maps where it beats counting the players near each site, on matches it never learned from. The made-up matches have it from the start.
 
 ## AI text
 
