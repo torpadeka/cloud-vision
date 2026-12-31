@@ -80,7 +80,9 @@ def test_git_refuses_the_commit(git_repo):
     """The whole way: the hook runs, names the file and stops the commit."""
     repo = git_repo({"src/app.py": b"print(1)\n"})
     (repo / ".githooks").mkdir()
-    (repo / ".githooks" / "pre-commit").write_text(f'#!/bin/sh\nexec "{sys.executable}" -m cloudvision check-repo\n'.replace("\\", "/"), newline="\n")
+    hook = repo / ".githooks" / "pre-commit"
+    hook.write_text(f'#!/bin/sh\nexec "{sys.executable}" -m cloudvision check-repo\n'.replace("\\", "/"), newline="\n")
+    hook.chmod(0o755)  # git skips hooks that aren't executable on macOS and Linux
     assert repo_check.install_hook(repo) and repo_check.hook_is_on(repo)
     assert not repo_check.install_hook(repo), "switched on only once"
 
