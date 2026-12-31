@@ -1,6 +1,7 @@
 import pytest
 
 from cloudvision import catalog, settings
+from cloudvision.maps.versions import map_of
 
 from .feed import table
 
@@ -61,3 +62,15 @@ def test_counts_match_the_data_of_30_december_2026():
     assert len(found.series) == 857
     assert len(found.usable()) == 1983
     assert found.games["2934546-1"].why_not == catalog.NOT_VALID
+
+
+def test_a_match_gets_the_version_of_the_map_it_was_played_on(read):
+    found = read(
+        row("s1", "1", "a", map_name="abyss", start="2025-11-02T10:00:00Z"),
+        row("s2", "1", "b", map_name="abyss", start="2025-11-20T10:00:00Z"),
+        row("s3", "1", "c", start="2025-01-17T10:00:00Z"),
+    )
+    page = {g["id"]: (g["map"], g["mapFile"]) for s in found.for_page(set())["series"] for g in s["games"]}
+    assert page == {"s1-1": ("abyss", "abyss-old"), "s2-1": ("abyss", "abyss"), "s3-1": ("haven", "haven")}
+    assert len(found.usable("abyss")) == 2, "it is still one map in the list"
+    assert (map_of("abyss-old"), map_of("abyss"), map_of("haven")) == ("abyss", "abyss", "haven")

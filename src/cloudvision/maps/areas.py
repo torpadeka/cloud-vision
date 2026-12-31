@@ -14,6 +14,7 @@ from shapely import MultiPolygon
 
 from .positions import Round
 from .shape import CELL, LOOSE, Shape
+from .versions import map_of
 
 BETWEEN = "between"
 """A place that says nothing about which site a team goes to."""
@@ -64,7 +65,7 @@ def find_sites(map_name: str, rounds: list[Round]) -> list[Site]:
         return []
     group = _group(plants)
     sizes = np.bincount(group)
-    known = SITES.get(map_name, {})
+    known = SITES.get(map_of(map_name), {})
     sites = []
     for number, g in enumerate(np.argsort(-sizes, kind="stable").tolist(), 1):
         if sizes[g] < max(3, SMALLEST_SITE * len(plants)):

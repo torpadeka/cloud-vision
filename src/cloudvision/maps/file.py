@@ -12,7 +12,7 @@ from ..store import Store, read_json
 from .areas import BETWEEN, Areas, Site, haven
 from .shape import CELL, Box, Shape
 
-FORMAT = 2
+FORMAT = 3
 
 
 @dataclass(frozen=True)

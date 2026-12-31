@@ -25,10 +25,10 @@ Measured on 40 Haven games: a living player's recorded position changes about ev
 
 **Riot's minimap behind the players, our own drawing as the backup.** Decided on 31 December 2026. Players know the minimap, and its walls and crates are exact. `maps/minimaps.py` loads each image from valorant-api.com, together with the numbers that place it. Our drawing from `add-map-geometry` is used without internet, for made-up maps, and if we may not show the images.
 
-- It fits: at least 98.5% of the floor we measured lies on the image, on 12 of 13 maps. Corrode has 95.9%, because the image probably shows another version of the map.
+- It fits: at least 99.6% of the floor we measured lies on the image, on 12 of 13 maps. The older version of Abyss has no minimap, so it uses our own drawing. Corrode has 95.9%, because the image probably shows another version of the map.
 - It has no heights, so 3D keeps using our measured maps.
 - Riot's pages don't agree on whether this is allowed. Its [VALORANT developer page](https://developer.riotgames.com/docs/valorant) offers a "free to use" set of assets, which holds minimaps for 10 of our 13 maps (not Abyss, Corrode and Summit). Its [legal page](https://www.riotgames.com/en/legal) says not to use maps in a "game or app". OP.GG shows minimaps in its public 2D replay with a notice that Riot doesn't endorse it, but we don't know what Riot agreed with them.
-- So the images stay in the output folder. They are never in the repo or on the public demo until Riot or the organizers say yes. The app shows Riot's notice wherever it shows a minimap.
+- So the images stay in the output folder. They are never in the repo, and nothing public shows them until Riot says yes. `refresh-app-look` has the full rule and the app's colors for them. The app shows Riot's notice wherever it shows a minimap.
 
 Alternative: only our own drawing, which looks unfamiliar and misses small crates.
 

@@ -28,7 +28,7 @@ The system SHALL show both teams on Riot's minimap at any moment of the round, u
 
 #### Scenario: Riot's images stay private
 - **WHEN** the repo or the public demo is published
-- **THEN** it holds no minimap image, unless Riot or the organizers have allowed it
+- **THEN** it holds no minimap image, unless Riot has allowed it
 
 #### Scenario: Map without 3D
 - **WHEN** a map such as Summit has no 3D shape

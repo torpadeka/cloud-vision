@@ -22,6 +22,21 @@ The system SHALL test each map by building it from 80% of its games and comparin
 - **WHEN** a map has very few games, like Summit with 3
 - **THEN** too little floor is measured, the map stays 2D, and the app says there are too few games for 3D
 
+### Requirement: Rebuilt maps have one file per version
+The system SHALL build a separate map file for each known version of a map, and SHALL give each match the file that fits its date. Features that combine several games MUST NOT mix versions.
+
+#### Scenario: Match on the older Abyss
+- **WHEN** a match was played on Abyss on 2 November 2025
+- **THEN** it uses the older map file, and the list of matches still says Abyss
+
+#### Scenario: Scouting across a rebuild
+- **WHEN** a team's games on Abyss lie before and after the rebuild
+- **THEN** old and new games are not counted together
+
+#### Scenario: An unknown rebuild
+- **WHEN** players used an area of at least 15 square meters in many games before some day and never after it, or the other way around
+- **THEN** `build-map` reports the size and the day
+
 ### Requirement: Guessed heights are marked
 The system MUST mark every square whose height was copied from a neighbor, and SHALL store the share of guessed floor per map.
 

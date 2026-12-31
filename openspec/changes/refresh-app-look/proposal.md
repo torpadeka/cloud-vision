@@ -9,6 +9,7 @@ Coaches will use CloudVision between matches and in front of their team, so it h
 - **A match opens on its Summary**: who was ahead after every round, the rounds worth watching, then the AI summary, scoreboard, economy, plans and utility.
 - **The replay fills the window**: the map, one side panel (Findings, Events, Players) and the playback bar.
 - **A lifeline for every player** in the playback bar, so a coach sees who died and when without playing the round. On a small laptop it starts as one slim line, to leave room for the map.
+- **Official minimaps in our colors** on the flat maps, instead of only our own drawing. They are downloaded, never stored in the repo.
 - **Scouting uses the replay's flat map.** 3D stays where height matters: throws and the key rounds.
 
 After this, a coach can go from a match to its deciding moment in a few clicks, and every page works the same way.
@@ -24,7 +25,7 @@ None.
 ### Modified Capabilities
 
 - `app-shell`: "Same look as the prototype" is replaced, and navigation, page width and shared states are added.
-- `round-review`: adds the side panel, the lifelines and the loadout bar. Utility in the event list moves behind "Show utility", and deaths and revives can be reached with the keyboard.
+- `round-review`: uses the official minimap, and adds the side panel, the lifelines and the loadout bar. Utility in the event list moves behind "Show utility", and deaths and revives can be reached with the keyboard.
 - `match-summary`: the page starts with the score and the rounds to watch, the AI summary comes after them instead of first, and the scoreboard and economy come before the plans.
 - `scouting-report`: where players stood is shown on the flat map, and marks that cover each other are moved apart by at most 4 m, or shown as one group.
 

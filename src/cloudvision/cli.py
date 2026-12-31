@@ -144,6 +144,8 @@ def _build_map(args) -> int:
         print(f"  {name}: {shape}. Plans {'on' if check['usePlans'] else 'off'}, areas point to the right site in {plans}.", flush=True)
         if check["changedArea"] > 50:
             print(f"    The floor changed in {check['changedArea']:.0f} m². This may be a new version of the map.")
+        if check["movedAfter"]:
+            print(f"    Players used an area of {check['movedArea']} m² only before or only after {check['movedAfter']}. If the map was rebuilt, add the old version to maps/versions.py.")
 
     todo = []
     for folder, made_up in ((settings.grid, False), (settings.samples, True)):

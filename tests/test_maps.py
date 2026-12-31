@@ -104,6 +104,38 @@ def test_two_floors_on_one_spot():
     assert made.height(250, 500, last=300) == (0, False), "only one floor here"
 
 
+def games_on(days, room=lambda n: True):
+    """One game per day in a big hall. The room next to it is only used in some of them."""
+    games = [Game(f"g{n}", f"g{n}", "", 1, "abyss", day, "", None, ("1", "2")) for n, day in enumerate(days)]
+    hall, extra = stand(0, 0, 1000, 1000)[:, :2], stand(1000, 0, 1500, 500)[:, :2]
+    seen = [np.column_stack([s, np.full(len(s), n)]) for n in range(len(days)) for s in ([hall, extra] if room(n) else [hall])]
+    return Positions(games, np.zeros((0, 7), np.float32), np.concatenate(seen).astype(np.float32), [])
+
+
+DAYS = [f"2025-01-{d:02}" for d in range(1, 21)]
+
+
+@pytest.mark.parametrize("room", [lambda n: n < 10, lambda n: n >= 10])
+def test_a_room_that_comes_or_goes_is_noticed(room):
+    size, last = check.moved(games_on(DAYS, room))
+    assert size == pytest.approx(20, abs=5) and last == "2025-01-10"
+
+
+def test_a_map_that_stays_the_same_is_not_reported():
+    assert check.moved(games_on(DAYS)) == (0, None)
+    assert check.moved(games_on(DAYS, lambda n: n % 5 == 0)) == (0, None), "a room that is only used now and then"
+    assert check.moved(games_on(DAYS[:15], lambda n: n < 7)) == (0, None), "too few games to tell"
+
+
+def test_an_arm_where_hardly_anyone_stood_is_dropped():
+    halls, way = np.concatenate([stand(0, 0, 2000, 2000), stand(5000, 0, 7000, 2000)]), np.arange(2000, 3500, 200)
+    falling = np.column_stack([way, np.full(len(way), 1000), np.zeros(len(way))]).astype(np.float32)
+    rope = stand(2000, 975, 3500, 1025)[:, [0, 1, 6]]
+    middle = shapely.Point(3000, 1000)
+    assert not shape_of(halls, seen=falling).outline.contains(middle)
+    assert shape_of(halls, seen=rope).outline.contains(middle), "a narrow way that players use stays"
+
+
 def test_positions_just_outside():
     made = shape_of(stand(0, 0, 1000, 1000, z=50))
     _, _, edge, _ = made.outline.bounds

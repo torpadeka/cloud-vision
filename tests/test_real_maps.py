@@ -21,11 +21,12 @@ from cloudvision.maps.areas import Ground, site_of
 from cloudvision.maps.file import load
 from cloudvision.maps.shape import CELL
 from cloudvision.maps.simplify import simplify, top_floor
+from cloudvision.maps.versions import map_of
 from cloudvision.store import Store, read_json
 
 pytestmark = pytest.mark.grid
 
-MAPS = ("abyss", "ascent", "bind", "breeze", "corrode", "fracture", "haven", "icebox", "lotus", "pearl", "split", "sunset")
+MAPS = ("abyss", "abyss-old", "ascent", "bind", "breeze", "corrode", "fracture", "haven", "icebox", "lotus", "pearl", "split", "sunset")
 STORE = Store(settings.load().data)
 
 
@@ -54,10 +55,10 @@ def test_every_plant_is_named_after_its_own_site(name):
     assert [s.name for s in made.areas.sites] == list("ABC" if name in ("haven", "lotus") else "AB")
     if not STORE.place_list.is_file():
         pytest.skip("the list of place names was never downloaded")
-    games = catalog.read((settings.load().grid, False)).usable(name)
+    games = [g for g in catalog.read((settings.load().grid, False)).usable(map_of(name)) if g.map_file == name]
     plants = [tuple(r["plant"]["pos"]) for g in games for r in read_json(STORE.game(g.id))["rounds"] if (r.get("plant") or {}).get("pos")]
     right = [made.place(*p)[0] == site_of(made.areas.sites, p) for p in plants]
-    assert len(right) > 500 and np.mean(right) > 0.99
+    assert len(right) >= 10 * len(games) > 0 and np.mean(right) > 0.99
 
 
 @pytest.mark.parametrize("name", MAPS)
@@ -70,7 +71,7 @@ def test_the_clean_drawing_is_the_same_map(name):
     inside = ~np.isnan(shape.floor)
     nearest = tuple(ndimage.distance_transform_edt(~inside, return_distances=False, return_indices=True))
     filled = replace(shape, floor=shape.floor[nearest], guessed=shape.guessed[nearest])
-    spots = [p.pos for p in places.load(STORE, name)]
+    spots = [p.pos for p in places.load(STORE, map_of(name))]
 
     def routes(outline):
         """Shortest and longest with the walls 10 cm further in and out, because routes run on 50 cm squares."""

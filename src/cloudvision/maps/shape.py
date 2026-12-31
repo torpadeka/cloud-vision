@@ -30,6 +30,10 @@ FLOOR_SIZE = 40
 """Connected squares needed for a floor. Smaller raised groups are boxes."""
 SMALLEST_ISLAND = 50e4
 """Square cm. Smaller separate areas are stray positions."""
+ARM = 5
+"""Small squares. Floor up to about 2.5 m wide is an arm, and it needs one position per square meter to stay."""
+SMALLEST_ARM = 5
+"""Square meters. Smaller pieces are the corners of rooms."""
 SMALLEST_STEP = 6
 """A raised or sunken patch of fewer squares is a recording error, not a ledge."""
 FLAT = 5
@@ -162,11 +166,21 @@ def _known(spots: np.ndarray, origin: tuple[float, float], size: tuple[int, int]
     around = _disk(6).astype(np.int32)
     rare = ndimage.convolve(times, around, mode="constant") < RARE * ndimage.convolve(mask.astype(np.int32), around, mode="constant")
     known = ndimage.binary_closing(mask, _disk(2)) | (ndimage.binary_closing(mask, _disk(6)) & rare)
-    mask = ndimage.binary_dilation(known, _disk(2))
+    mask = _without_arms(ndimage.binary_dilation(known, _disk(2)), times)
     parts, count = ndimage.label(mask)
     area = np.bincount(parts.ravel(), minlength=count + 1) * FINE**2
     area[0] = 0
     return (area >= SMALLEST_ISLAND)[parts]
+
+
+def _without_arms(mask: np.ndarray, times: np.ndarray) -> np.ndarray:
+    """Drop thin arms where hardly anyone stood, such as players falling off the edge of Abyss."""
+    parts, count = ndimage.label(mask & ~ndimage.binary_opening(mask, _disk(ARM)))
+    area = np.bincount(parts.ravel(), minlength=count + 1) * (FINE / 100) ** 2
+    stood = np.bincount(parts.ravel(), times.ravel(), minlength=count + 1)
+    drop = (area >= SMALLEST_ARM) & (stood < area)
+    drop[0] = False
+    return mask & ~drop[parts]
 
 
 def _disk(radius: int) -> np.ndarray:

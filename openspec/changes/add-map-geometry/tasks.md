@@ -2,7 +2,8 @@
 
 - [x] 1.1 Extract caster frames per map from the ability files, with game, position and velocity
 - [x] 1.2 Extract every living player's 2D positions per map from the imported games
-- [x] 1.3 Compare older and newer games per map and report height changes above 50 cm
+- [x] 1.3 Compare older and newer games per map, and report height changes above 50 cm and areas that come or go
+- [x] 1.4 Build one file per version of a rebuilt map, and give each match the right one
 
 ## 2. Shape
 

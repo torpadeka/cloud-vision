@@ -23,6 +23,7 @@ from .outline import polygons
 from .shape import CELL
 from .simplify import simplify
 from .tactical import STYLE, Picture
+from .versions import map_of
 
 LAYER = 25
 """cm. Height of one layer in the pictures."""
@@ -67,7 +68,7 @@ def page(maps: list[GameMap], store: Store) -> str:
 def _row(m: GameMap) -> str:
     c = m.check
     cells = [
-        f'<th scope="row"><a href="#{m.name}">{m.name.title()}</a></th>',
+        f'<th scope="row"><a href="#{m.name}">{_title(m)}</a></th>',
         *(f"<td>{text}</td>" for text in (
             f"{m.games}",
             f"{c['heldBack']}",
@@ -79,6 +80,11 @@ def _row(m: GameMap) -> str:
         )),
     ]
     return f"<tr>{''.join(cells)}</tr>"
+
+
+def _title(m: GameMap) -> str:
+    name = map_of(m.name)
+    return name.title() if name == m.name else f"{name.title()}, older version"
 
 
 def _share(value: float) -> str:
@@ -103,7 +109,7 @@ def _section(m: GameMap, store: Store) -> str:
     own = f'<figure class="dark">{clean.flat()}<figcaption>From above, our own drawing</figcaption></figure>'
     flat = f'<figure class="dark">{clean.on(minimap)}<figcaption>From above, on Riot\'s minimap</figcaption></figure>' if minimap else own
     return SECTION.format(
-        id=m.name, name=m.name.title(), made=made, note=note, steps=steps, top=f"{(drawing.levels[-1] - drawing.levels[0]) / 100:.1f}",
+        id=m.name, name=_title(m), made=made, note=note, steps=steps, top=f"{(drawing.levels[-1] - drawing.levels[0]) / 100:.1f}",
         flat=flat, own=own if minimap else "", solid=f'<figure class="dark">{clean.solid()}<figcaption>In 3D, at true height</figcaption></figure>' if m.check["use3d"] else "", measured=drawing.flat(places),
     )
 
@@ -172,7 +178,7 @@ class _Drawing:
         for s in sites:
             x, y = _at(*s.pos).split()
             parts.append(f'<circle cx="{x}" cy="{y}" r="32"/><text class="site" x="{x}" y="{y}">{escape(s.name.removeprefix("Site "))}</text>')
-        return self._svg(parts, f"{self.map.name.title()} from above, with place names")
+        return self._svg(parts, f"{_title(self.map)} from above, with place names")
 
     def _svg(self, parts: list[str], title: str) -> str:
         x0, y0, x1, y1 = self.edge.bounds

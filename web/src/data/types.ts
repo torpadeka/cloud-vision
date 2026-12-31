@@ -31,6 +31,8 @@ export interface Game {
   id: string;
   n: number;
   map: string;
+  /** The name of the map file for `loadMap`. A map that was rebuilt has one file per version. */
+  mapFile: string;
   /** In the order of the series' teams. */
   score: [number, number] | null;
   ready: boolean;
@@ -119,7 +121,7 @@ export interface SpikeEvent {
 }
 
 /** The shape of a map. See src/cloudvision/maps/file.py. */
-export const MAP_FORMAT = 2;
+export const MAP_FORMAT = 3;
 
 /**
  * Lists with one value per square hold row after row: square (i, j) is at `i * size[1] + j`
@@ -164,6 +166,8 @@ export interface MapCheck {
   guessedFloor: number;
   guessedSeen: number;
   changedArea: number;
+  /** Square meters that players used only in older or only in newer games. */
+  movedArea: number;
   use3d: boolean;
   /** A sentence for the page when 3D is off. */
   why2d: string | null;

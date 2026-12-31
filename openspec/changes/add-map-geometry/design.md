@@ -14,62 +14,37 @@ I tested this method on the real files before writing the plan.
 - Haven's hand-drawn areas score 66%. Always guessing the most common site gives 41%, 41% and 53%.
 - Using only "nearest site on foot" for attackers failed: 37% on Haven.
 
-## Results on the real matches
+**Results with this repo's code, 31 December 2026, all 1,983 usable games:**
 
-Measured on 31 December 2026 with all 1,983 usable maps. `uv run cloudvision build-map --all` stores these numbers in the map files, except the minimap column. `tests/test_real_maps.py` checks the limits.
+| Map | Games | On known floor | Same square only | Within 30 cm | Areas right | Usual site | 3D | Plans |
+|---|---|---|---|---|---|---|---|---|
+| Haven | 396 | 100.0% | 99.4% | 99.4% | 67% | 41% | on | on |
+| Lotus | 330 | 100.0% | 99.3% | 99.3% | 59% | 41% | on | on |
+| Split | 221 | 100.0% | 98.6% | 99.4% | 72% | 54% | on | on |
+| Ascent | 184 | 99.9% | 97.2% | 98.7% | 76% | 52% | on | on |
+| Pearl | 174 | 99.9% | 98.1% | 99.4% | 81% | 52% | on | on |
+| Sunset | 138 | 99.9% | 97.3% | 99.4% | 72% | 55% | on | on |
+| Bind | 127 | 99.8% | 94.5% | 99.3% | 69% | 59% | on | **off** |
+| Icebox | 115 | 99.5% | 92.4% | 97.7% | 77% | 58% | on | on |
+| Fracture | 92 | 99.8% | 93.8% | 98.7% | 76% | 54% | on | on |
+| Corrode | 78 | 99.5% | 90.3% | 99.3% | 75% | 53% | on | on |
+| Breeze | 73 | 99.3% | **85.3%** | 99.3% | 77% | 61% | on | on |
+| Abyss, from 20 Nov 2025 | 18 | 95.0% | **61.9%** | 99.2% | 87% | 54% | on | on |
+| Abyss, up to 2 Nov 2025 | 34 | 99.3% | **82.1%** | 99.1% | 80% | 56% | on | on |
+| Summit | 3 | 49.2% | **15.4%** | 99.5% | too few rounds | | **off** | **off** |
 
-**Shape.** Each map was built from 80% of its matches and tested on the other 20%.
-
-| Map | Matches | Positions tested | Not on measured floor | More than 30 cm off | On measured floor | Within 30 cm | On the exact square | Overlap with the minimap | 3D |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Abyss | 52 | 13,575 | 98 | 227 | 99.3% | 98.3% | 86.5% | 90% | pass |
-| Ascent | 184 | 40,638 | 38 | 525 | 99.9% | 98.7% | 97.2% | 96% | pass |
-| Bind | 127 | 25,396 | 63 | 189 | 99.8% | 99.3% | 94.5% | 86% | pass |
-| Breeze | 73 | 14,189 | 94 | 95 | 99.3% | 99.3% | 85.3% | 95% | pass |
-| Corrode | 78 | 18,434 | 99 | 131 | 99.5% | 99.3% | 90.3% | 90% | pass |
-| Fracture | 92 | 17,802 | 32 | 229 | 99.8% | 98.7% | 93.8% | 94% | pass |
-| Haven | 396 | 93,516 | 19 | 562 | over 99.9% | 99.4% | 99.4% | 95.6% | pass |
-| Icebox | 115 | 23,695 | 115 | 551 | 99.5% | 97.7% | 92.4% | 94% | pass |
-| Lotus | 330 | 76,610 | 20 | 518 | over 99.9% | 99.3% | 99.3% | 94% | pass |
-| Pearl | 174 | 41,489 | 22 | 251 | 99.9% | 99.4% | 98.1% | 96% | pass |
-| Split | 221 | 47,552 | 22 | 295 | over 99.9% | 99.4% | 98.6% | 96% | pass |
-| Sunset | 138 | 32,422 | 45 | 194 | 99.9% | 99.4% | 97.3% | 97% | pass |
-| Summit | 3 | 1,153 | 586 | 3 | 49.2% | 99.5% | 15.4% | 85% | fail, too few matches |
-
-- **"On measured floor" includes the squares right next to a measured one.** A position on a square nobody stood on before still counts if a neighbor was measured. Without that help, Abyss (86.5%) and Breeze (85.3%) would miss the 90% limit. The limit stays on the first number, and the map file holds both.
-- About 10% of the positions are left out, because the player was jumping or falling.
-- Two other random splits changed no result. The biggest change was 0.4 points for "within 30 cm", on Icebox.
-- Heights that changed between older and newer matches cover at most 1.5 square meters per map, so no map needs to be split by version.
-- Overlap is the shared area divided by the area of both together. Only Haven has a limit, 95%. Bind's minimap also shows the teleporter routes, which are not floor.
-
-**Areas.** Learned on the oldest 70% of matches, tested on the newest 30%. Plans need 10 points more than the most common site.
-
-| Map | Rounds | Right site | Most common site | Plans and tips |
-| --- | --- | --- | --- | --- |
-| Abyss | 100 | 78.0% | 50.6% | pass |
-| Ascent | 319 | 76.2% | 52.4% | pass |
-| Bind | 247 | 68.8% | 59.0% | fail, 9.8 points |
-| Breeze | 154 | 77.3% | 61.4% | pass |
-| Corrode | 142 | 75.4% | 53.2% | pass |
-| Fracture | 242 | 75.6% | 53.6% | pass |
-| Haven | 832 | 67.1% | 41.2% | pass |
-| Icebox | 308 | 77.3% | 57.9% | pass |
-| Lotus | 797 | 59.2% | 41.2% | pass |
-| Pearl | 359 | 81.1% | 52.5% | pass |
-| Split | 515 | 72.2% | 53.5% | pass |
-| Sunset | 265 | 71.7% | 55.1% | pass |
-| Summit | 2 | not enough rounds | 53.8% | fail |
-
-- Bind misses the limit by 0.2 points. That is less than one round, but the limit was set before the test, so plans stay off there.
-- On Haven, learned areas score 63.5% against 67.1% for the hand-drawn ones. That is 3.6 points apart, and 5 are allowed.
-- Haven and Lotus have 3 sites, the others 2. The lost rounds of the six FlyQuest Red games match exactly.
-
-**Found on the way.** 643 of the 882 plants on Haven's B site were named after C Window or Mid Courtyard. The public list puts "B Site" on top of the high block in the middle of the site, and the climb made a window 21 m away look closer. Names now count the easier way, up or down. After that, every plant on Haven is named after its own site, and `tests/test_real_maps.py` checks all 12 maps.
-
-**For the player who looks over the pictures** (`uv run cloudvision map-pictures`):
-- Abyss has no outer walls, so its edge is ragged. The thin branches above A Lobby are most likely players who fell off.
-- Corrode differs from the current minimap west of A and B. Players stood there, so the minimap may show another version of the map.
-- The striped parts of Icebox and Abyss are guessed.
+- **"On known floor" also counts the squares right next to a position,** up to about 1 m away, if its own square was never measured. The app's 90% limit uses this number. Counting only the exact square, Breeze and both versions of Abyss would miss the limit. The heights found this way are about as good, so we keep it.
+- **Bind misses the area test by 0.2 points:** 68.8% against 59.0%, and it needs 10 points more. Its plans and tips stay off.
+- **Summit has too few games.** Its 99.5% within 30 cm covers only the half of the floor that is known.
+- **Haven:** learned areas score 64%, within 5 points of the hand-drawn 67%. The outline overlaps the real minimap by 95.8%, counted as the area in both divided by the area in either.
+- **Sites:** 3, 3 and 2 on Haven, Lotus and Ascent. The lost rounds of the report set match section 14.6.
+- **Abyss was rebuilt between 2 and 20 November 2025** (patches 11.07 and 11.09), so it has two files. An area of about 60 square meters was used in most of the 34 older games and never again, another one appears only in the 18 newer games, and the most common plant spot on B moved by about 17 m. The new version rests on few games: only 4 were held back for the height test, and 38 rounds for the area test.
+- **The build now reports areas that come or go.** With both versions of Abyss mixed, it finds 64 square meters and names 2 November 2025. It reports nothing on the other maps. It needs 8 games on each side of the change, so it can't judge Summit.
+- **Compared with today's minimaps** (area in both divided by the area in either), the current maps, without Summit, reach 86% to 98%. No room is missing. Bind is lowest because its minimap also shows the teleporter lines. Corrode has rooms that today's minimap doesn't show, but players used them in all 78 games, so the map was probably changed after our last match on 5 April 2026.
+- **Haven's B site had the wrong names.** 643 of its 882 plants were named after C Window or Mid Courtyard. The public list puts "B Site" on top of the high block in the middle of the site, and the climb made a window 21 m away look closer. Names now count the easier way, up or down.
+- About 10% of the positions are left out, because the player was jumping or falling. Two other random splits of the matches changed no result.
+- `uv run cloudvision build-map --all` stores these numbers in the map files, and `tests/test_real_maps.py` checks the limits.
+- **Still open:** someone who plays these maps has to look at the pictures (`uv run cloudvision map-pictures`). A known oddity is that Fracture's ropes look like narrow floor. Players do use them, so they stay. The thin spur next to A Lobby on Abyss is gone, because thin arms with less than one position per square meter are now dropped. No other map with 3D on changed.
 
 ## Goals / Non-Goals
 
@@ -110,7 +85,7 @@ Measured on 31 December 2026 with all 1,983 usable maps. `uv run cloudvision bui
 - We compared the result with Riot's minimaps by eye to choose these rules. No line is traced from them.
 - Left out: pillars and notches under 2 m, blocks under 3 square meters or lower than 90 cm, and narrow dead ends where nobody used an ability.
 - A narrow piece of floor that joins two rooms is a door, and a gap with floor on two sides is a wall. Both stay at any size. Two earlier versions closed a door on Lotus and opened a wall on Icebox, so a test now compares all routes between named places.
-- Measured on all 13 maps: no route is cut, and none changes by more than 3.7 m (Pearl, where a 1.6 m piece of wall is left out). Routes run on 50 cm squares, so both maps are also measured with their walls 10 cm further in and out. The outline overlaps the measured one by at least 97.5% (Summit 94.9%). At most 2.2% of the measured floor is drawn more than 50 cm off.
+- Measured on all 13 maps, with both versions of Abyss: no route is cut, and none changes by more than 3.7 m (Pearl, where a 1.6 m piece of wall is left out). Routes run on 50 cm squares, so both maps are also measured with their walls 10 cm further in and out. The outline overlaps the measured one by at least 97.1% (Summit 94.9%). At most 2.2% of the measured floor is drawn more than 50 cm off.
 - Stairs and ramps look the same, because the data can't tell them apart. They are only drawn where at least half of the height was measured.
 - The clean drawing does not mark guessed floor. The app's 3D view still has to.
 
@@ -136,7 +111,7 @@ Alternative: simplify the measured shape itself, which would move players and th
 
 ```json
 {
-  "format": 1, "map": "haven", "games": 396, "cell": 50, "origin": [0, 0], "size": [200, 240],
+  "format": 2, "map": "haven", "games": 396, "cell": 50, "origin": [0, 0], "size": [200, 240],
   "floor": [249, 249, null], "guessed": [0, 0, 0],
   "upper": [[41, 88, 512]], "boxes": [ { "corners": [[0, 0]], "top": 380, "base": 249 } ],
   "outline": [[[0, 0], [0, 50]]],
@@ -146,11 +121,15 @@ Alternative: simplify the measured shape itself, which would move players and th
 }
 ```
 
+**A rebuilt map gets one file per version.** `maps/versions.py` lists the older versions with the first day they no longer fit. The newest version keeps the plain name (`abyss`), and older ones get their own (`abyss-old`). The list of matches still says Abyss, and gives each match a `mapFile` to load. Alternative: use only games on the newest version, but then 34 matches would be shown on the wrong map.
+
+**Never count games on two versions together.** Lineups, plans, similar rounds and other features that combine a team's games must group them by `mapFile`, not by `map`. Otherwise an old lineup could be shown in a place that no longer exists.
+
 ## Risks / Trade-offs
 
 - [Maps with few games look rougher] → Add 2D positions from match files, which already cleaned up Abyss and Icebox in a test. Show guessed floor in a paler color.
 - [Spots nobody visits are missing] → They are drawn as empty, not as wall. No feature depends on them.
-- [A map changed between patches] → Build from games on the current version. Compare older and newer games first, and warn if heights differ by more than 50 cm over a large area.
+- [A map changed between patches] → One file per version, chosen by date. The build warns if heights differ by more than 50 cm over a large area, or if an area is used only before or only after some day. A person then adds the version to the list.
 - [Do map files count as match data under the license?] → Most likely not. The license counts a derived file as Data only if it "still contains or allows reconstruction of" the content, and its README allows aggregate results. A map file holds floor heights and outlines from many games, and nothing about players or matches. One rule also mentions "any derivative", so ask the organizers once before publishing.
 - [Learned areas are weaker on maps with few games] → Each map must pass the check before plans and tips turn on.
 
