@@ -1,7 +1,7 @@
 ## 1. Agree
 
 - [ ] 1.1 The team looks at the mockup and agrees to the new look
-- [ ] 1.2 Draw the missing pages: Lineups, Utility, heatmap, Settings, player plan and the map switch in a match with more than one map, with their empty, loading, error and turned-off states
+- [x] 1.2 Draw the missing pages: Lineups, Utility, heatmap, Settings, player plan and the map switch in a match with more than one map, with their empty, loading, error and turned-off states
 
 ## 2. Base
 
@@ -12,6 +12,12 @@
 - [ ] 2.5 Move the match list to the new look without changing what it does
 - [ ] 2.6 Extend the made-up matches: a revive, several deaths within a few seconds, a pistol round above 10,000, a round at exactly 10,000 and one just under it, five players too close together to separate, and a match with two maps
 - [ ] 2.7 Put the Summary's sections in the order from `match-summary`
+- [ ] 2.8 Download the official minimaps into the output folder, recolor them for light and dark, and check on every map that recorded positions line up. Fall back to our own drawing
+- [ ] 2.9 Make the repo check find official map pictures by their content, and make the public demo use our own drawing
+- [ ] 2.10 Lay the official picture on the 3D floor, with guessed floor still paler. Keep the plain floor if they don't line up
+- [ ] 2.11 Draw the Summary's economy as lines, with the gun-round line, the break at halftime and each round's numbers for pointer and keyboard
+- [ ] 2.12 Give scrolling panels their own scroll bar and the fade, and check them with wheel, touch and keyboard
+- [ ] 2.13 Let long matches scroll sideways in the match list, with the scroll bar, fade and arrow buttons. Add a made-up match with overtime, and check that its rounds also fit on Summary and in the replay
 
 ## 3. Replay
 
