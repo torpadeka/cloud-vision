@@ -48,7 +48,7 @@ The system SHALL show one navigation bar on every page: Matches, Scouting and Se
 - **THEN** Settings isn't in the bar, as `ai-settings` asks
 
 ### Requirement: A match opens on its Summary
-Opening a match SHALL show its Summary, with every round one click away from the replay. When a match has more than one map, the map's name SHALL let the coach switch maps on Summary and Replay.
+Opening a match SHALL show its Summary, with every round one click away from the replay. When a match has more than one map, the map's name SHALL let the coach switch maps on Summary, Replay, Lineups and Utility, and the chosen map SHALL stay when they move between these pages.
 
 #### Scenario: From the match list
 - **WHEN** the coach opens the second map of a match from the match list
@@ -57,6 +57,10 @@ Opening a match SHALL show its Summary, with every round one click away from the
 #### Scenario: Switch map
 - **WHEN** the coach is on the Summary of the first map and picks the second
 - **THEN** the Summary of the second map opens, and a map that isn't imported yet starts importing with progress
+
+#### Scenario: Go to another page while a map is importing
+- **WHEN** the second map is importing and the coach opens Utility
+- **THEN** Utility shows that this map is importing, not the numbers of the first map
 
 #### Scenario: Open round 8
 - **WHEN** the coach clicks round 8 in the Summary's round timeline

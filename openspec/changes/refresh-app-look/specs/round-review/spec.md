@@ -22,7 +22,37 @@ The system SHALL offer play, pause, four speeds (0.5x, 1x, 2x, 4x), a bar to dra
 - **WHEN** the coach moves through the bar's marks with the keyboard in the made-up round 17
 - **THEN** hemline's death shows "died at 0:59" with who killed them, and the revive shows "revived at 0:45", on the lifelines and on the slim bar
 
+### Requirement: 2D replay
+The system SHALL show both teams on the game's official minimap, in the app's own colors, at any moment of the round, using the position rule from `match-import`. Without a picture for a map, the system SHALL use its own drawing.
+
+#### Scenario: Old position
+- **WHEN** a player's last recorded position is more than 5 seconds old
+- **THEN** their dot fades and the tooltip says how old it is
+
+#### Scenario: Dead player
+- **WHEN** a player has died
+- **THEN** a cross stays where they died
+
+#### Scenario: Map without 3D
+- **WHEN** a map such as Summit has no 3D shape
+- **THEN** the flat replay still works
+
+#### Scenario: No picture
+- **WHEN** the map pictures were never downloaded, or the match is on the made-up map
+- **THEN** the replay shows our own drawing, and everything else works the same
+
 ## ADDED Requirements
+
+### Requirement: Map pictures stay on this computer
+The system SHALL download the official minimaps into the output folder. They MUST NOT be in the repo, and MUST NOT be in anything published before Riot or the organizers agree. The app SHALL say that the pictures belong to Riot Games and that Riot does not endorse the project.
+
+#### Scenario: Look through the repo
+- **WHEN** someone searches the repo for official map pictures
+- **THEN** there are none
+
+#### Scenario: Picture and positions
+- **WHEN** a map's picture and its recorded positions don't line up
+- **THEN** that map uses our own drawing
 
 ### Requirement: One side panel in the replay
 The replay SHALL have one panel next to the map with three tabs: Findings, Events and Players.

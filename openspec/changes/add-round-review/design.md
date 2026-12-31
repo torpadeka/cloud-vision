@@ -23,7 +23,7 @@ Measured on 40 Haven games: a living player's recorded position changes about ev
 
 **SVG for the map and players.** 10 players and a few dozen marks per round are easy for SVG, and every mark can be focused and clicked. "All together" can reach several hundred dots, which the prototype already handles. Alternative: canvas, which needs its own click and keyboard handling. Switch only the stacked dots to canvas if they drop below 30 frames per second.
 
-**Our own map drawing.** Fill the outline from `add-map-geometry`, shade it by height, and mark ledges, boxes and sites. No minimap image is needed on any map.
+**Our own map drawing.** Fill the outline from `add-map-geometry`, shade it by height, and mark ledges, boxes and sites. `refresh-app-look` puts the official minimap in its place where one is available. This drawing stays for the made-up map and for maps without a picture.
 
 **Show uncertainty in the dots.** A dot fades when its last recorded position is more than 5 seconds old, and the tooltip says how old it is.
 

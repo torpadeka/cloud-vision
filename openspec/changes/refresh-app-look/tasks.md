@@ -12,6 +12,7 @@
 - [ ] 2.5 Move the match list to the new look without changing what it does
 - [ ] 2.6 Extend the made-up matches: a revive, several deaths within a few seconds, a pistol round above 10,000, a round at exactly 10,000 and one just under it, five players too close together to separate, and a match with two maps
 - [ ] 2.7 Put the Summary's sections in the order from `match-summary`
+- [ ] 2.8 Download the official minimaps into the output folder, recolor them for light and dark, and check on every map that recorded positions line up. Fall back to our own drawing
 
 ## 3. Replay
 
