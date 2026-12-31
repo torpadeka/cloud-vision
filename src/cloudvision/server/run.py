@@ -45,6 +45,7 @@ def start(settings: Settings, port: int, open_browser: bool) -> int:
         print("No match data found, so the app shows made-up matches. To add real ones: uv run cloudvision doctor")
 
     server = uvicorn.Server(uvicorn.Config(create_app(settings, library), log_level="warning"))
+    library.get_minimaps()
     library.make_samples()
     print(f"CloudVision is running at {address}\nPress Ctrl+C to stop.", flush=True)
     if open_browser:

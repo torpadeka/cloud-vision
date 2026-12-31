@@ -1,37 +1,41 @@
 import type { Catalog, Game, Match, Report, Series, Status } from '../data/types';
 import { useMatch } from '../data/useMatch';
 import { day, mapName } from '../data/words';
+import { Replay } from '../replay/Replay';
 import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
-import { TO_MATCHES, toMatch } from '../ui/route';
+import { TO_MATCHES, toMatch, toRound } from '../ui/route';
 import { RoundTable } from './RoundTable';
 
 interface Props {
   id: string;
+  /** The round to show in the replay, or null for the page of the match. */
+  round: number | null;
   catalog: Catalog;
   status: Status | null;
   onImported: () => void;
 }
 
-export function MatchPage({ id, catalog, status, onImported }: Props) {
+export function MatchPage({ id, round, catalog, status, onImported }: Props) {
   const series = catalog.series.find((s) => s.games.some((g) => g.id === id));
   const game = series?.games.find((g) => g.id === id);
+  if (series && game) return <Opened key={id} series={series} game={game} round={round} canImport={!!status} onImported={onImported} />;
   return (
     <>
-      <a className="back" href={TO_MATCHES}>
-        All matches
-      </a>
-      {series && game ? (
-        <Opened key={id} series={series} game={game} canImport={!!status} onImported={onImported} />
-      ) : (
-        <Message title="This match is not in the list" action={<a className="go" href={TO_MATCHES}>Show all matches</a>}>
-          The link may be old, or its match data is missing on this computer.
-        </Message>
-      )}
+      <Back />
+      <Message title="This match is not in the list" action={<a className="go" href={TO_MATCHES}>Show all matches</a>}>
+        The link may be old, or its match data is missing on this computer.
+      </Message>
     </>
   );
 }
 
-function Opened({ series, game, canImport, onImported }: { series: Series; game: Game; canImport: boolean; onImported: () => void }) {
+const Back = () => (
+  <a className="back" href={TO_MATCHES}>
+    All matches
+  </a>
+);
+
+function Opened({ series, game, round, canImport, onImported }: { series: Series; game: Game; round: number | null; canImport: boolean; onImported: () => void }) {
   const { state, importAgain } = useMatch(game.id, canImport && !game.whyNot, onImported);
   const name = `${series.teams.map((t) => t.name).join(' vs ')} on ${mapName(game.map)}`;
   const again = canImport && (
@@ -39,8 +43,11 @@ function Opened({ series, game, canImport, onImported }: { series: Series; game:
       Import again
     </button>
   );
+  const order = series.teams.map((t) => t.id);
+  if (state.step === 'ready' && round !== null) return <Replay match={state.match} mapFile={game.mapFile} n={round} order={order} canBuild={canImport} />;
   return (
     <>
+      <Back />
       <header className="match-head">
         {series.madeUp && <MadeUpLabel />}
         <h1 className="score">
@@ -74,7 +81,7 @@ function Opened({ series, game, canImport, onImported }: { series: Series; game:
           {game.whyNot ?? 'This page only holds the matches that were saved with it.'}
         </Message>
       )}
-      {state.step === 'ready' && <Review match={state.match} report={state.report} order={series.teams.map((t) => t.id)} />}
+      {state.step === 'ready' && <Review match={state.match} report={state.report} order={order} />}
     </>
   );
 }
@@ -103,6 +110,9 @@ function Review({ match, report, order }: { match: Match; report: Report | null;
     <>
       <section>
         <h2>Rounds</h2>
+        <a className="go watch" href={toRound(match.id, match.rounds[0]?.n ?? 1)}>
+          Watch the rounds
+        </a>
         <RoundTable match={match} order={order} />
       </section>
       {report && <Missing report={report} />}

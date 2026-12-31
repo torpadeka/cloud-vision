@@ -15,10 +15,11 @@ export function App() {
   const [chosen, setFilter] = useState<Filter | null>(null);
   const filter = chosen ?? { ...NO_FILTER, madeUp: app.state === 'ready' && !app.catalog.series.some((s) => !s.madeUp) };
   const page = route.page === 'match' ? `match/${route.id}` : route.page;
+  const inReplay = route.page === 'match' && route.round !== null;
   useEffect(() => {
     // No short arrow form: newer browsers return a promise here, and React would call it.
     window.scrollTo(0, 0);
-  }, [page]);
+  }, [page, inReplay]);
 
   const content = () => {
     if (app.state === 'loading') return <p className="hint">Loading…</p>;
@@ -43,7 +44,7 @@ export function App() {
           This copy of the page only shows saved files. To change or test anything, run CloudVision on your computer.
         </Message>
       );
-    if (route.page === 'match') return <MatchPage id={route.id} catalog={app.catalog} status={app.status} onImported={reload} />;
+    if (route.page === 'match') return <MatchPage id={route.id} round={route.round} catalog={app.catalog} status={app.status} onImported={reload} />;
     return <MatchList catalog={app.catalog} status={app.status} filter={filter} onFilter={setFilter} />;
   };
 

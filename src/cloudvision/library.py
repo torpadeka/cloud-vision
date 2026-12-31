@@ -9,7 +9,9 @@ from dataclasses import asdict, dataclass
 from . import catalog
 from .catalog import Game
 from .importer.build import FORMAT, ImportFailed, import_map
+from .maps import minimaps
 from .maps.file import FORMAT as MAP_FORMAT
+from .maps.flat import FORMAT as DRAWING_FORMAT
 from .sample import make as sample
 from .settings import Settings
 from .store import Store
@@ -46,6 +48,9 @@ class Library:
 
     def has_map(self, name: str) -> bool:
         return self.store.has_map(name, MAP_FORMAT)
+
+    def has_drawing(self, name: str) -> bool:
+        return self.store.has_drawing(name, DRAWING_FORMAT)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""
@@ -91,6 +96,11 @@ class Library:
             self.samples.finish()
 
         threading.Thread(target=run, name="samples", daemon=True).start()
+
+    def get_minimaps(self) -> None:
+        """Fetch Riot's minimaps that are missing, for real matches only. Without them the replay uses our own drawing."""
+        names = sorted({g.map for g in self._catalog.usable()})
+        threading.Thread(target=minimaps.download, args=(self.store, names), name="minimaps", daemon=True).start()
 
     def close(self) -> None:
         self._pool.shutdown(wait=False, cancel_futures=True)

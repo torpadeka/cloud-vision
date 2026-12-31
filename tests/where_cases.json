@@ -1,0 +1,20 @@
+[
+  {"what": "samples close together give the middle", "samples": [[10, 0, 0], [12, 100, 40]], "t": 11, "gives": {"kind": "moving", "pos": [50, 20], "age": 1}},
+  {"what": "samples far apart give the last known spot", "samples": [[10, 0, 0], [20, 100, 40]], "t": 15, "gives": {"kind": "last", "pos": [0, 0], "age": 5}},
+  {"what": "6 seconds still count as close", "samples": [[10, 0, 0], [16, 60, 0]], "t": 13, "gives": {"kind": "moving", "pos": [30, 0], "age": 3}},
+  {"what": "a bit more than 6 seconds does not", "samples": [[10, 0, 0], [16.001, 60, 0]], "t": 13, "gives": {"kind": "last", "pos": [0, 0], "age": 3}},
+  {"what": "exactly on a sample", "samples": [[10, 0, 0], [12, 100, 40]], "t": 12, "gives": {"kind": "last", "pos": [100, 40], "age": 0}},
+  {"what": "after the last sample", "samples": [[10, 0, 0], [12, 100, 40]], "t": 30, "gives": {"kind": "last", "pos": [100, 40], "age": 18}},
+  {"what": "just before a death at the second sample", "samples": [[10, 0, 0], [12, 100, 0]], "deaths": [12], "t": 11, "gives": {"kind": "moving", "pos": [50, 0], "age": 1}},
+  {"what": "dead players stay where they died", "samples": [[10, 0, 0], [12, 100, 0]], "deaths": [12], "t": 40, "gives": {"kind": "dead", "pos": [100, 0], "age": 28}},
+  {"what": "no sample yet", "samples": [[10, 0, 0]], "t": 5, "gives": {"kind": "none"}},
+  {"what": "no samples at all", "samples": [], "t": 5, "gives": {"kind": "none"}},
+  {"what": "dead before the revive", "samples": [[10, 0, 0], [14, 100, 0]], "deaths": [11], "revives": [13], "t": 12, "gives": {"kind": "dead", "pos": [0, 0], "age": 1}},
+  {"what": "a revived player is not joined to the place they died", "samples": [[10, 0, 0], [14, 100, 0]], "deaths": [11], "revives": [13], "t": 13.5, "gives": {"kind": "last", "pos": [0, 0], "age": 3.5}},
+  {"what": "a revived player moves again", "samples": [[10, 0, 0], [14, 100, 0]], "deaths": [11], "revives": [13], "t": 14, "gives": {"kind": "last", "pos": [100, 0], "age": 0}},
+  {"what": "a second death counts again", "samples": [[10, 0, 0], [14, 100, 0]], "deaths": [11, 15], "revives": [13], "t": 16, "gives": {"kind": "dead", "pos": [100, 0], "age": 1}},
+  {"what": "in the arena of Iso's ultimate, a player stays where they were taken", "samples": [[10, 0, 0], [12, -50000, 1000], [14, -49900, 900], [20, 100, 0]], "t": 13, "gives": {"kind": "last", "pos": [0, 0], "age": 3}},
+  {"what": "no line leads to the arena", "samples": [[10, 0, 0], [12, -50000, 1000]], "t": 11, "gives": {"kind": "last", "pos": [0, 0], "age": 1}},
+  {"what": "no line leads back from the arena", "samples": [[10, 0, 0], [12, -50000, 1000], [14, 100, 0]], "t": 13, "gives": {"kind": "last", "pos": [0, 0], "age": 3}},
+  {"what": "a death in the arena is marked where the player was taken", "samples": [[10, 0, 0], [12, -50000, 1000], [15, -49900, 900]], "deaths": [16], "t": 20, "gives": {"kind": "dead", "pos": [0, 0], "age": 4}}
+]

@@ -1,4 +1,6 @@
-import { type AiModels, type AiStatus, type AiTest, type Catalog, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Round, type Series, type Status } from './data/types';
+import {
+  type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Round, type Series, type Status,
+} from './data/types';
 
 /** Small made-up data for tests. */
 
@@ -93,6 +95,43 @@ export const mapFile = (change: Partial<MapFile> = {}): MapFile => ({
 });
 
 export const places = (change: Partial<Places> = {}): Places => ({ format: 1, map: 'foundry', names: ['A Lobby'], squares: [0, 0, -1], ...change });
+
+/** Two players on each side. ann kills bob after the plant, and cat was last seen at 20 seconds. */
+export const played = (n = 1, change: Partial<Round> = {}): Round =>
+  round(n, {
+    positions: {
+      ann: [[-10, 0, 0], [20, 3000, 0], [24, 3400, 0], [40, 3400, 0]],
+      dan: [[0, 100, 100]],
+      bob: [[0, 0, 4000], [4, 400, 4000], [30, 500, 4000]],
+      cat: [[0, 0, 3000], [20, 0, 3500]],
+    },
+    kills: [{ t: 40, killer: 'ann', victim: 'bob', with: 'phantom', kind: 'enemy', assists: [], first: true, pos: [500, 4000], killerPos: [3400, 0] }],
+    plant: { t: 30, player: 'ann', pos: [3400, 0] },
+    decided: 75,
+    end: 82,
+    ...change,
+  });
+
+const player = (id: string, team: string, agent: string) => ({ id, name: id, team, agent });
+export const players = [player('ann', '1', 'sova'), player('dan', '1', 'sage'), player('bob', '2', 'jett'), player('cat', '2', 'omen')];
+
+/** A square of floor with a ramp, a block and a ledge. */
+export const drawing = (change: Partial<Drawing> = {}): Drawing => ({
+  format: DRAWING_FORMAT,
+  map: 'haven',
+  madeUp: false,
+  outline: [[[-500, -500], [4500, -500], [4500, 4500], [-500, 4500]]],
+  surfaces: [
+    { kind: 'floor', height: 0, rings: [[[0, 0], [1000, 0], [1000, 1000]]] },
+    { kind: 'floor', height: 1, rings: [[[2000, 0], [3000, 0], [3000, 1000]]] },
+    { kind: 'ramp', low: 0, high: 1, foot: [1000, 0], top: [2000, 0], rings: [[[1000, 0], [2000, 0], [2000, 1000]]] },
+    { kind: 'block', rings: [[[100, 100], [200, 100], [200, 200]]] },
+  ],
+  ledges: [[[3000, 0], [3000, 1000]]],
+  sites: [{ name: 'A', pos: [3500, 0] }, { name: 'B', pos: [0, 4000] }],
+  names: [{ name: 'A Lobby', pos: [500, 500] }],
+  ...change,
+});
 
 const DONE: Job = { state: 'done', progress: 1, problem: null };
 export const status = (change: Partial<Status> = {}): Status => ({ app: 'cloudvision', version: '0.1.0', hasGrid: true, howToGetGrid: null, samples: DONE, ...change });

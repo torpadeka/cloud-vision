@@ -186,6 +186,39 @@ export interface Places {
   squares: number[];
 }
 
+/** Our own flat drawing of a map. See src/cloudvision/maps/flat.py. */
+export const DRAWING_FORMAT = 1;
+
+export interface Drawing {
+  format: number;
+  map: string;
+  madeUp: boolean;
+  /** Outlines and holes. Drawn with the even-odd rule. */
+  outline: Spot[][];
+  /** From the bottom to the top. Heights go from 0, the lowest floor, to 1. */
+  surfaces: Surface[];
+  ledges: Spot[][];
+  sites: { name: string; pos: Spot }[];
+  names: { name: string; pos: Spot }[];
+}
+
+export type Surface = { rings: Spot[][] } & (
+  | { kind: 'floor'; height: number }
+  | { kind: 'ramp'; low: number; high: number; foot: Spot; top: Spot }
+  /** Something to stand on or hide behind. */
+  | { kind: 'block' }
+  /** Players can also walk underneath. */
+  | { kind: 'below' }
+);
+
+/** Where Riot's minimap image lies: GRID's y at its left edge, x at its top edge, and its size in centimeters. */
+export interface MinimapPlace {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 /** What the importer could not find. */
 export interface Report {
   id: string;

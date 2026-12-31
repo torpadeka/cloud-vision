@@ -17,6 +17,8 @@ SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,80}")
 class Store:
     """JSON files in the output folder."""
 
+    MINIMAPS = "minimaps"
+
     def __init__(self, root: Path):
         self.root = root
 
@@ -34,6 +36,10 @@ class Store:
         """The finished shape of a map. It holds no match content."""
         return self._path("maps", name)
 
+    def drawing(self, name: str) -> Path:
+        """Our own flat drawing of a map, for the replay."""
+        return self._path("drawings", name)
+
     @property
     def map_pictures(self) -> Path:
         """One page with a picture of every map, for a player to look over."""
@@ -50,7 +56,7 @@ class Store:
 
     def minimap(self, name: str) -> Path:
         """Riot's minimap image. It stays on this computer."""
-        return self._path("minimaps", name).with_suffix(".png")
+        return self._path(self.MINIMAPS, name).with_suffix(".png")
 
     @property
     def minimap_list(self) -> Path:
@@ -74,6 +80,10 @@ class Store:
     def has_map(self, name: str, file_format: int) -> bool:
         """True if the shape of this map is built in the current file format."""
         return _starts_with_format(self.map(name), file_format)
+
+    def has_drawing(self, name: str, file_format: int) -> bool:
+        """True if the flat drawing of this map is made in the current file format."""
+        return _starts_with_format(self.drawing(name), file_format)
 
     def games(self, file_format: int) -> set[str]:
         """IDs of all maps that can be opened right away."""

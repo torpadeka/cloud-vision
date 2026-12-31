@@ -4,9 +4,10 @@ import sys
 
 import pytest
 
-from cloudvision import repo_check
+from cloudvision import repo_check, settings
 from cloudvision.repo_check import check_file, check_staged, check_tracked
 from cloudvision.settings import PROJECT
+from cloudvision.store import Store
 
 FAKE_KEY = "sk-or-v1-" + "0a" * 32  # joined here, so this file itself passes the check
 MATCH = json.dumps({"format": 1, "id": "123-1", "seriesId": "123", "rounds": []}).encode()
@@ -99,4 +100,17 @@ def test_git_refuses_the_commit(git_repo):
 def test_this_repo_is_clean():
     if not (PROJECT / ".git").exists():
         pytest.skip("not a git clone")
-    assert check_tracked(PROJECT) == [] and check_staged(PROJECT) == []
+    downloaded = settings.load().data / Store.MINIMAPS
+    assert check_tracked(PROJECT, downloaded) == [] and check_staged(PROJECT, downloaded) == []
+
+
+def test_riots_minimaps_are_blocked(git_repo, tmp_path):
+    """By folder, and by content under any other name."""
+    downloaded = tmp_path / "minimaps"
+    downloaded.mkdir()
+    (downloaded / "haven.png").write_bytes(b"\x89PNG haven")
+    repo = git_repo({"docs/shot.png": b"\x89PNG haven", "docs/own.png": b"\x89PNG own", "web/public/data/minimaps/x.json": b"{}"})
+    for check in (check_staged, check_tracked):
+        assert [p.path for p in check(repo, downloaded)] == ["docs/shot.png", "web/public/data/minimaps/x.json"]
+    assert "Riot" in check_staged(repo, downloaded)[0].reason
+    assert [p.path for p in check_staged(repo, tmp_path / "never downloaded")] == ["web/public/data/minimaps/x.json"]

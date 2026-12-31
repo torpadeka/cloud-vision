@@ -1,4 +1,7 @@
-import { type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Report, type Status } from './types';
+import {
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, type Places,
+  type Report, type Status,
+} from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
 
@@ -44,6 +47,18 @@ export const loadMap = (name: string) =>
 /** Fails with `missing` if the list of names was never downloaded. The map works without it. */
 export const loadPlaces = (map: MapFile) =>
   readJson<Places>(`data/places/${encodeURIComponent(map.map)}.json`, (p) => p.map === map.map && Array.isArray(p.names) && perSquare(p.squares, map));
+
+export const loadDrawing = (name: string) =>
+  readJson<Drawing>(`data/drawings/${encodeURIComponent(name)}.json`, (d) => d.format === DRAWING_FORMAT && Array.isArray(d.outline) && Array.isArray(d.surfaces) && Array.isArray(d.sites) && Array.isArray(d.names));
+
+/** Riot's minimap from this computer. Fails with `missing` where there is none, such as on the public demo. */
+export async function loadMinimap(name: string): Promise<{ place: MinimapPlace; image: Blob }> {
+  const path = `data/minimaps/${encodeURIComponent(name)}`;
+  const place = await readJson<MinimapPlace>(`${path}.json`, (p) => [p.left, p.top, p.width, p.height].every(Number.isFinite));
+  const answer = await fetch(`${path}.png`, { cache: 'no-cache' }).catch(() => null);
+  if (!answer?.ok) throw new LoadError('missing');
+  return { place, image: await answer.blob() };
+}
 
 /** The server's status, or null if only plain files are there. Then the page is read-only. */
 export async function loadStatus(): Promise<Status | null> {

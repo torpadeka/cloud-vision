@@ -1,15 +1,17 @@
 import { useSyncExternalStore } from 'react';
 
 /** Addresses after the #, so the page needs no help from a web server. */
-export type Route = { page: 'matches' } | { page: 'match'; id: string } | { page: 'settings' };
+export type Route = { page: 'matches' } | { page: 'match'; id: string; /** Open in the replay. */ round: number | null } | { page: 'settings' };
 
 export function parse(hash: string): Route {
-  const [page, id] = hash.replace(/^#\/?/, '').split('/');
+  const [page, id, part, n] = hash.replace(/^#\/?/, '').replace(/\?.*/, '').split('/');
   if (page === 'settings') return { page };
-  return page === 'match' && id ? { page, id: decodeURIComponent(id) } : { page: 'matches' };
+  if (page !== 'match' || !id) return { page: 'matches' };
+  return { page, id: decodeURIComponent(id), round: part === 'round' && /^\d+$/.test(n ?? '') ? Number(n) : null };
 }
 
 export const toMatch = (id: string) => `#/match/${encodeURIComponent(id)}`;
+export const toRound = (id: string, n: number) => `${toMatch(id)}/round/${n}`;
 export const TO_MATCHES = '#/';
 export const TO_SETTINGS = '#/settings';
 

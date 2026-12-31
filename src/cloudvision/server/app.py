@@ -22,6 +22,7 @@ from ..ai.models import NoList
 from ..ai.service import FALLBACK, SUGGESTED, BadService, Off
 from ..ai.writer import Writer
 from ..library import Library, as_dict
+from ..maps import minimaps
 from ..settings import Settings
 from ..store import SAFE_ID
 
@@ -93,6 +94,26 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
         if not SAFE_ID.fullmatch(name) or not library.store.places(name).is_file():
             raise HTTPException(404)
         return FileResponse(library.store.places(name), media_type="application/json", headers=FRESH)
+
+    @app.get("/data/drawings/{name}.json")
+    def read_drawing(name: str) -> FileResponse:
+        if not SAFE_ID.fullmatch(name) or not library.has_drawing(name):
+            raise HTTPException(404)
+        return FileResponse(library.store.drawing(name), media_type="application/json", headers=FRESH)
+
+    @app.get("/data/minimaps/{name}.json")
+    def read_minimap_place(name: str) -> dict:
+        """Where Riot's image lies on the map, in centimeters on GRID's axes."""
+        found = minimaps.load(library.store, name) if SAFE_ID.fullmatch(name) else None
+        if found is None:
+            raise HTTPException(404)
+        return {"left": found.left, "top": found.top, "width": found.width, "height": found.height}
+
+    @app.get("/data/minimaps/{name}.png")
+    def read_minimap(name: str) -> FileResponse:
+        if not SAFE_ID.fullmatch(name) or not library.store.minimap(name).is_file():
+            raise HTTPException(404)
+        return FileResponse(library.store.minimap(name), media_type="image/png", headers=FRESH)
 
     @app.post("/api/games/{name}/import", status_code=202)
     def start_import(name: str) -> dict:

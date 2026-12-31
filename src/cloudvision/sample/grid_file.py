@@ -18,6 +18,10 @@ OFFSET = -5000.0
 """GRID's coordinates are centimeters with zero somewhere on the map."""
 FULL_LOOK = 1.2
 """GRID doesn't repeat all positions with every event. Seconds between two times it does."""
+FIDGET = 4.0
+"""Centimeters. Real players never stand perfectly still, and the importer takes an unchanged position for an old one."""
+FIDGETS = 0.25
+"""How often a player does that between two looks. Like in real matches, some positions are more than 5 seconds old."""
 
 
 def grid_xyz(at: Vec) -> dict[str, float]:
@@ -26,10 +30,10 @@ def grid_xyz(at: Vec) -> dict[str, float]:
     return {"x": round(up * 100 + OFFSET, 3), "y": round(right * 100 + OFFSET, 3), "z": round(z * 100, 3)}
 
 
-def _flat(at: Vec) -> dict[str, float]:
+def _flat(at: Vec, shift: tuple[float, float]) -> dict[str, float]:
     """Event files hold no heights."""
     place = grid_xyz(at)
-    return {"x": place["x"], "y": place["y"]}
+    return {"x": round(place["x"] + shift[0], 3), "y": round(place["y"] + shift[1], 3)}
 
 
 def _turned(v: Vec, scale: float = 1.0) -> dict[str, float]:
@@ -55,6 +59,9 @@ class GridFile:
         self.game = f"{self.series}-game-{number}"
         self.played, self.number = played, number
         self.rng = Random(self.game)
+        # Its own dice, so the rest of the match stays the same.
+        self.nerves = Random(f"{self.game} fidgets")
+        self.shift: dict[str, tuple[float, float]] = {}
         self.squad = {p.id: p for squad in played.players.values() for p in squad}
         self.score = {t.id: 0 for t in played.teams}
         game = {"type": "game", "id": self.game}
@@ -73,6 +80,7 @@ class GridFile:
             when = zero + timedelta(seconds=m.t)
             if m.kind in ("start", "drop"):
                 charges = m.data.get("charges")
+                self._fidget(m.places, 1)
                 state = self._full(rnd, m.places, charges)
                 if m.kind == "start":
                     self._event(when, "game-started-round", game, this | {"state": {"sequenceNumber": rnd.number}}, state, full=True)
@@ -83,15 +91,21 @@ class GridFile:
             who = {m.data[k] for k in ("player", "victim") if k in m.data}
             if m.kind == "look" or m.t - last_full >= FULL_LOOK:
                 who, last_full = set(m.places), m.t
+                self._fidget(m.places, FIDGETS)
             self._moment(when, m, rnd, self._part(m.places, who))
         self.now = zero + timedelta(seconds=rnd.moments[-1].t + AFTER)
         self.score[rnd.winner] += 1
         self._event(self.now, "game-ended-round", game, this, self._full(rnd, rnd.moments[-1].places, charges), full=True)
 
+    def _fidget(self, places: dict[str, Vec], chance: float) -> None:
+        for player in places:
+            if self.nerves.random() < chance:
+                self.shift[player] = (self.nerves.uniform(-FIDGET, FIDGET), self.nerves.uniform(-FIDGET, FIDGET))
+
     def _moment(self, when: datetime, m: Moment, rnd: PlayedRound, state: dict) -> None:
         def player(pid: str, change: dict | None = None) -> dict:
             # A dead player's fire can still hurt someone, but then nobody stands there.
-            here = {"position": _flat(m.places[pid])} if pid in m.places else {}
+            here = {"position": _flat(m.places[pid], self.shift[pid])} if pid in m.places else {}
             return {"type": "player", "id": pid, "state": {"id": pid, "game": here}, "stateDelta": {"id": pid, "round": change or {}}}
 
         d = m.data
@@ -151,14 +165,14 @@ class GridFile:
             "money": gear.money, "loadoutValue": gear.value, "inventory": {"items": items},
             "abilities": [{"id": a, "charges": n, "ready": n > 0} for a, n in charges.items()],
         }
-        return row | ({"position": _flat(at)} if at else {})
+        return row | ({"position": _flat(at, self.shift[p.id])} if at else {})
 
     def _part(self, places: dict[str, Vec], who: set[str]) -> dict:
         """Only what GRID mentions with a normal event: some players and where they are."""
         teams = []
         for team in self.played.teams:
             players = [
-                {"id": p.id, "position": _flat(places[p.id])}
+                {"id": p.id, "position": _flat(places[p.id], self.shift[p.id])}
                 for p in self.played.players[team.id] if p.id in who and p.id in places
             ]
             teams.append({"id": team.id, "players": players})

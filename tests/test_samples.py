@@ -3,7 +3,7 @@ from collections import Counter
 
 import pytest
 
-from cloudvision import catalog, settings
+from cloudvision import catalog, settings, timeline
 from cloudvision.importer.build import import_map
 from cloudvision.sample import make
 from cloudvision.sample.arena import foundry
@@ -48,6 +48,19 @@ def test_there_is_something_to_review(one):
     assert sum(len(r["casts"]) for r in rounds) / len(rounds) > 12
     assert {r["n"] for r in rounds if "pistol" in {t["buy"] for t in r["teams"].values()}} == {1, 13}
     assert all(p for r in rounds for p in r["positions"].values()), "every player is on the map in every round"
+
+
+def test_positions_are_as_fresh_as_in_real_matches(one):
+    """In 60 real matches, 93% of players were seen in the 5 seconds before the barriers dropped, and 77% during a round."""
+    _, match, _ = one
+
+    def fresh(times):
+        found = [timeline.where(r, p, t) for r in match["rounds"] for p in r["positions"] for t in times(r)]
+        found = [w for w in found if w.kind in ("last", "moving")]
+        return sum(w.kind == "moving" or w.age <= 5 for w in found) / len(found)
+
+    assert fresh(lambda r: [0]) > 0.9
+    assert 0.65 < fresh(lambda r: range(1, int(r["decided"]), 5)) < 0.95
 
 
 def test_players_stay_on_the_floor(one):

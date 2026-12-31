@@ -30,3 +30,12 @@ export const count = (n: number, one: string, many = `${one}s`) => `${n.toLocale
 
 /** A tiny cost keeps its digits, so it never reads as $0.00. */
 export const dollars = (cost: number) => cost.toLocaleString('en-US', { style: 'currency', currency: 'USD', ...(cost > 0 && cost < 0.01 && { maximumSignificantDigits: 2 }) });
+
+/** A time that is left, rounded up like in the game: 0:01 until it is over. */
+export const countdown = (seconds: number) => clock(Math.ceil(seconds - 1e-6));
+
+/** "kay/o" becomes "KAY/O". */
+export const agentName = (id: string) => (id === 'kay/o' ? 'KAY/O' : nameOf(id));
+
+/** "shock-bolt" becomes "Shock Bolt". */
+export const nameOf = (id: string) => id.replace(/(^|-)(\w)/g, (_, dash: string, letter: string) => (dash ? ' ' : '') + letter.toUpperCase());

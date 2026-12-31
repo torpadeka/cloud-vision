@@ -34,6 +34,16 @@ Alternative: only our own drawing, which looks unfamiliar and misses small crate
 
 **Show uncertainty in the dots.** A dot fades when its last recorded position is more than 5 seconds old, and the tooltip says how old it is.
 
+**Our own drawing is a small file per map,** `drawings/<map>.json`, made together with the 3D map (`maps/flat.py`). It holds the clean outline, floor levels, ramps, boxes, ledges, sites and place names, about 5 to 25 KB, and no match content. Drawing it from the 3D map in the browser would take about 5 seconds. Place names come from the public list. Names a little off the floor move onto it, and names more than 10 m off are left out, because the list is wrong there ("Attacker Spawn" on Summit).
+
+**The minimap gets the app's colors.** The page repaints Riot's grays for the light and dark look, so only the two teams are blue and orange. It never loads the image from the internet itself. Only the local server does, when the app starts.
+
+**Players away from the map.** Iso's ultimate puts two players in an arena that GRID records about 500 m away (587 rounds in our matches). The replay leaves them where they were taken. The dot fades after 5 seconds, and if they die, the cross is there too.
+
+**Letters:** the first letter of the agent. About 1 in 5 teams has two agents with the same one, so those get a second letter that tells them apart ("So" and "Sa").
+
+**Timer and bar:** the timer rounds up, so 0:00 only shows when the time is really over, and it stops when the round is decided. The bar starts at most 30 seconds before the barriers drop. Some rounds wait much longer, and nothing happens then.
+
 **The address holds the view:** `#/match/<mapId>/round/<n>?t=21.3&sel=c12`. Back, reload and copy all work, also without a server.
 
 **Ability types** are `smoke`, `damage`, `flash`, `stun`, `recon`, `trap`, `wall`, `move`, `heal`, `ultimate` and `other`. They live in one JSON file in the repo. My suggestion for all 111 is in `abilities.md` in this folder, and a player on the team reviews it first. Alternative: Riot's ability icons, which we avoid. Marks use our own shapes plus the agent's letter.

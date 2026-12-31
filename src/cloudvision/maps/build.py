@@ -10,7 +10,7 @@ import numpy as np
 
 from ..catalog import Game
 from ..store import Store, write_json
-from . import check, places
+from . import check, flat, places
 from .areas import Areas, Ground, find_sites, learn
 from .file import pack
 from .places import Place
@@ -49,6 +49,7 @@ def finish(name: str, positions: Positions, root: Path) -> dict:
     results = _checks(name, positions, shape, areas) | {"movedArea": moved}
     write_json(store.map(name), pack(name, made_up, len(positions.games), shape, areas, results))
     known = known_places(name, store, made_up)
+    write_json(store.drawing(name), flat.pack(name, made_up, shape, sites, known))
     if known:
         write_json(store.places(name), {"format": 1, "map": name, **places.by_square(known, ground)})
     return results | {"movedAfter": after}
