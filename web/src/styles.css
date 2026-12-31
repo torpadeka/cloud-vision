@@ -36,7 +36,8 @@ code, pre { font-family: Consolas, "Cascadia Mono", Menlo, monospace; font-size:
 pre { overflow-x: auto; margin: 12px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--floor); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.brand { display: inline-block; margin-bottom: 28px; font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 28px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
 .hint { color: var(--ink2); }
 .back { display: inline-block; margin-bottom: 18px; }
 .back::before { content: "← "; }
@@ -51,6 +52,7 @@ pre { overflow-x: auto; margin: 12px 0 0; padding: 12px 14px; border-radius: 8px
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .go { display: inline-block; border: 0; background: var(--ink); color: var(--surface); border-radius: 8px; padding: 9px 18px; font-weight: 600; text-decoration: none; }
+.go[aria-disabled="true"] { opacity: .6; cursor: progress; }
 .go.plain { max-width: none; margin-top: 22px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
 .go.plain:hover { border-color: var(--ink2); }
 .link { border: 0; background: none; padding: 0; color: var(--blue-text); text-decoration: underline; }
@@ -105,6 +107,13 @@ th, td { text-align: left; padding: 9px 18px 9px 0; border-top: 1px solid var(--
 thead th { border: 0; font-size: .92rem; color: var(--ink2); font-weight: 600; }
 td.team-a, td.team-b { font-weight: 600; }
 .new-half > * { border-top: 2px solid var(--ink2); }
+
+/* Settings and AI text */
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; margin: 0 0 14px; }
+.facts dt { color: var(--ink2); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.stack > * + * { margin-top: 14px; }
+.plain small { display: block; color: var(--ink2); font-size: .88rem; }
 
 @media (max-width: 780px) {
   #root { padding: 16px 16px 40px; }

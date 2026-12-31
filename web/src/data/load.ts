@@ -1,4 +1,4 @@
-import { type Catalog, FORMAT, type Job, type Match, type Report, type Status } from './types';
+import { type AiStatus, type AiTest, type Catalog, FORMAT, type Job, type Match, type Report, type Status } from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
 
@@ -46,6 +46,25 @@ export async function loadStatus(): Promise<Status | null> {
   }
 }
 
+export const loadAi = () => readJson<AiStatus>('api/ai', (a) => typeof a.on === 'boolean');
+
+const GONE = 'CloudVision on this computer stopped answering. Start it again, then reload this page.';
+
+export type TestRun = { test: AiTest } | { problem: string };
+
+/** Run the AI test. A local model may need minutes, so the page sets no time limit. */
+export async function testAi(): Promise<TestRun> {
+  try {
+    const answer = await fetch('api/ai/test', { method: 'POST' });
+    if (!answer.ok) return { problem: 'CloudVision could not run the test. Restart it, then reload this page.' };
+    const test = (await answer.json()) as AiTest;
+    if (!Array.isArray(test.text?.lines)) return { problem: 'The answer to the test could not be read. Reload this page, then try again.' };
+    return { test };
+  } catch {
+    return { problem: GONE };
+  }
+}
+
 const importPath = (id: string) => `api/games/${encodeURIComponent(id)}/import`;
 
 /** Import a match on the server and report progress until it ends. */
@@ -66,5 +85,5 @@ async function ask(path: string, method: 'GET' | 'POST'): Promise<Job> {
   } catch {
     // Same as a bad answer.
   }
-  return { state: 'failed', progress: 0, problem: 'CloudVision on this computer stopped answering. Start it again, then reload this page.' };
+  return { state: 'failed', progress: 0, problem: GONE };
 }
