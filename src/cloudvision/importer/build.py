@@ -9,6 +9,7 @@ from pathlib import Path
 import orjson
 import zstandard
 
+from ..abilities import ABILITIES
 from ..catalog import Game
 from ..store import Store, write_json
 from .casts import read_casts
@@ -224,10 +225,20 @@ def _find_gaps(gap, game: Game, reader: RoundReader, kept: list[Round], rounds: 
     count("plant-player", "{n} plants have no player or position.", lambda r: bool(r["plant"] and not r["plant"]["pos"]))
     count("cast-position", "{n} ability uses have no position.", lambda r: sum(c["pos"] is None for c in r["casts"]))
     count("cast-name", "{n} ability uses have no name.", lambda r: sum(c["ability"] is None for c in r["casts"]))
+    unknown = [(r["n"], _abilities_seen(r) - ABILITIES.keys()) for r in rounds]
+    for new in sorted(set().union(*(ids for _, ids in unknown))):
+        gap("ability-unknown", f'"{new}" is not in the app\'s ability list. It is shown with the type "other".', [n for n, ids in unknown if new in ids])
     if missing := len(reader.grid_casts - {c["event"] for c in casts}):
         gap("cast-missing", f"{missing} ability uses are in GRID's events but not in the ability file.")
     if game.score and sorted(t["score"] for t in teams) != sorted(game.score):
         gap("score", f"GRID's index says {_score(game.score)}, but the complete rounds give {_score([t['score'] for t in teams])}.")
+
+
+def _abilities_seen(r: dict) -> set[str]:
+    """Abilities that were used or hurt someone. GRID names weapons in the same field, but only abilities are in a player's ability list."""
+    held = {ability for p in r["gear"].values() for ability in p["abilities"]}
+    hurt = {hit["with"] for hit in r["kills"] + r["damage"]}
+    return {c["ability"] for c in r["casts"] if c["ability"]} | hurt & held
 
 
 def _score(score) -> str:
