@@ -6,6 +6,7 @@ file name, and everything that needs Python is under /api.
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from importlib.metadata import version
 from urllib.parse import urlsplit
 
@@ -15,6 +16,8 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from .. import doctor
+from ..ai.service import Off, Service
+from ..ai.writer import Writer
 from ..library import Library, as_dict
 from ..settings import Settings
 from ..store import SAFE_ID
@@ -28,8 +31,9 @@ NOT_BUILT = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Cloud
 <pre style="background:#eef2f6;padding:1rem;border-radius:8px">{commands}</pre></body></html>"""
 
 
-def create_app(settings: Settings, library: Library | None = None) -> FastAPI:
+def create_app(settings: Settings, library: Library | None = None, writer: Writer | None = None) -> FastAPI:
     library = library or Library(settings)
+    writer = writer or Writer(settings.ai, library.store)
     app = FastAPI(title="CloudVision", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.library = library
 
@@ -82,6 +86,14 @@ def create_app(settings: Settings, library: Library | None = None) -> FastAPI:
             raise HTTPException(404)
         return as_dict(job)
 
+    @app.get("/api/ai")
+    def ai_status() -> dict:
+        return _ai_for_page(writer.service)
+
+    @app.post("/api/ai/test")
+    def test_ai() -> dict:
+        return asdict(writer.test())
+
     @app.get("/api/{rest:path}")
     def unknown(rest: str):
         raise HTTPException(404)
@@ -93,6 +105,14 @@ def create_app(settings: Settings, library: Library | None = None) -> FastAPI:
         def not_built() -> HTMLResponse:
             return HTMLResponse(NOT_BUILT.format(commands=doctor.web_commands()))
     return app
+
+
+def _ai_for_page(ai: Service | Off) -> dict:
+    """What the page may know. Of the key, only the end of a long one."""
+    if isinstance(ai, Off):
+        return {"on": False, "service": None, "url": None, "model": None, "keyEnd": None, "problem": ai.problem}
+    key_end = ai.key[-4:] if ai.key and len(ai.key) >= 12 else None
+    return {"on": True, "service": ai.name, "url": ai.url, "model": ai.model, "keyEnd": key_end, "problem": None}
 
 
 class _Page(StaticFiles):

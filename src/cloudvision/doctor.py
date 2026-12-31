@@ -6,6 +6,7 @@ import shutil
 from dataclasses import dataclass
 
 from . import repo_check
+from .ai.service import Off
 from .settings import GRID_FOLDERS, GRID_REPO, Settings
 
 LOW_DISK_GB = 5
@@ -30,7 +31,7 @@ def clone_commands(settings: Settings) -> str:
 
 
 def run(settings: Settings) -> list[Check]:
-    return [_grid(settings), _output(settings), _disk(settings), _web(settings), _commits(settings), _ai()]
+    return [_grid(settings), _output(settings), _disk(settings), _web(settings), _commits(settings), _ai(settings)]
 
 
 def _grid(settings: Settings) -> Check:
@@ -85,8 +86,13 @@ def _commits(settings: Settings) -> Check:
     return Check(False, title, "Off. Match data could be committed by accident.", "git config --local core.hooksPath .githooks")
 
 
-def _ai() -> Check:
-    return Check(False, "AI text", "Off, because no AI service is set up. Everything else works.", needed=False)
+def _ai(settings: Settings) -> Check:
+    title, ai = "AI text", settings.ai
+    if not isinstance(ai, Off):
+        return Check(True, title, f"{ai.name}, model {ai.model}", needed=False)
+    if ai.problem:
+        return Check(False, title, f"Off. {ai.problem}", needed=False)
+    return Check(False, title, "Off, because no AI service is set up. Everything else works.", needed=False)
 
 
 def show(checks: list[Check]) -> str:
