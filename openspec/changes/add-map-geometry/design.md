@@ -102,6 +102,20 @@ Measured on 31 December 2026 with all 1,983 usable maps. `uv run cloudvision bui
 
 **Level dents in flat floor.** Crouching players are about 20 cm lower, which left small dents in 2 to 6% of the squares. A square takes the middle height of the 2.5 m around it, but only if most of that floor is flat. Heights on unseen matches stayed within 0.02 points. Alternative: smooth everything, which added ledges on Lotus and Pearl and cost up to 0.7 points on Split.
 
+**A clean drawing on top of the measured map.** `simplify.py` turns the measured shape into straight walls, level floors, ramps and big blocks, and `tactical.py` draws them flat and in 3D. Only the picture is simpler: heights, positions and tests keep using the measured shape. The style follows the clear shapes of the game's own maps, but nothing is traced or copied from them.
+
+- Every edge becomes the fewest straight lines that still follow it (`lines.py`). A line and a sharp corner have a price, so noise is not worth one. Borders between two floors use the same rule and continue nearby walls.
+- Where two floors lie on top of each other, the upper one is drawn whole and the passage below is only shaded.
+- Ramps fade from the lower floor's color to the upper one's.
+- We compared the result with Riot's minimaps by eye to choose these rules. No line is traced from them.
+- Left out: pillars and notches under 2 m, blocks under 3 square meters or lower than 90 cm, and narrow dead ends where nobody used an ability.
+- A narrow piece of floor that joins two rooms is a door, and a gap with floor on two sides is a wall. Both stay at any size. Two earlier versions closed a door on Lotus and opened a wall on Icebox, so a test now compares all routes between named places.
+- Measured on all 13 maps: no route is cut, and none changes by more than 3.7 m (Pearl, where a 1.6 m piece of wall is left out). Routes run on 50 cm squares, so both maps are also measured with their walls 10 cm further in and out. The outline overlaps the measured one by at least 97.5% (Summit 94.9%). At most 2.2% of the measured floor is drawn more than 50 cm off.
+- Stairs and ramps look the same, because the data can't tell them apart. They are only drawn where at least half of the height was measured.
+- The clean drawing does not mark guessed floor. The app's 3D view still has to.
+
+Alternative: simplify the measured shape itself, which would move players and throws away from where they really were.
+
 **Same axes as the prototype:** `x = gameY / 100`, `y = gameZ / 100`, `z = -gameX / 100`, in meters.
 
 **Two floors on one spot.** For a moving player, pick the level closest to their last known height. This matters for about 1.7% of positions on Haven.

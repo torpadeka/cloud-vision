@@ -7,15 +7,20 @@ Skipped without the GRID data, or for maps that aren't built.
 
 import io
 import urllib.request
+from dataclasses import replace
 
 import numpy as np
 import orjson
 import pytest
 import shapely
+from scipy import ndimage
 
 from cloudvision import catalog, settings
-from cloudvision.maps.areas import site_of
+from cloudvision.maps import places
+from cloudvision.maps.areas import Ground, site_of
 from cloudvision.maps.file import load
+from cloudvision.maps.shape import CELL
+from cloudvision.maps.simplify import simplify, top_floor
 from cloudvision.store import Store, read_json
 
 pytestmark = pytest.mark.grid
@@ -55,13 +60,48 @@ def test_every_plant_is_named_after_its_own_site(name):
     assert len(right) > 500 and np.mean(right) > 0.99
 
 
+@pytest.mark.parametrize("name", MAPS)
+def test_the_clean_drawing_is_the_same_map(name):
+    """No way through is closed, none is opened, and the floor keeps its height."""
+    shape = built(name).shape
+    drawing = simplify(shape)
+    assert drawing.outline.intersection(shape.outline).area / drawing.outline.union(shape.outline).area > 0.97
+
+    inside = ~np.isnan(shape.floor)
+    nearest = tuple(ndimage.distance_transform_edt(~inside, return_distances=False, return_indices=True))
+    filled = replace(shape, floor=shape.floor[nearest], guessed=shape.guessed[nearest])
+    spots = [p.pos for p in places.load(STORE, name)]
+
+    def routes(outline):
+        """Shortest and longest with the walls 10 cm further in and out, because routes run on 50 cm squares."""
+        found = []
+        for move in (-10, 0, 10):
+            ground = Ground(replace(filled, outline=shapely.multipolygons(shapely.get_parts(outline.buffer(move, join_style="mitre")))))
+            squares = tuple(np.array([ground.square(*end) for end in spots]).T)
+            found.append([ground.to(*start)[squares] for start in spots])
+        return np.min(found, axis=0), np.max(found, axis=0)
+
+    (short, long), (now_short, now_long) = routes(shape.outline), routes(drawing.outline)
+    assert np.isfinite(now_long).all() and (now_short - long).max() <= 4 and (short - now_long).max() <= 4
+
+    i, j = np.nonzero(shape.guessed == 0)
+    x, y = shape.origin[0] + (i + 0.5) * CELL, shape.origin[1] + (j + 0.5) * CELL
+    drawn = np.full(len(x), np.nan)
+    for s in drawing.surfaces:
+        here = shapely.contains_xy(s.area, x, y)
+        if s.kind != "below":
+            drawn[here] = s.at(x[here], y[here])
+    off = np.abs(drawn - top_floor(shape, drawing.outline)[0][i, j])
+    assert np.mean(off[~np.isnan(off)] > 50) < 0.03
+
+
 def test_learned_areas_on_haven_are_close_to_the_hand_drawn_ones():
     result = built("haven").check
     assert result["areaRounds"] > 500 and abs(result["areaHit"] - result["areaLearned"]) <= 0.05
 
 
 def test_the_outline_of_haven_fits_the_real_minimap():
-    """The only place that looks at Riot's minimap. It is never saved, and no map is built from it."""
+    """A check only. No map is built from the minimap."""
     image = pytest.importorskip("PIL.Image")
     shape = built("haven").shape
 

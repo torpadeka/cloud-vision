@@ -48,6 +48,15 @@ class Store:
         """The AI service chosen in the app. It can hold a key, so nothing may copy or publish it."""
         return self.root / "settings" / "ai.json"
 
+    def minimap(self, name: str) -> Path:
+        """Riot's minimap image. It stays on this computer."""
+        return self._path("minimaps", name).with_suffix(".png")
+
+    @property
+    def minimap_list(self) -> Path:
+        """Where each minimap image lies on the map."""
+        return self.root / "cache" / "minimaps.json"
+
     @property
     def place_list(self) -> Path:
         """The downloaded public list of place names."""

@@ -4,6 +4,7 @@ import shutil
 import time
 
 import numpy as np
+import orjson
 import pytest
 import shapely
 from fastapi.testclient import TestClient
@@ -12,19 +13,20 @@ from shapely import Polygon
 from cloudvision.catalog import Game
 from cloudvision.library import Library
 from cloudvision.maps import build as map_build
-from cloudvision.maps import check, pictures, places
+from cloudvision.maps import check, lines, minimaps, pictures, places
 from cloudvision.maps.areas import BETWEEN, Ground, find_sites, learn, site_of
 from cloudvision.maps.file import load
 from cloudvision.maps.outline import LIMIT, polygons, straighten
 from cloudvision.maps.places import Place
 from cloudvision.maps.positions import Positions, Round
-from cloudvision.maps.shape import build
+from cloudvision.maps.shape import Shape, build
+from cloudvision.maps.simplify import clean_outline, simplify
 from cloudvision.sample.arena import NAMES, foundry
 from cloudvision.sample.grid_file import grid_xyz
 from cloudvision.sample.teams import TEAMS
 from cloudvision.server.app import create_app
 from cloudvision.settings import Settings
-from cloudvision.store import read_json
+from cloudvision.store import Store, read_json
 
 NOWHERE = np.zeros((0, 3), np.float32)
 
@@ -198,6 +200,106 @@ def test_a_place_on_top_of_a_block_also_names_the_floor_below():
     assert names[ground.square(2300, 1000)] == "Window"
 
 
+# The clean drawing
+
+
+def test_the_drawing_keeps_doors_and_thin_walls_but_no_notches():
+    """Two rooms with one door. For 1.5 m the wall between them is only 1 m thick."""
+    rooms = shapely.box(0, 0, 4400, 2000) - shapely.box(2000, -1, 2400, 2001)
+    thin, door = shapely.box(1990, 300, 2150, 450) | shapely.box(2250, 300, 2410, 450), shapely.box(1990, 1500, 2410, 1650)
+    notch, bump = shapely.box(-1, 900, 100, 1000), shapely.box(4390, 900, 4500, 1000)
+    edge = shapely.MultiPolygon([((rooms | thin | door | bump) - notch)])
+    floor = np.zeros((100, 50))
+    clean = clean_outline(Shape((-250.0, -250.0), floor, floor.astype(np.int8), np.zeros((0, 3)), [], edge, np.zeros((0, 6))))
+    assert not shapely.box(2190, 350, 2210, 400).intersects(clean), "the thin wall stays"
+    assert shapely.box(1950, 1560, 2450, 1590).within(clean), "the door stays"
+    assert shapely.box(20, 920, 80, 980).within(clean) and not shapely.box(4420, 920, 4480, 980).intersects(clean)
+
+
+def test_the_drawing_has_level_floors_ramps_and_only_big_blocks():
+    lower = stand(0, 0, 1500, 1500)
+    crate, block = [(np.abs(lower[:, 0] - x) < half) & (np.abs(lower[:, 1] - 700) < half) for x, half in ((400, 60), (1000, 150))]
+    drawing = simplify(shape_of(
+        lower[~crate & ~block], stand(350, 650, 450, 750, z=100), stand(850, 550, 1150, 850, z=200),
+        stand(1500, 0, 2500, 1500, z=lambda x: (x - 1500) * 0.3), stand(2500, 0, 4000, 1500, z=300),
+    ))
+    kinds = {kind: [s for s in drawing.surfaces if s.kind == kind] for kind in ("floor", "ramp", "block", "below")}
+    assert sorted(round(s.height) for s in kinds["floor"]) == [0, 300]
+    assert len(kinds["ramp"]) == 1 and kinds["ramp"][0].slope == (pytest.approx(0.3, abs=0.03), pytest.approx(0, abs=0.01))
+    assert [s.height for s in kinds["block"]] == [200] and not kinds["below"]
+    ground = shapely.union_all([s.area for s in kinds["floor"] + kinds["ramp"]])
+    assert drawing.outline.difference(ground).area < 1, "no holes in the floor"
+
+
+def test_a_rough_edge_becomes_a_few_straight_lines():
+    rough = [(x, 15 * (-1) ** (x // 50)) for x in range(0, 2000, 50)] + [(2000 + 15 * (-1) ** (y // 50), y) for y in range(0, 1000, 50)]
+    room = lines.ring([*rough, (2000, 1000), (0, 1000)], limit=110)
+    assert len(room.exterior.coords) == 5 and room.symmetric_difference(shapely.box(0, 0, 2000, 1000)).area < 6e4
+    border = lines.arc(rough, limit=150)
+    assert len(border.coords) == 3, "one corner"
+
+
+def test_the_upper_floor_is_drawn_whole_and_the_passage_below_is_marked():
+    made = shape_of(stand(0, 0, 3000, 2000), stand(3000, 0, 5000, 2000, z=400))
+    first, last = made.square(1025, 25), made.square(1575, 1975)
+    made.upper = np.array([(i, j, 400) for i in range(first[0], last[0] + 1) for j in range(first[1], last[1] + 1)], float)
+    drawing = simplify(made)
+    top = next(s for s in drawing.surfaces if s.kind in ("floor", "ramp") and s.area.contains(shapely.Point(1300, 1000)))
+    below = [s for s in drawing.surfaces if s.kind == "below"]
+    assert top.height == pytest.approx(400, abs=10) and len(top.area.exterior.coords) <= 7
+    assert [s.height for s in below] == [pytest.approx(0, abs=10)] and below[0].area.contains(shapely.Point(1300, 1000))
+
+
+# Riot's minimaps
+
+
+ROW = {"displayName": "Foundry", "displayIcon": f"{minimaps.HOST}maps/1/displayicon.png", "xMultiplier": 1e-4, "yMultiplier": -1e-4, "xScalarToAdd": 0.25, "yScalarToAdd": 0.75}
+
+
+def answers(monkeypatch, row, image=minimaps.PNG + b"rest"):
+    asked = []
+
+    def get(address, timeout):
+        asked.append(address)
+        return orjson.dumps({"data": [row]}) if address == places.LIST else image
+
+    monkeypatch.setattr(minimaps, "_get", get)
+    return asked
+
+
+def test_a_minimap_is_loaded_once_and_lies_where_the_map_is(tmp_path, monkeypatch):
+    store, asked = Store(tmp_path), answers(monkeypatch, ROW)
+    assert minimaps.download(store, ["foundry", "unknown"]) == ["unknown"]
+    found = minimaps.load(store, "foundry")
+    # The list's rule: across = y * xMultiplier + xScalarToAdd, down = x * yMultiplier + yScalarToAdd.
+    assert (found.left, found.top) == (pytest.approx(-2500), pytest.approx(7500))
+    assert (found.width, found.height) == (pytest.approx(10000), pytest.approx(10000))
+    before = len(asked)
+    assert minimaps.download(store, ["foundry"]) == [] and len(asked) == before
+
+
+@pytest.mark.parametrize("row, image", [
+    (ROW | {"displayIcon": "https://example.com/map.png"}, minimaps.PNG), (ROW | {"displayIcon": None}, minimaps.PNG), (ROW, b"<html>"), (ROW | {"xMultiplier": 0}, minimaps.PNG),
+])
+def test_anything_but_a_minimap_is_refused(tmp_path, monkeypatch, row, image):
+    answers(monkeypatch, row, image)
+    assert minimaps.download(Store(tmp_path), ["foundry"]) == ["foundry"]
+
+
+def test_without_internet_our_own_drawing_is_used(started, tmp_path, monkeypatch):
+    def offline(address, timeout):
+        raise OSError
+
+    monkeypatch.setattr(minimaps, "_get", offline)
+    assert minimaps.download(Store(tmp_path), ["foundry"]) == ["foundry"]
+    m = load(started.store, "foundry")
+    assert "our own drawing" in pictures._section(m, started.store) and "<image" not in pictures._section(m, started.store)
+    minimap = minimaps.Minimap(minimaps.PNG, 0, 0, 100, 100)
+    monkeypatch.setattr(minimaps, "load", lambda store, name: minimap)
+    page = pictures._section(m, started.store)
+    assert page.count("<image") == 1 and "Riot's minimap" in page and "our own drawing" in page
+
+
 # Checks on unseen games
 
 
@@ -346,7 +448,7 @@ def test_the_pictures_show_every_place_and_no_match_content(started):
     assert pictures.write(started.store) == 1
     page = started.store.map_pictures.read_text(encoding="utf-8")
     assert all(f">{name}</text>" in page for name in NAMES["foundry"] if name not in ("A Site", "B Site"))
-    assert '<text class="site"' in page and page.count("<figure>") == 2
+    assert '<text class="site"' in page and page.count("<figure") == 3 and "In 3D" in page
     assert not any(name in page for team in TEAMS for name in (team.name, *(player for player, _ in team.players)))
 
 

@@ -307,7 +307,7 @@ def _clean(floor: np.ndarray, measured: np.ndarray, inside: np.ndarray) -> tuple
     """Drop patches too small to be real, and take the notches out of ledges."""
     measured = measured & inside
     full, _ = _fill(floor, measured, inside)
-    group = _terraces(full)
+    group = terraces(full)
     small = np.bincount(group[inside], minlength=group.max() + 1) < SMALLEST_STEP
     measured &= ~small[group]
     full, _ = _fill(floor, measured, inside)
@@ -344,7 +344,7 @@ def _steps(floor: np.ndarray) -> np.ndarray:
     return np.nan_to_num(np.abs(np.stack(sides) - floor), nan=0.0)
 
 
-def _terraces(floor: np.ndarray) -> np.ndarray:
+def terraces(floor: np.ndarray) -> np.ndarray:
     """Number the parts of the floor that can be crossed without a ledge."""
     ids = np.arange(floor.size).reshape(floor.shape)
     links = []
