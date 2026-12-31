@@ -1,4 +1,4 @@
-import type { AiModels, AiStatus, AiTest, Catalog, Job, MapFile, Match, Places, Round, Series, Status } from './data/types';
+import { type AiModels, type AiStatus, type AiTest, type Catalog, type Job, MAP_FORMAT, type MapFile, type Match, type Places, type Round, type Series, type Status } from './data/types';
 
 /** Small made-up data for tests. */
 
@@ -12,7 +12,7 @@ export const series = (id: string, change: Partial<Series> = {}): Series => ({
     { id: '1', name: 'Red' },
     { id: '2', name: 'Blue' },
   ],
-  games: [{ id: `${id}-1`, n: 1, map: 'haven', score: [13, 9], ready: false, whyNot: null }],
+  games: [{ id: `${id}-1`, n: 1, map: 'haven', mapFile: 'haven', score: [13, 9], ready: false, whyNot: null }],
   ...change,
 });
 
@@ -68,7 +68,7 @@ export const match = (change: Partial<Match> = {}): Match => ({
 
 /** Two squares of floor and one without. */
 export const mapFile = (change: Partial<MapFile> = {}): MapFile => ({
-  format: 1,
+  format: MAP_FORMAT,
   map: 'foundry',
   madeUp: true,
   games: 8,
@@ -86,7 +86,7 @@ export const mapFile = (change: Partial<MapFile> = {}): MapFile => ({
   areas: [1, 0, null],
   walk: [[0, 1, null]],
   check: {
-    heldBack: 10, onFloor: 1, within30cm: 0.97, guessedFloor: 0.5, guessedSeen: 0, changedArea: 0, use3d: true,
+    heldBack: 10, onFloor: 1, within30cm: 0.97, guessedFloor: 0.5, guessedSeen: 0, changedArea: 0, movedArea: 0, use3d: true,
     areaRounds: 40, areaHit: 0.8, areaBase: 0.5, areaLearned: 0.8, usePlans: true,
   },
   ...change,

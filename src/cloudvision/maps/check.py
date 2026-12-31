@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import shapely
+from scipy import ndimage
 from shapely import Polygon
 
 from .areas import BETWEEN, Areas, Ground, find_sites, learn, site_of
@@ -23,6 +24,12 @@ BETTER = 0.10
 """Areas have to beat the most common site by this much."""
 FEWEST_ROUNDS = 30
 """A result from fewer rounds is luck."""
+USED = 0.25
+"""An area counts as used if players were there in this share of the games."""
+EITHER_SIDE = 8
+"""Games needed before and after a day to say that an area came or went."""
+ROOM = 15
+"""Square meters. Smaller changes are players who happened not to go there."""
 
 
 @dataclass(frozen=True)
@@ -159,3 +166,32 @@ def changed(positions: Positions) -> float:
     both = [s for s in older.keys() & newer.keys() if len(older[s]) >= 3 and len(newer[s]) >= 3]
     moved = [s for s in both if np.abs(np.median(newer[s]) - np.array(older[s])).min() > 50 and np.abs(np.median(older[s]) - np.array(newer[s])).min() > 50]
     return len(moved) * (CELL / 100) ** 2
+
+
+def moved(positions: Positions) -> tuple[int, str | None]:
+    """The largest area, in square meters, that players used only before or only after some day, and the last day before it.
+
+    `changed` compares heights where players stood in both halves. It can't see a room that was added or removed.
+    """
+    games = sorted({int(g) for g in np.unique(positions.seen[:, 2])})
+    if len(games) < 2 * EITHER_SIDE:
+        return 0, None
+    at = np.floor(positions.seen[:, :2] / 100).astype(int)
+    at -= at.min(axis=0)
+    been = np.zeros((len(games), *(at.max(axis=0) + 1)), bool)
+    been[(np.searchsorted(games, positions.seen[:, 2]), *at.T)] = True
+    times = np.concatenate([np.zeros((1, *been.shape[1:]), int), np.cumsum([ndimage.binary_dilation(b) for b in been], axis=0)])
+    days = [positions.games[g].date for g in games]
+    clearest, largest, last = 0.0, 0, None
+    for cut in range(EITHER_SIDE, len(games) - EITHER_SIDE + 1):
+        if days[cut] == days[cut - 1]:
+            continue
+        before, after = times[cut] / cut, (times[-1] - times[cut]) / (len(games) - cut)
+        for one, other in ((before, after), (after, before)):
+            parts, count = ndimage.label((one >= USED) & (other == 0))
+            size, use = np.bincount(parts.ravel(), minlength=count + 1), np.bincount(parts.ravel(), one.ravel(), minlength=count + 1)
+            # A split a few games too early or late also fits, but then the area was used in a smaller share of the games.
+            use[0], use[size < ROOM] = 0, 0
+            if use.max() > clearest:
+                clearest, largest, last = float(use.max()), int(size[use.argmax()]), days[cut - 1]
+    return largest, last

@@ -9,6 +9,8 @@ import pytest
 
 from cloudvision import catalog, settings
 from cloudvision.importer.build import import_map
+from cloudvision.maps.areas import find_sites, site_of
+from cloudvision.maps.positions import _round
 from cloudvision.store import Store, read_json
 
 pytestmark = pytest.mark.grid
@@ -42,6 +44,17 @@ def test_wins_and_round_types(havens, side, rounds, won, buys):
     assert len(mine) == rounds
     assert sum(r["winner"] == FLYQUEST_RED for r in mine) == won
     assert Counter(r["teams"][FLYQUEST_RED]["buy"] for r in mine) == buys
+
+
+@pytest.mark.parametrize(("side", "lost"), [
+    ("defense", {"A": 14, "C": 10, "B": 2, None: 1}),
+    ("attack", {None: 21, "C": 10, "A": 4, "B": 1}),
+])
+def test_lost_rounds_by_plant_site(havens, side, lost):
+    rounds = [_round(r, {p["id"]: p["team"] for p in m["players"]}) for m in havens[0] for r in m["rounds"]]
+    sites = find_sites("haven", rounds)
+    assert [s.name for s in sites] == ["A", "B", "C"]
+    assert Counter(site_of(sites, r.plant) for r in rounds if r.teams[side] == FLYQUEST_RED and r.winner != FLYQUEST_RED) == lost
 
 
 def test_every_round_can_be_replayed(havens):

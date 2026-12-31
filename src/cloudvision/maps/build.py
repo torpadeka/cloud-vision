@@ -16,16 +16,17 @@ from .file import pack
 from .places import Place
 from .positions import Positions, collect
 from .shape import Shape, build
+from .versions import map_of
 
 Done = Callable[[str, dict], None]
-"""Gets the map's name and its test results."""
+"""Gets the name of the map file and its test results, plus `movedAfter`: the last day before an area changed."""
 
 
 def build_maps(games: Iterable[Game], source: Path, store: Store, pool: Executor, done: Done) -> None:
-    """Build every map that these games were played on. The games must be imported already."""
+    """Build every map, in every version, that these games were played on. The games must be imported already."""
     by_map: dict[str, list[Game]] = {}
     for g in games:
-        by_map.setdefault(g.map, []).append(g)
+        by_map.setdefault(g.map_file, []).append(g)
     jobs = []
     for name in sorted(by_map, key=lambda m: -len(by_map[m])):
         found = collect(by_map[name], source, store, pool)
@@ -44,12 +45,13 @@ def finish(name: str, positions: Positions, root: Path) -> dict:
     sites = find_sites(name, positions.rounds)
     ground = Ground(shape)
     areas = learn(name, positions.rounds, sites, ground)
-    results = _checks(name, positions, shape, areas)
+    moved, after = check.moved(positions)
+    results = _checks(name, positions, shape, areas) | {"movedArea": moved}
     write_json(store.map(name), pack(name, made_up, len(positions.games), shape, areas, results))
     known = known_places(name, store, made_up)
     if known:
         write_json(store.places(name), {"format": 1, "map": name, **places.by_square(known, ground)})
-    return results
+    return results | {"movedAfter": after}
 
 
 def _walkabout(name: str, first_game: int) -> np.ndarray:
@@ -65,7 +67,7 @@ def known_places(name: str, store: Store, made_up: bool) -> list[Place]:
 
         spots = {place: grid_xyz((*at, 0.0)) for place, at in NAMES.get(name, {}).items()}
         return [Place(place, (at["x"], at["y"])) for place, at in spots.items()]
-    return places.load(store, name)
+    return places.load(store, map_of(name))
 
 
 def _checks(name: str, positions: Positions, shape: Shape, areas: Areas) -> dict:

@@ -7,6 +7,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from .maps.versions import file_of
+
 NOT_VALID = "GRID marked this match as not valid."
 NOT_FINISHED = "This map was never finished."
 NO_ABILITIES = "This match has no ability data."
@@ -28,6 +30,11 @@ class Game:
     made_up: bool = False
     why_not: str | None = None
     """Why this map can't be opened, or None if it can."""
+
+    @property
+    def map_file(self) -> str:
+        """The map file that shows the version this game was played on."""
+        return file_of(self.map, self.date)
 
 
 @dataclass(frozen=True)
@@ -74,6 +81,7 @@ class Catalog:
                             "id": g.id,
                             "n": g.number,
                             "map": g.map,
+                            "mapFile": g.map_file,
                             "score": g.score,
                             "ready": g.id in imported,
                             "whyNot": g.why_not,

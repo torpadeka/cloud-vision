@@ -33,7 +33,7 @@ const go = (hash: string) =>
   });
 
 it('shows closed maps with the reason and without a link', async () => {
-  const closed = { id: 's2-1', n: 1, map: 'lotus', score: null, ready: false, whyNot: 'GRID marked this match as not valid.' };
+  const closed = { id: 's2-1', n: 1, map: 'lotus', mapFile: 'lotus', score: null, ready: false, whyNot: 'GRID marked this match as not valid.' };
   open({ [LIST]: catalog(series('s1'), series('s2', { games: [closed] })), 'api/status': status() });
   expect(await screen.findByText('GRID marked this match as not valid.')).toBeTruthy();
   expect(screen.getByRole('link', { name: /Haven/ })).toBeTruthy();
@@ -109,7 +109,7 @@ it('says why an import failed', async () => {
 });
 
 it('only reads when no server answers', async () => {
-  const saved = { id: 'x-1', n: 1, map: 'foundry', score: [13, 7] as [number, number], ready: true, whyNot: null };
+  const saved = { id: 'x-1', n: 1, map: 'foundry', mapFile: 'foundry', score: [13, 7] as [number, number], ready: true, whyNot: null };
   const files = { [LIST]: catalog(series('x', { madeUp: true, games: [saved, { ...saved, id: 'x-2', n: 2, map: 'bind', ready: false }] })), 'api/status': '<!doctype html>' };
   const asked = open(files);
   expect(await screen.findByRole('link', { name: /Foundry/ })).toBeTruthy();

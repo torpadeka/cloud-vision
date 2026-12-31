@@ -118,7 +118,17 @@ def _import(args) -> int:
     return 1 if state["failed"] else 0
 
 
+def _why_flat(check: dict, games: int) -> str:
+    """Why a map stays 2D. Few games leave most of the floor unseen."""
+    from .maps.check import ON_FLOOR
+
+    if check["onFloor"] < ON_FLOOR:
+        return f"3D off, too few games ({games}): only {check['onFloor']:.0%} of the floor is known"
+    return f"3D off, only {check['within30cm']:.0%} of the heights are right"
+
+
 def _build_map(args) -> int:
+    from collections import Counter
     from concurrent.futures import ProcessPoolExecutor
 
     from . import catalog
@@ -137,11 +147,13 @@ def _build_map(args) -> int:
             print(f"  {game.id}: {problem}")
 
     def built(name, check) -> None:
-        shape = f"3D on, heights right in {check['within30cm']:.0%}" if check["use3d"] else f"3D off, only {check['onFloor']:.0%} of the floor is known"
+        shape = f"3D on, heights right in {check['within30cm']:.0%}" if check["use3d"] else _why_flat(check, count[name])
         plans = f"{check['areaHit']:.0%} against {check['areaBase']:.0%}"
         print(f"  {name}: {shape}. Plans {'on' if check['usePlans'] else 'off'}, areas point to the right site in {plans}.", flush=True)
         if check["changedArea"] > 50:
             print(f"    The floor changed in {check['changedArea']:.0f} m². This may be a new version of the map.")
+        if check["movedAfter"]:
+            print(f"    Players used an area of {check['movedArea']} m² only before or only after {check['movedAfter']}. If the map was rebuilt, add the old version to maps/versions.py.")
 
     todo = []
     for folder, made_up in ((settings.grid, False), (settings.samples, True)):
@@ -151,6 +163,7 @@ def _build_map(args) -> int:
     if missing or not any(games for _, games in todo):
         print(f"No matches on {', '.join(sorted(missing)) or 'any map'}. Say which map to build, such as haven, or use --all.", file=sys.stderr)
         return 1
+    count = Counter(g.map_file for _, games in todo for g in games)
     for folder, games in todo:
         if not games:
             continue
