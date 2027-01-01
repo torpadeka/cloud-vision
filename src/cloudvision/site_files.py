@@ -138,6 +138,8 @@ def _data_problem(path: str, content: bytes, files: dict[str, Path]) -> str | No
     if len(rest) != 1 or not rest[0].endswith(".json"):
         return "the site has no use for this file"
     name = rest[0].removesuffix(".json")
+    if kind == "lineups":
+        return _lineups_problem(name, _json(content), files)
     if kind in PER_MATCH:
         return _match_problem(name, _json(content), _other(files, f"data/games/{name}.json"))
     if kind not in ("maps", "drawings", "places"):
@@ -170,6 +172,16 @@ def _match_problem(name: str, content: Any, match: dict) -> str | None:
         return "it can't be read"
     made_up = name.startswith(MADE_UP) and match.get("madeUp") is True and match.get("id") == name
     return None if made_up and content.get("id", name) == name else "it is made from a single match that is not marked as made up"
+
+
+def _lineups_problem(name: str, content: Any, files: dict[str, Path]) -> str | None:
+    """One team over several matches, which are all in the name. Each of them must be there and made up."""
+    team, *games = name.split("_")
+    if not isinstance(content, dict) or content.get("team") != team or sorted(content.get("games") or []) != games or not games:
+        return "it doesn't say which matches it comes from"
+    if not team.startswith(MADE_UP) or any(_match_problem(g, {}, _other(files, f"data/games/{g}.json")) for g in games):
+        return "it is made from matches that are not all marked as made up"
+    return None
 
 
 def _other(files: dict[str, Path], path: str) -> dict:

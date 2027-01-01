@@ -303,6 +303,52 @@ export interface UtilityRow {
 }
 
 /** Who started a round with an Operator, and what came of it. See src/cloudvision/analysis/operator.py. */
+export const LINEUPS_FORMAT = 1;
+
+/** What one team repeats over several games on one version of a map, from `/data/lineups`. */
+export interface Lineups {
+  format: number;
+  team: string;
+  /** IDs of the games, oldest first. */
+  games: string[];
+  hasPlaces: boolean;
+  /** Names by player ID. */
+  players: Record<string, string>;
+  /** IDs of every round the team played on each side, in order. */
+  rounds: Record<Side, string[]>;
+  /** What a coach can prepare for best comes first. */
+  abilities: RepeatedAbility[];
+}
+
+export interface RepeatedAbility {
+  side: Side;
+  player: string;
+  agent: string;
+  ability: string;
+  /** IDs of the rounds it was used in, and of those where it came from one of the spots. */
+  used: string[];
+  repeated: string[];
+  /** Null if it was used in too few rounds to tell. */
+  label: 'prepare' | 'know' | 'mixed' | null;
+  /** The one used in the most rounds comes first. */
+  spots: LineupSpot[];
+}
+
+/** A lineup: the same ability from the same place with the same aim. */
+export interface LineupSpot {
+  /** Where the player stood. Never where the ability landed. */
+  pos: Vec3;
+  view: Vec3;
+  place: string | null;
+  /** The middle of all its times. */
+  t: number;
+  rounds: number;
+  games: number;
+  /** Every throw was recorded roughly. */
+  rough: boolean;
+  throws: { round: string; t: number }[];
+}
+
 export const OPERATOR_FORMAT = 1;
 
 export interface OperatorProfile {

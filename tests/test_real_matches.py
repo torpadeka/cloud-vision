@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from cloudvision import catalog, settings
-from cloudvision.analysis import plans
+from cloudvision.analysis import lineups, plans
 from cloudvision.importer.build import import_map
 from cloudvision.maps.areas import Areas, find_sites, site_of
 from cloudvision.maps.positions import _round
@@ -80,3 +80,16 @@ def test_every_round_can_be_replayed(havens):
             assert r["start"] < 0 < r["decided"] <= r["end"]
             assert all(r["start"] <= c["t"] <= r["end"] for c in r["casts"])
             assert [k["t"] for k in r["kills"]] == sorted(k["t"] for k in r["kills"])
+
+
+def test_lineups_of_the_report_set(havens):
+    """Section 14.6 in docs/haven-rules.md."""
+    found = lineups.find(havens[0], FLYQUEST_RED, None)
+    assert {side: len(rounds) for side, rounds in found["rounds"].items()} == {"attack": 67, "defense": 76}
+    assert Counter(a["side"] for a in found["abilities"] for _ in a["spots"]) == {"defense": 38, "attack": 43}
+    most = {a["ability"]: a["spots"][0] for a in found["abilities"] if a["side"] == "defense" and a["agent"] == "viper" and a["spots"]}
+    assert most["toxic-screen"]["rounds"] == 57
+    assert most["poison-cloud"]["rounds"] == 47
+    latest = found["games"][-1]
+    assert not any(t["round"].startswith(latest) for t in most["poison-cloud"]["throws"]), "gone in the latest game"
+    assert lineups.find(havens[0][::-1], FLYQUEST_RED, None) == found

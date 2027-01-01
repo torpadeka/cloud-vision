@@ -1,5 +1,5 @@
 import {
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
   type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
 } from './types';
 
@@ -73,6 +73,13 @@ export const loadUtility = (id: string) =>
 export const loadOperator = (id: string) =>
   readJson<OperatorProfile>(`data/operator/${encodeURIComponent(id)}.json`, (o) =>
     o.format === OPERATOR_FORMAT && o.id === id && Array.isArray(o.sides) && o.sides.every((s) => [s.holders, s.early, s.kills, s.won, s.lost].every(Array.isArray)));
+
+/** One team over at least two games. Fails with `missing` if one of them is not imported yet. The server and the demo use the same name. */
+export const loadLineups = (team: string, games: readonly string[]) =>
+  readJson<Lineups>(`data/lineups/${[team, ...[...games].sort()].map(encodeURIComponent).join('_')}.json`, (l) =>
+    l.format === LINEUPS_FORMAT && l.team === team && Array.isArray(l.games) && l.games.length === games.length && !!l.players &&
+    Array.isArray(l.rounds?.attack) && Array.isArray(l.rounds.defense) && Array.isArray(l.abilities) &&
+    l.abilities.every((a) => [a.used, a.repeated, a.spots].every(Array.isArray) && a.spots.every((s) => Array.isArray(s.throws) && s.throws.length > 0)));
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 

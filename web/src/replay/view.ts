@@ -103,7 +103,7 @@ export function showing(view: View, spots: Spot[]): Camera | null {
 export const visible = (view: View, [x, y]: [number, number]) => x >= 0 && y >= 0 && x <= view.width && y <= view.height;
 
 /** The part of the world to show: the drawn map, or whatever else is known. */
-export function boundsOf(drawing: Drawing | null, place: MinimapPlace | null, match: Match): Bounds {
+export function boundsOf(drawing: Drawing | null, place: MinimapPlace | null, match: Pick<Match, 'bounds'>): Bounds {
   const spots = drawing?.outline.flat() ?? [];
   if (spots.length) {
     const xs = spots.map((s) => s[0]);

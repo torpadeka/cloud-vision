@@ -243,3 +243,19 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - 61 real matches that were relabelled as made up were all found by their names and IDs, and nothing was found in the demo.
 - Opened all 8 matches and their replays in Chrome from plain files. Each says that it is made up, and nothing was loaded from another site.
 - The font's license was missing from the built app.
+
+## 1 January 2027: repeated lineups (issue #22, without 3D)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- The Lineups page: which throws a team repeats over the games a coach chooses, sorted by what to do about them, on the map, round by round and as a table.
+- The games can be chosen. Games that were never opened are imported first.
+
+**What the agent's own checks found**
+- The six FlyQuest Red games on Haven give the 81 lineups of the prototype, 38 on defense and 43 on attack.
+- A second count with separate code gave the same lineups, labels and table for five teams on Haven, Lotus, Ascent and the made-up map.
+- Ten lineups on Lotus and Ascent were opened in Chrome. Their links led to the right rounds, and the throw was on the map at that moment.
+- Pictures showed that spots in the same place hid each other, although they aim in different directions. Each now has its own aim line.
+- The first run on `main` in GitHub Actions failed, because one test needed more than the default 5 seconds there. All tests now have 30.
+- On a phone the bar cut off the open page. The first fix passed its test but not Chrome, because our font loads later and is wider. Now the bar measures again when the font is there.

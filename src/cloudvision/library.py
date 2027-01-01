@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Iterable
 from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
-from .analysis import operator, plans, players, utility
+from .analysis import lineups, operator, plans, players, utility
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
@@ -89,6 +90,17 @@ class Library:
         match = read_json(self.store.game(map_id))
         game_map = load_map(self.store, file_of(match["map"], match["date"]))
         return operator.profile(match, game_map.place if game_map else None)
+
+    def lineups(self, team: str, map_ids: Iterable[str]) -> dict | None:
+        """What this team repeats over several imported matches. Counted when asked.
+
+        None if that can't be counted: fewer than two matches, one that isn't imported or without this team, or different versions of a map.
+        """
+        games = [self._catalog.games.get(i) for i in sorted(set(map_ids))]
+        if len(games) < lineups.GAMES or not all(g and team in g.team_ids and self.is_ready(g.id) for g in games) or len({g.map_file for g in games}) > 1:
+            return None
+        game_map = load_map(self.store, games[0].map_file)
+        return lineups.find([read_json(self.store.game(g.id)) for g in games], team, game_map.place if game_map else None)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""
