@@ -72,6 +72,14 @@ export async function loadMinimap(name: string): Promise<{ place: MinimapPlace; 
   return { place, image: await answer.blob() };
 }
 
+const ICONS = 'data/ability-icons';
+
+/** IDs of the abilities whose icon is on this computer. Fails with `missing` on the public demo. */
+export const loadIconNames = () => readJson<string[]>(`${ICONS}.json`, Array.isArray);
+
+/** Some IDs have an apostrophe, which the file name leaves out. */
+export const iconPath = (ability: string) => `${ICONS}/${ability.replaceAll("'", '')}.png`;
+
 /** The server's status, or null if only plain files are there. Then the page is read-only. */
 export async function loadStatus(): Promise<Status | null> {
   try {

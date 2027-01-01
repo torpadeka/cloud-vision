@@ -111,9 +111,10 @@ describe('events', () => {
   });
 
   it('are stops for the next and previous buttons', () => {
-    expect([nextStop(one, -5), nextStop(one, 0), nextStop(one, 30), nextStop(one, 75)]).toEqual([0, 30, 40, null]);
-    expect([previousStop(one, 82), previousStop(one, 40), previousStop(one, 30), previousStop(one, 0)]).toEqual([75, 30, 0, null]);
-    expect(previousStop(one, 40.5, 0.8), 'a second press while it plays goes further back').toBe(30);
+    const events = moments(one);
+    expect([nextStop(events, -5), nextStop(events, 0), nextStop(events, 30), nextStop(events, 75)]).toEqual([0, 30, 40, null]);
+    expect([previousStop(events, 82), previousStop(events, 40), previousStop(events, 30), previousStop(events, 0)]).toEqual([75, 30, 0, null]);
+    expect(previousStop(events, 40.5, 0.8), 'a second press while it plays goes further back').toBe(30);
   });
 
   it('are told in words that say only what is known', () => {
@@ -133,16 +134,16 @@ describe('events', () => {
 describe('the clock', () => {
   const clock = useClock.getState();
 
-  it('opens paused when the barriers drop, and keeps speed and selection within a match', () => {
+  it('opens paused when the barriers drop or where it is told to, and keeps only the speed', () => {
     clock.open('s1-1', played(1, { start: -80 }));
     expect(useClock.getState()).toMatchObject({ time: 0, from: -30, to: 82, playing: false });
     clock.setSpeed(2);
-    clock.select('ann');
+    clock.select({ kind: 'player', id: 'ann' });
     clock.seek(50);
     clock.open('s1-1', played(2));
-    expect(useClock.getState()).toMatchObject({ round: 2, time: 0, speed: 2, selected: 'ann', playing: false });
-    clock.open('other', played());
-    expect(useClock.getState()).toMatchObject({ speed: 2, selected: null });
+    expect(useClock.getState()).toMatchObject({ round: 2, time: 0, speed: 2, selected: null, playing: false });
+    clock.open('s1-1', played(2), { t: 500, selected: { kind: 'team', id: '1' } });
+    expect(useClock.getState()).toMatchObject({ time: 82, selected: { kind: 'team', id: '1' } });
     clock.setSpeed(1);
   });
 

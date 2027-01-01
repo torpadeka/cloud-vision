@@ -131,7 +131,7 @@ describe('the map', () => {
       'data/drawings/foundry.json': drawing({ map: 'foundry', madeUp: true }),
     };
     const { asked, page } = await open(files);
-    expect(screen.getByText(/Made-up match on/)).toBeTruthy();
+    expect(screen.getByText(/Made-up match/)).toBeTruthy();
     expect(mark(page, 'ann')).toBeTruthy();
     expect(asked.filter((path) => path.includes('minimap'))).toEqual([]);
   });
@@ -179,7 +179,7 @@ describe('the players', () => {
     fireEvent.click(list.getByRole('button', { name: /^cat/ }));
     act(() => (document.activeElement as HTMLElement).blur());
     expect(page.querySelector('.tip')?.textContent, 'it stays selected').toContain('cat, Omen');
-    expect(useClock.getState().selected).toBe('cat');
+    expect(useClock.getState().selected).toEqual({ kind: 'player', id: 'cat' });
   });
 });
 

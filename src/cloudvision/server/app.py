@@ -16,7 +16,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .. import doctor
+from .. import ability_icons, doctor
 from ..ai.choice import Choice, Draft
 from ..ai.models import NoList
 from ..ai.service import FALLBACK, SUGGESTED, BadService, Off
@@ -120,6 +120,17 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
         if not SAFE_ID.fullmatch(name) or not library.store.minimap(name).is_file():
             raise HTTPException(404)
         return FileResponse(library.store.minimap(name), media_type="image/png", headers=FRESH)
+
+    @app.get("/data/ability-icons.json")
+    def read_ability_icons() -> list[str]:
+        """The abilities that have an icon, so the page asks for no other."""
+        return ability_icons.names(library.store)
+
+    @app.get("/data/ability-icons/{name}.png")
+    def read_ability_icon(name: str) -> FileResponse:
+        if not SAFE_ID.fullmatch(name) or not library.store.ability_icon(name).is_file():
+            raise HTTPException(404)
+        return FileResponse(library.store.ability_icon(name), media_type="image/png", headers=FRESH)
 
     @app.post("/api/games/{name}/import", status_code=202)
     def start_import(name: str) -> dict:

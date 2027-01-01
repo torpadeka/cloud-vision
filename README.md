@@ -39,13 +39,22 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 
 Open a match and click a round number. Both teams move on Riot's minimap, which the app loads once onto your computer when it starts. Without it, the app draws the map itself. If a map has no drawing yet, run `uv run cloudvision build-map --all` once.
 
+The strip of rounds shows the score, and who won each round and how. Point at a round for the side and what both teams bought. Click a player or a team to see only them. The address keeps the round, the time and that choice, so you can reload the page or send someone the link.
+
 | Key | What it does |
 | --- | --- |
 | Space | Play or pause |
 | Left, Right | One second back or forward |
 | Shift + Left, Shift + Right | Previous or next kill, plant or defuse |
+| Escape | Show everyone again |
 
 A dot fades when its position is more than 5 seconds old. Point at a player, on the map or in the list, to see how old it is.
+
+**Events**, next to the map, lists every kill, plant, defuse and use of utility. Click one to go to its exact moment. A kill marks both players. Utility gets a sign where the player stood for 5 seconds: its shape is the type, the letter is the agent and the arrow is the aim. The data does not say where it landed. Abilities that are placed on a map screen or from far away, such as Omen's smokes, have no arrow, because the aim says nothing about them.
+
+The app also loads Riot's ability icons onto your computer when it starts. They show in the list, and on the map behind the player. Without them, our own signs stand alone.
+
+The names and types of all abilities are in `src/cloudvision/abilities.json`. A match with an ability that is not in there still opens, and "What the data is missing" on its page names the ability.
 
 ### Site meter
 
@@ -78,6 +87,6 @@ They need no match data. Checks against real matches are skipped if the data is 
 
 The match data is licensed and stays outside this folder. Every commit runs `uv run cloudvision check-repo`, which stops data files and API keys.
 
-Match data is provided by GRID. Minimaps belong to Riot Games, are loaded on your own computer and are not part of this repo.
+Match data is provided by GRID. Minimaps and ability icons belong to Riot Games, are loaded on your own computer and are not part of this repo.
 
 CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

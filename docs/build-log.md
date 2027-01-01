@@ -44,6 +44,52 @@ What was built in each session, which JetBrains tool and which agent helped, and
 - In the made-up matches, all dots started faded, unlike in real ones. Made-up players stood perfectly still, which GRID's format can't tell from an old position. Now they fidget a little, as people do.
 - Three rounds show the same positions as the prototype's replay, with half of them less than 5 cm apart.
 
+## 31 December 2026: utility on the map and the event list (issue #7)
+
+**Tools:** Claude Code in Orca. Claude Agent (Claude Opus 5.6) wrote the code and looked at a made-up and a real match in a browser.
+
+**Built**
+- The ability list with the types the team confirmed, in one file that the importer and the page both read.
+- A sign for every use of utility where the player stood, with our own shapes, and a card that says "thrown from here".
+- The event list. A click goes to the exact moment, and a kill marks both players.
+
+**Decided by the team**
+- Riot's ability icons are shown too. The first version had only our own shapes.
+
+**What the agent's own checks found**
+- The 111 abilities in the list are exactly the ones in all ability files, with the same agents.
+- Some kills happen at exactly the same time, so the app remembers which one was clicked.
+- Some utility is used minutes before the bar starts. A click in the list still goes to its exact moment.
+
+## 31 December 2026: browse rounds and share a moment (issue #6)
+
+**Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet for the first version of the code) in Orca. The result was checked in a real browser with made-up and real matches.
+
+**Built**
+- A strip of all rounds with the score, the winners and how each round ended, on the match page and above the map in the replay.
+- A filter for one player or one team, with round type, loadout and the weapon each player held.
+- An address that keeps match, round, time and filter, for going back, reloading and sharing.
+- A menu in the replay to switch between the maps of a match.
+
+**Decided or corrected by a person**
+- The first version showed too much at once. The strip now looks like the ones players know from match trackers, and the player list has one line per player.
+
+**What the agent's own checks found**
+- In 3 real maps, a player and a team have the same ID. The address therefore says which of the two it means.
+- With five maps, the first version of the map tabs pushed the clock into the notes. They are a menu now, as in the approved design.
+
+## 31 December 2026: the new look on every page (issue #40)
+
+**Tools:** Claude Code (Claude Opus 5.6) in Orca. Every page was compared with the approved mockups in a real browser.
+
+**Built**
+- One navigation bar on every page, with Summary and Replay while a match is open.
+- The match page, match list and settings in the approved colors and type, in light and dark.
+- Mona Sans is stored with the app, so it looks the same on every computer and without internet.
+
+**Decided by a person**
+- The redesign has its own pull request, apart from the round strip and the filter.
+
 ## 31 December 2026: when an attack became readable (issue #34)
 
 **Tools:** Claude Code (Claude Opus 5.6) in Orca planned, measured and reviewed. Two Claude Sonnet agents wrote the Python and the web part.

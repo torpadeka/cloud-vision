@@ -6,7 +6,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
-from . import catalog
+from . import ability_icons, catalog
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .catalog import Game
 from .importer.build import FORMAT, ImportFailed, import_map
@@ -105,6 +105,10 @@ class Library:
         """Fetch Riot's minimaps that are missing, for real matches only. Without them the replay uses our own drawing."""
         names = sorted({g.map for g in self._catalog.usable()})
         threading.Thread(target=minimaps.download, args=(self.store, names), name="minimaps", daemon=True).start()
+
+    def get_ability_icons(self) -> None:
+        """Fetch Riot's ability icons that are missing. Without them the replay uses our own signs."""
+        threading.Thread(target=ability_icons.download, args=(self.store,), name="ability-icons", daemon=True).start()
 
     def close(self) -> None:
         self._pool.shutdown(wait=False, cancel_futures=True)

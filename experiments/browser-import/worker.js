@@ -2,6 +2,8 @@ import { loadPyodide } from 'https://cdn.jsdelivr.net/pyodide/v0.29.4/full/pyodi
 
 const sourceFiles = [
   '__init__.py',
+  'abilities.json',
+  'abilities.py',
   'catalog.py',
   'store.py',
   'maps/__init__.py',

@@ -1,5 +1,6 @@
+import { toolName } from '../data/abilities';
 import type { Kill, Match, Round, Spot } from '../data/types';
-import { HOW, nameOf } from '../data/words';
+import { HOW } from '../data/words';
 
 /** Something that happened at one exact time. */
 export type Moment =
@@ -24,12 +25,12 @@ export function moments(round: Round): Moment[] {
 }
 
 /** Where the buttons for the next and previous event stop. The start of the round counts too. */
-const stops = (round: Round) => [0, ...moments(round).map((m) => m.t)].sort((a, b) => a - b);
+const stops = (events: Moment[]) => [0, ...events.map((m) => m.t)].sort((a, b) => a - b);
 
-export const nextStop = (round: Round, t: number) => stops(round).find((s) => s > t) ?? null;
+export const nextStop = (events: Moment[], t: number) => stops(events).find((s) => s > t) ?? null;
 
 /** While it plays, `slack` lets a second press get past the event that the first one went to. */
-export const previousStop = (round: Round, t: number, slack = 0) => stops(round).findLast((s) => s < t - slack) ?? null;
+export const previousStop = (events: Moment[], t: number, slack = 0) => stops(events).findLast((s) => s < t - slack) ?? null;
 
 /** Meters between two spots, or null if one is not known. */
 export const metersApart = (a: Spot | null, b: Spot | null) => (a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 100) : null);
@@ -48,7 +49,7 @@ export function tell(moment: Moment, match: Match, round: Round, sites: Site[] =
     case 'kill': {
       const { killer, victim, kind, pos, killerPos } = moment.kill;
       const far = metersApart(pos, killerPos);
-      const tool = moment.kill.with && nameOf(moment.kill.with);
+      const tool = moment.kill.with && toolName(moment.kill.with);
       if (kind === 'self') return { text: `${name(victim)} died without an enemy`, more: tool ?? '' };
       const more = [tool, far !== null && `${far} m`].filter(Boolean).join(', ');
       return { text: `${name(killer)} killed ${kind === 'team' ? 'their teammate ' : ''}${name(victim)}`, more };

@@ -1,0 +1,34 @@
+/* The score and every round in a row. On the match page it is as wide as the page. */
+.strip { display: flex; gap: 14px; width: fit-content; max-width: 100%; min-width: 0; padding: 6px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 15px; }
+.replay .strip { border-color: var(--edge); border-radius: 18px; background: var(--panel); }
+.strip .rows { flex: none; max-width: 40%; }
+.strip .rows p { display: flex; align-items: center; gap: 8px; height: 26px; }
+.strip .rows span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip .rows b { margin-left: auto; padding-left: 8px; font-size: 1.2rem; }
+.strip .one { color: var(--one); }
+.strip .two { color: var(--two); }
+.strip .rows .sign { flex: none; fill: currentColor; }
+.strip .rows span { color: var(--ink); }
+.strip ol { display: flex; flex: 1; min-width: 0; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: thin; list-style: none; }
+.strip li { flex: 0 1 auto; width: 31px; min-width: 23px; }
+.strip .after-switch { margin-left: 4px; padding-left: 4px; border-left: 1px solid var(--ink2); }
+.strip a { display: grid; grid-template-rows: 26px 26px 18px; place-items: center; width: 100%; min-width: 23px; max-width: 34px; border-radius: 7px; color: var(--ink2); font-size: 12px; text-decoration: none; }
+.strip a > span { display: grid; place-items: center; }
+.strip a:hover { background: var(--line); }
+.strip a:focus-visible { outline-offset: -3px; }
+.strip a[aria-current] { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); font-weight: 700; }
+.strip i { width: 3px; height: 3px; border-radius: 50%; background: var(--ink2); }
+.ending { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.ending.bombExploded { fill: currentColor; stroke-width: 1; }
+.ending.bombDefused { stroke-width: 2.8; }
+main > section .strip { width: 100%; padding: 14px 20px; border: 0; border-radius: 18px; background: var(--band); }
+main > section .strip li { flex: 1 1 auto; }
+main > section .strip li a { max-width: none; }
+.strip + details { margin-top: 18px; }
+.strip + details summary { width: fit-content; margin-bottom: 10px; cursor: pointer; font-weight: 600; }
+@media (max-width: 800px) {
+  .strip { gap: 10px; padding: 6px 12px; }
+  .strip .rows { max-width: 46%; font-size: 13px; }
+  .strip .rows p { gap: 6px; }
+  .strip li { flex: none; width: 30px; }
+}
