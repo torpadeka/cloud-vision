@@ -72,6 +72,14 @@ def test_import_says_why_it_failed(client):
     assert "can't be read" in wait_for(client, "77-1")["problem"]
 
 
+def test_player_numbers_of_an_imported_match(client):
+    assert client.get("/data/players/77-1.json").status_code == 404
+    client.post("/api/games/77-1/import")
+    wait_for(client, "77-1")
+    counts = client.get("/data/players/77-1.json").json()
+    assert (counts["id"], counts["hasSwing"], len(counts["players"])) == ("77-1", False, 10)
+
+
 def test_win_chances_in_an_older_format_count_as_missing(client):
     path = client.app.state.library.store.win_chances("77-1")
     for content, status in (({"format": 0, "id": "77-1"}, 404), ({"format": WIN_FORMAT, "id": "77-1"}, 200)):

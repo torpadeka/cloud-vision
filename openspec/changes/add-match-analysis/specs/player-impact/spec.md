@@ -36,9 +36,17 @@ The system SHALL count opening duels won and lost, trades within 5 seconds, and 
 - **WHEN** a player dies at 30 s and a teammate kills the killer at 34 s
 - **THEN** the teammate gets one trade
 
+#### Scenario: Too late for a trade
+- **WHEN** the teammate kills the killer more than 5 seconds later
+- **THEN** it is no trade
+
 #### Scenario: Clutch
 - **WHEN** a player is alone against two and wins
 - **THEN** the player gets "1v2 won", and it opens at the moment they were alone
+
+#### Scenario: Open a count
+- **WHEN** a coach clicks a player's number of trades
+- **THEN** those rounds open with only this player brought out
 
 ### Requirement: Key rounds
 The system SHALL list the rounds with the largest swings and any round won from below a 20% chance.

@@ -15,9 +15,9 @@
 - [x] 3.1 Build the win-chance training table from all imported maps
 - [x] 3.2 Train the four models by series and store the check results
 - [x] 3.3 Compute round swing, with the test that nothing gets lost
-- [ ] 3.4 Count opening duels, trades and clutches, with tests for close timings
+- [x] 3.4 Count opening duels, trades and clutches, with tests for close timings
 - [x] 3.5 Find the key rounds and write their one-line reason
-- [ ] 3.6 Build the player table
+- [x] 3.6 Build the player table
 
 ## 4. Operator
 

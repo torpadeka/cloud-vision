@@ -1,5 +1,5 @@
 import {
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, type Places,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, type Places, type PlayerCounts, PLAYERS_FORMAT,
   type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
 } from './types';
 
@@ -56,6 +56,11 @@ export const loadWinChances = (id: string) =>
   readJson<WinChances>(`data/win-chances/${encodeURIComponent(id)}.json`, (c) =>
     c.format === WIN_CHANCES_FORMAT && c.id === id && typeof c.on === 'boolean' && Number.isFinite(c.learned) && Array.isArray(c.steps) &&
     Array.isArray(c.keyRounds) && c.keyRounds.every((k) => [k.n, k.t].every(Number.isFinite) && typeof k.text === 'string'));
+
+export const loadPlayers = (id: string) =>
+  readJson<PlayerCounts>(`data/players/${encodeURIComponent(id)}.json`, (c) =>
+    c.format === PLAYERS_FORMAT && c.id === id && Array.isArray(c.players) &&
+    c.players.every((p) => [p.rounds, p.openingWon, p.openingLost, p.trades, p.clutches].every(Array.isArray)));
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 

@@ -4,28 +4,35 @@ import { count, mapName } from '../data/words';
 import { timeOf } from '../replay/say';
 import { Sign } from '../replay/Teams';
 import { toRound } from '../ui/route';
-import { useWinChances } from './useWinChances';
 
 /** The step that explains the win chance. It is far from a coin flip, and still goes wrong often enough to see. */
 const EXAMPLE = 70;
 
+interface Props {
+  match: Match;
+  order: string[];
+  /** See `useWinChances`. */
+  chances: WinChances | null | undefined;
+  hasServer: boolean;
+}
+
+/** The app works out the made-up matches by itself, shortly after the first start. */
+export const comesSoon = (match: Match, hasServer: boolean) => hasServer && match.madeUp;
+
 /** Which rounds to watch first. Each one opens at its moment. */
-export function KeyRounds({ match, order, hasServer }: { match: Match; order: string[]; hasServer: boolean }) {
-  // The app works out the made-up matches by itself, shortly after the first start.
-  const soon = hasServer && match.madeUp;
-  const chances = useWinChances(match.id, soon);
+export function KeyRounds({ match, order, chances, hasServer }: Props) {
   if (chances === undefined) return null;
   return (
     <section>
       <h2>Rounds to watch</h2>
-      {chances?.on ? <List match={match} order={order} chances={chances} /> : <p className="hint">{whyNot(match, chances, hasServer, soon)}</p>}
+      {chances?.on ? <List match={match} order={order} chances={chances} /> : <p className="hint">{whyNot(match, chances, hasServer)}</p>}
     </section>
   );
 }
 
-function whyNot(match: Match, chances: WinChances | null, hasServer: boolean, soon: boolean): ReactNode {
+function whyNot(match: Match, chances: WinChances | null, hasServer: boolean): ReactNode {
   if (chances) return `The win chance did not pass its test on ${mapName(match.map)}, so the app can't say which rounds swung the most.`;
-  if (soon) return 'The app is still working them out. This takes a minute or two after the first start.';
+  if (comesSoon(match, hasServer)) return 'The app is still working them out. This takes a minute or two after the first start.';
   if (!hasServer) return 'They were not saved with this page.';
   return (
     <>

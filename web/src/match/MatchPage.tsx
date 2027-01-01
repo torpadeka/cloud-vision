@@ -5,10 +5,12 @@ import { Replay } from '../replay/Replay';
 import { Sign } from '../replay/Teams';
 import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
 import { TO_MATCHES, toMatch, toRound, toRounds } from '../ui/route';
-import { KeyRounds } from './KeyRounds';
+import { comesSoon, KeyRounds } from './KeyRounds';
 import { MapTabs } from './MapTabs';
+import { Players } from './Players';
 import { RoundStrip } from './RoundStrip';
 import { RoundTable } from './RoundTable';
+import { useWinChances } from './useWinChances';
 
 interface Props {
   id: string;
@@ -100,6 +102,7 @@ function Opened({ series, game, round, list, canImport, onImported }: { series: 
 }
 
 function Review({ match, report, order, hasServer }: { match: Match; report: Report | null; order: string[]; hasServer: boolean }) {
+  const chances = useWinChances(match.id, comesSoon(match, hasServer));
   return (
     <>
       <section>
@@ -130,7 +133,8 @@ function Review({ match, report, order, hasServer }: { match: Match; report: Rep
           <RoundTable match={match} order={order} />
         </details>
       </section>
-      <KeyRounds match={match} order={order} hasServer={hasServer} />
+      <KeyRounds match={match} order={order} chances={chances} hasServer={hasServer} />
+      <Players match={match} order={order} chances={chances} />
       {report && <Missing report={report} />}
     </>
   );

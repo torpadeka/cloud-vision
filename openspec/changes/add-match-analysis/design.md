@@ -52,9 +52,14 @@ The prototype counts plans for one team over six games and has no numbers for si
 
 **Definitions**
 - Opening duel: the first kill of a round, won by the killer and lost by the victim.
-- Trade: a teammate kills the killer within 5 seconds.
-- Clutch: the last player alive on a team, against one or more.
+- Trade: a teammate kills the killer within 5 seconds, exactly 5 included. One kill is one trade, also if it makes up for two teammates. If a dead player's fire still kills their own killer, that is no trade, because no teammate did it.
+- Clutch: the last player alive on a team, against one or more. "1v2" counts the enemies left when the player was alone, and "won" means that the team won the round. In a 1v1 both players have a clutch. A revive ends it.
+- Kills after the round was decided count for nothing.
 - Key rounds: the three rounds with the largest single swing, and any round won from below 20%. The largest swing comes first. A comeback opens at the winner's worst moment, the others at the swing. Real matches have 4 of them in the middle, and 11 at most.
+
+**Player numbers are counted when the page asks.** That takes a few milliseconds, so they need no command, never get old, and are there for every imported match, also without a win chance. Alternative: save them at the import, which means importing all matches again after every change.
+
+**The table starts by team, not by swing.** The coach can sort by any column. Alternative: the largest swing first, which looks like a ranking of who is good.
 
 **Parts of the round:** before the barriers drop, first 20 seconds, up to the plant, and after the plant.
 
