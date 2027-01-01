@@ -11,5 +11,6 @@ export default defineConfig({
   build: { license: { fileName: 'licenses/packages.md' } },
   // The ability list lies next to the Python code, which reads it too.
   server: { proxy: { '/api': server, '/data': server }, fs: { allow: ['.', '../src/cloudvision/abilities.json'] } },
-  test: { environment: 'jsdom', setupFiles: './src/testing.setup.ts' },
+  // One test plays 30 seconds of a round frame by frame. The default limit of 5 seconds is too short for that on a busy computer.
+  test: { environment: 'jsdom', setupFiles: './src/testing.setup.ts', testTimeout: 30_000 },
 });
