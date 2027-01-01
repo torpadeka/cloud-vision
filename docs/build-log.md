@@ -271,3 +271,4 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Both examples of the prototype came out: 10 of 13 and 8 of 9.
 - In 4 of those 13 rounds the smoke came after the plan was already read. The rule doesn't look at that, so the page says it next to the count.
 - A second count with separate code gave the same plans and signs for seven teams on six maps.
+- A click on a sign scrolled the map under the bar, and on a phone out of view. The first check in Chrome missed it, because it clicked from the top of the page.

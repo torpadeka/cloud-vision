@@ -13,7 +13,8 @@
 
 /* Wider than the text of other pages, because the map needs the room. */
 .lineup-board { display: grid; grid-template-columns: 320px minmax(0, 1fr) 344px; gap: 14px; width: min(1416px, 100vw - 40px); height: clamp(540px, 100dvh - 268px, 860px); margin: 24px 0 0 50%; padding: 16px; transform: translateX(-50%); border-radius: 28px; background: var(--around); }
-.lineup-board .stage { grid-area: auto; border-radius: 20px; }
+/* The margin keeps it clear of the bar at the top when the page scrolls to it. */
+.lineup-board .stage { grid-area: auto; border-radius: 20px; scroll-margin: 92px 0 16px; }
 .lineup-panel { min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 14px; border: 1px solid var(--edge); border-radius: 22px; background: var(--panel); }
 .lineup-panel .seg { display: flex; margin: 0; border-radius: 99px; background: var(--around); }
 .lineup-panel .seg > * { flex: 1; padding: 5px 8px; }

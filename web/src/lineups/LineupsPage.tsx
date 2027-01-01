@@ -215,8 +215,10 @@ function Board({ lineups, game, madeUp, all, asked, shape, onChange }: BoardProp
         onShow={(ability, spot) => {
           // The filters could hide it.
           onChange({ side, player: undefined, ability: undefined, open: keyOf(ability), spot });
-          board.current?.scrollIntoView({ block: 'nearest' });
-          board.current?.querySelector<HTMLElement>('.stage')?.focus({ preventScroll: true });
+          // The map, not the whole board: on a phone the list comes first, and the map would stay out of view.
+          const stage = board.current?.querySelector<HTMLElement>('.stage');
+          stage?.scrollIntoView({ block: 'nearest' });
+          stage?.focus({ preventScroll: true });
         }}
       />
       <Table abilities={shown} nameOf={nameOf} total={lineups.rounds[side].length} side={side} />

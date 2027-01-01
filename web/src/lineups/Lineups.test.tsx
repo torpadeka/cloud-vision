@@ -264,7 +264,7 @@ describe('early signs', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Toxic Screen from Near A' }));
     expect(pressed(/^Spot 2/)).toBe('true');
     expect(window.location.hash).not.toContain('player=');
-    expect(scroll).toHaveBeenCalled();
+    expect(scroll.mock.contexts[0]).toBe(screen.getByRole('group', { name: 'Map of Haven' }));
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Map of Haven');
   });
 
