@@ -116,6 +116,17 @@ it('draws the aim, but not for an ability that is placed on a map screen', async
   expect((await board()).querySelector('.lineup-aim')).toBeNull();
 });
 
+it.each([[1, 0], [0, 1], [-1, 0], [0, -1], [0.6, 0.8]])('points the aim line the way the player looked: %s, %s', async (x, y) => {
+  const looked = [spot('B Site', ['s1-1:1', 's2-1:1'], { view: [x, y, 0] }), spot('A Site', ['s1-1:2', 's2-1:2'], { pos: [1000 + x * 500, 1000 + y * 500, 0] })];
+  await open({ ...FILES, 'data/lineups/1_s1-1_s2-1.json': lineups(['s1-1', 's2-1'], { abilities: [ability({ spots: looked })] }) });
+  const map = await board();
+  const [x1, y1, x2, y2] = map.querySelector('.lineup-aim.chosen')!.getAttribute('d')!.match(/-?[\d.]+/g)!.map(Number) as [number, number, number, number];
+  // The second spot lies exactly where the player at the first one looked, so the map itself says which way that is.
+  const [x3, y3] = within(map).getByRole('button', { name: /^Spot 2/ }).getAttribute('transform')!.match(/-?[\d.]+/g)!.map(Number) as [number, number];
+  const turned = Math.atan2(y2 - y1, x2 - x1) - Math.atan2(y3 - y1, x3 - x1);
+  expect(Math.cos(turned)).toBeGreaterThan(0.99);
+});
+
 it('filters by player, ability and side', async () => {
   await open();
   await board();

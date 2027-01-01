@@ -302,7 +302,6 @@ export interface UtilityRow {
   throws: At[];
 }
 
-/** Who started a round with an Operator, and what came of it. See src/cloudvision/analysis/operator.py. */
 export const LINEUPS_FORMAT = 1;
 
 /** What one team repeats over several games on one version of a map, from `/data/lineups`. */
@@ -349,6 +348,7 @@ export interface LineupSpot {
   throws: { round: string; t: number }[];
 }
 
+/** Who started a round with an Operator, and what came of it. See src/cloudvision/analysis/operator.py. */
 export const OPERATOR_FORMAT = 1;
 
 export interface OperatorProfile {
