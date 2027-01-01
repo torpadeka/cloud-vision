@@ -72,7 +72,13 @@ The prototype counts plans for one team over six games and has no numbers for si
 
 **The table starts by team, not by swing.** The coach can sort by any column. Alternative: the largest swing first, which looks like a ranking of who is good.
 
-**Parts of the round:** before the barriers drop, first 20 seconds, up to the plant, and after the plant.
+**Parts of the round:** before the barriers drop, first 20 seconds, up to the plant, and after the plant. A plant within the first 20 seconds ends that part.
+
+**Utility rows are as narrow as they can be:** one player, one ability, one place, one part of the round. So a row can say "9 of 12 rounds" and mean one habit. The rounds are all those the player was in on that side. In real matches a team has about 100 rows per side, and about 11 of them came up in three rounds or more. So the page shows the first five and folds the rest.
+
+**Utility rows open in the replay,** one link per throw. The heatmap (`add-utility-3d`) and the 3D view aren't built yet, and they can take the same list later.
+
+**Utility damage** is damage to enemies by anything in the ability list, also by Chamber's weapons and by ultimates. Like kills, utility and damage after the round was decided count for nothing.
 
 **How the AI writes**
 1. Code builds facts. Each has an ID, a sentence, its numbers, its names and its rounds.

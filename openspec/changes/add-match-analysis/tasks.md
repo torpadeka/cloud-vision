@@ -6,8 +6,8 @@
 
 ## 2. Utility
 
-- [ ] 2.1 Count utility by team, player, ability, area and part of the round
-- [ ] 2.2 Add utility damage per player
+- [x] 2.1 Count utility by team, player, ability, area and part of the round
+- [x] 2.2 Add utility damage per player
 - [ ] 2.3 Build the utility table with links to heatmap, replay and 3D
 
 ## 3. Player impact

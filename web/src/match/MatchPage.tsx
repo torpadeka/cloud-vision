@@ -11,6 +11,7 @@ import { Plans } from './Plans';
 import { Players } from './Players';
 import { RoundStrip } from './RoundStrip';
 import { RoundTable } from './RoundTable';
+import { UtilityUse } from './UtilityUse';
 import { useWinChances } from './useWinChances';
 
 interface Props {
@@ -137,6 +138,7 @@ function Review({ match, report, order, hasServer }: { match: Match; report: Rep
       <KeyRounds match={match} order={order} chances={chances} hasServer={hasServer} />
       <Players match={match} order={order} chances={chances} />
       <Plans match={match} order={order} />
+      <UtilityUse match={match} order={order} />
       {report && <Missing report={report} />}
     </>
   );

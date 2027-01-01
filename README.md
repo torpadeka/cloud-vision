@@ -89,6 +89,12 @@ The numbers describe one match and are never added up to a rating. Round swing n
 
 Haven follows its own rules, listed in `docs/haven-rules.md`. Other maps use the areas that `cloudvision build-map` learned. Plans stay off on a map whose areas failed their test, such as Bind, and the page says why.
 
+## Utility
+
+"Most used utility" shows what each team relied on, such as "Toxic Screen from B Site, before the round, 12 of 12 rounds". Open a count to see each throw, and click one to watch it in the replay. Below it is the damage each player did with abilities, apart from weapons.
+
+A place is where the player stood. The data records neither where utility landed nor who was flashed, and the page says so.
+
 ## AI text
 
 The app can turn its counted facts into short text with any OpenAI-style service. It is optional. Without it, the app shows the facts' own sentences.

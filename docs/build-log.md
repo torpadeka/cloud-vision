@@ -176,3 +176,15 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 **What the agent's own checks found**
 - The made-up map had no plans, because its 8 matches are too few for the area test. It is now tested on 40 other made-up matches, with the same limits as real maps.
 - In a single match, 68% of a team's plans come up only once or twice. The page marks them.
+
+## 1 January 2027: most used utility (issue #14)
+
+**Tools:** Claude Code (Claude Opus 5.6). Counted on all 1,983 imported games.
+
+**Built**
+- What utility each team used most: who, from where, when, and in how many rounds. Every throw opens in the replay.
+- Utility damage per player, apart from weapons.
+
+**What the agent's own checks found**
+- All 1,327,275 uses of utility before the rounds were decided are counted, and so is all ability damage.
+- Most rows came up in only one or two rounds, so the page shows the first five.
