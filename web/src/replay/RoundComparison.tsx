@@ -3,11 +3,12 @@ import { importMatch, LoadError, loadMatch } from '../data/load';
 import type { Catalog, Game, Match, Round } from '../data/types';
 import { clock, day, mapName } from '../data/words';
 import { Choice, MadeUpLabel, Message } from '../ui/parts';
-import { parse, TO_MATCHES, toRound, toRounds } from '../ui/route';
+import { parse, TO_MATCHES, toRound, toRounds, writeList } from '../ui/route';
 import { SPEEDS, useClock } from './clock';
 import { ComparisonStage } from './ComparisonStage';
 import { keepAddress } from './useAddress';
 import { RIOT_NOTICE } from './MapBack';
+import { exists, readSelection, type Selection, writeSelection } from './selection';
 import { useFlatMap } from './useFlatMap';
 import { usePlaying } from './usePlaying';
 import './replay.css';
@@ -23,33 +24,39 @@ type Result = { step: 'loading' } | { step: 'ready'; data: Ready } | { step: 'fa
 const ROUND_ID = /^([a-zA-Z0-9][a-zA-Z0-9-]{0,80}):([1-9][0-9]*)$/;
 const MODES = [{ value: 'all' as const, label: 'All together' }, { value: 'one' as const, label: 'One round' }];
 
+/** Rounds that can't be opened are left out. It only fails if none is left, with the first reason. */
 async function loadRounds(ids: string[], catalog: Catalog, canImport: boolean, signal: AbortSignal): Promise<Ready> {
-  if (!ids.length) throw new Error('This link has no rounds.');
+  let problem = ids.length ? '' : 'This link has no rounds.';
+  const leaveOut = (why: string) => {
+    problem ||= why;
+    return [];
+  };
   const games = new Map(catalog.series.flatMap((series) => series.games.map((game) => [game.id, game] as const)));
-  const requests = ids.map((id) => {
+  const requests = ids.flatMap((id) => {
     const [, gameId, n] = ROUND_ID.exec(id) ?? [];
-    if (!gameId || !n) throw new Error('This link has an invalid round ID.');
+    if (!gameId || !n) return leaveOut('This link has an invalid round ID.');
     const game = games.get(gameId);
-    if (!game) throw new Error('A match in this link is missing from the match list.');
-    if (game.whyNot) throw new Error(game.whyNot);
-    return { game, n: Number(n) };
+    if (!game) return leaveOut('A match in this link is missing from the match list.');
+    if (game.whyNot) return leaveOut(game.whyNot);
+    return [{ game, n: Number(n) }];
   });
-  const firstGame = requests[0]!.game;
+  const firstGame = requests[0]?.game;
+  if (!firstGame) throw new Error(problem);
   if (requests.some(({ game }) => game.map !== firstGame.map || game.mapFile !== firstGame.mapFile)) {
     throw new Error('Choose rounds played on the same version of one map.');
   }
 
   // Several rounds of one match share a single request.
   const unique = new Map(requests.map(({ game }) => [game.id, game] as const));
-  const matches = new Map(await Promise.all([...unique.values()].map(async (game) => [game.id, await openMatch(game)] as const)));
-  const entries = requests.map(({ game, n }) => {
+  const opened = await Promise.all([...unique.values()].map(async (game) => [game.id, await openMatch(game).catch((error: unknown) => (error instanceof Error ? error : new Error('A match could not be read. Try again.')))] as const));
+  const matches = new Map(opened);
+  const [first, ...others] = requests.flatMap(({ game, n }) => {
     const match = matches.get(game.id);
-    const round = match?.rounds.find((r) => r.n === n);
-    if (!match || !round) throw new Error(`Round ${n} is missing from one of the matches.`);
-    return { match, round };
+    if (!match || match instanceof Error) return leaveOut(match?.message ?? '');
+    const round = match.rounds.find((r) => r.n === n);
+    return round ? [{ match, round }] : leaveOut(`Round ${n} is missing from one of the matches.`);
   });
-  const [first, ...others] = entries;
-  if (!first) throw new Error('This link has no rounds.');
+  if (!first) throw new Error(problem);
   return { mapFile: firstGame.mapFile, entries: [first, ...others] };
 
   async function openMatch(game: Game) {
@@ -105,18 +112,26 @@ function Comparison({ data: { entries, mapFile }, ids }: { data: Ready; ids: str
       const route = parse(hash);
       if (route.page !== 'rounds' || JSON.stringify(route.ids) !== JSON.stringify(ids)) return false;
       const time = Number(new URLSearchParams(hash.split('?')[1]).get('t'));
-      useClock.getState().compare(from, to, Number.isFinite(time) ? time : 0);
+      const selected = route.selected && entries.some((e) => exists(route.selected!, e.match)) ? route.selected : null;
+      useClock.getState().compare(from, to, Number.isFinite(time) ? time : 0, selected);
       return true;
-    }, ({ time }) => toRounds(ids, time));
+    }, ({ time, selected }) => toRounds(ids, time, selected));
     return () => { stop(); useClock.getState().pause(); };
-  }, [ids, from, to]);
+  }, [ids, entries, from, to]);
   usePlaying();
 
+  // Without what was left out, so nobody steps into a round that can't be opened.
+  const list = useMemo(() => writeList(entries.map(({ match, round }) => `${match.id}:${round.n}`)), [entries]);
   const shown = useMemo(() => mode === 'all' ? entries : [entries[one] ?? entries[0]], [entries, mode, one]);
   return (
     <section className="round-compare">
       <h1>{entries.length} {entries.length === 1 ? 'round' : 'rounds'} on {mapName(match.map)}</h1>
       {match.madeUp && <MadeUpLabel />}
+      {entries.length < ids.length && (
+        <p role="status">
+          {entries.length} of {ids.length} rounds are shown. {ids.length - entries.length} can't be opened on this computer.
+        </p>
+      )}
       <div className="compare-options">
         <Choice label="How to show the rounds" options={MODES} value={mode} onChange={setMode} />
         {mode === 'one' && (
@@ -127,10 +142,11 @@ function Comparison({ data: { entries, mapFile }, ids }: { data: Ready; ids: str
             </select>
           </label>
         )}
+        <Who entries={entries} />
       </div>
       <ComparisonControls />
       {flat ? (
-        <ComparisonStage flat={flat} entries={shown} />
+        <ComparisonStage flat={flat} entries={shown} list={list} />
       ) : (
         <p role="status">Opening the map…</p>
       )}
@@ -145,22 +161,55 @@ function Comparison({ data: { entries, mapFile }, ids }: { data: Ready; ids: str
           </details>
         </>
       )}
-      <RoundLinks entries={shown} />
+      <RoundLinks entries={shown} list={list} />
     </section>
   );
 }
 
 const label = ({ match, round }: Entry) => `Round ${round.n} · ${match.teams.map((team) => team.name).join(' vs ')} · ${day(match.date)}`;
 
-function RoundLinks({ entries }: { entries: Entry[] }) {
+/** One player or one team from all matches of the list. The team in the most rounds comes first. */
+function Who({ entries }: { entries: Entry[] }) {
+  const selected = useClock((state) => state.selected);
+  const teams = useMemo(() => {
+    const found = new Map<string, { name: string; rounds: number; players: Map<string, string> }>();
+    for (const { match } of entries) {
+      for (const { id, name } of match.teams) {
+        const team = found.get(id) ?? { name, rounds: 0, players: new Map<string, string>() };
+        team.rounds += 1;
+        for (const player of match.players) if (player.team === id) team.players.set(player.id, player.name);
+        found.set(id, team);
+      }
+    }
+    return [...found].sort(([, a], [, b]) => b.rounds - a.rounds);
+  }, [entries]);
+  const value = (kind: Selection['kind'], id: string) => writeSelection({ kind, id });
+  return (
+    <label>
+      Show
+      <select value={selected ? writeSelection(selected) : ''} onChange={(e) => useClock.getState().select(readSelection(e.target.value && decodeURIComponent(e.target.value)))}>
+        <option value="">Everyone</option>
+        {teams.map(([id, team]) => (
+          <optgroup key={id} label={team.name}>
+            <option value={value('team', id)}>All of {team.name}</option>
+            {[...team.players].map(([player, name]) => <option key={player} value={value('player', player)}>{name}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function RoundLinks({ entries, list }: { entries: Entry[]; list: string }) {
   const time = useClock((state) => state.time);
+  const selected = useClock((state) => state.selected);
   return (
     <details className="note" open={entries.length === 1 || undefined}>
       <summary>{entries.length === 1 ? 'Watch this round' : 'Watch a round'}</summary>
       <ul>
         {entries.map((entry) => (
           <li key={entry.round.id}>
-            <a href={toRound(entry.match.id, entry.round.n, { t: Math.min(time, entry.round.end) })}>{label(entry)}</a>
+            <a href={toRound(entry.match.id, entry.round.n, { t: Math.min(time, entry.round.end), selected, list })}>{label(entry)}</a>
           </li>
         ))}
       </ul>

@@ -141,6 +141,18 @@ Any count shown in the app MUST be able to open the exact rounds behind it, and 
 - **WHEN** a coach copies the address of a comparison and opens it again
 - **THEN** the same round list opens at the saved time
 
+#### Scenario: Go through the list
+- **WHEN** a coach opens a round from a list and goes to the next round
+- **THEN** the next round of that list opens at the same moment, also from another match, until the list ends
+
+#### Scenario: One player in many rounds
+- **WHEN** the coach chooses a player or a team in a comparison
+- **THEN** only they are shown in all rounds, and a round opened from there keeps the choice
+
+#### Scenario: Round that can't be opened
+- **WHEN** a list has rounds that can't be opened on this computer
+- **THEN** the others are shown, the page says how many are missing, and going through the list skips them
+
 ### Requirement: Usable without color and motion
 Teams MUST differ in shape as well as color, every player MUST have a letter, and nothing SHALL play by itself when the computer asks for reduced motion.
 

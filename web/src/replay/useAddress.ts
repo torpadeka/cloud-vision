@@ -7,15 +7,15 @@ import { exists } from './selection';
 /** Milliseconds. Playing and dragging move all the time, and older Safari versions throw after 100 changes in 30 seconds. */
 const GAP = 400;
 
-/** Opens the round at the moment the address names, and keeps the address at what is shown. */
-export function useAddress(match: Match, round: Round) {
+/** Opens the round at the moment the address names, and keeps the address at what is shown. The list it was opened with stays. */
+export function useAddress(match: Match, round: Round, list: string) {
   useLayoutEffect(() => keepAddress((hash) => {
     const route = parse(hash);
     if (route.page !== 'match' || route.id !== match.id || route.round !== round.n) return false;
     const selected = route.selected && exists(route.selected, match) ? route.selected : null;
     useClock.getState().open(match.id, round, { t: route.t, selected });
     return true;
-  }, ({ time, selected }) => toRound(match.id, round.n, { t: time, selected })), [match, round]);
+  }, ({ time, selected }) => toRound(match.id, round.n, { t: time, selected, list })), [match, round, list]);
 }
 
 /** Keep a replay link current without adding a history entry at each step. */

@@ -62,7 +62,7 @@ The names and types of all abilities are in `src/cloudvision/abilities.json`. A 
 
 ### Compare rounds
 
-On a match summary, choose **Open N rounds together** to stack their player positions at the same time. Circles are attackers and squares are defenders. Use **One round** to inspect the list one at a time, or click a dot to open its original replay. The address keeps the list and time so you can share it.
+On a match summary, choose **Open N rounds together** to stack their player positions at the same time. Circles are attackers and squares are defenders. Use **One round** to inspect the list one at a time, or click a dot to open its original replay. There, the next and previous round are the ones of your list. **Show** narrows the picture to one team or player. The address keeps the list, the time and that choice, so you can share it. Rounds that can't be opened on your computer are left out, and the page says how many.
 
 ### Site meter
 
