@@ -1,10 +1,10 @@
 import type { Catalog, Game, Match, Report, Series, Status } from '../data/types';
 import { useMatch } from '../data/useMatch';
-import { day, mapName } from '../data/words';
+import { count, day, mapName } from '../data/words';
 import { Replay } from '../replay/Replay';
 import { Sign } from '../replay/Teams';
 import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
-import { TO_MATCHES, toMatch, toRound } from '../ui/route';
+import { TO_MATCHES, toMatch, toRound, toRounds } from '../ui/route';
 import { MapTabs } from './MapTabs';
 import { RoundStrip } from './RoundStrip';
 import { RoundTable } from './RoundTable';
@@ -106,6 +106,9 @@ function Review({ match, report, order }: { match: Match; report: Report | null;
             Watch the rounds
           </a>
         </div>
+        {match.rounds.length > 1 && (
+          <p><a href={toRounds(match.rounds.map((round) => round.id))}>Open {count(match.rounds.length, 'round')} together</a></p>
+        )}
         <RoundStrip match={match} order={order} />
         <details>
           <summary>Sides, round types and times</summary>

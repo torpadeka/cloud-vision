@@ -60,6 +60,10 @@ The app also loads Riot's ability icons onto your computer when it starts. They 
 
 The names and types of all abilities are in `src/cloudvision/abilities.json`. A match with an ability that is not in there still opens, and "What the data is missing" on its page names the ability.
 
+### Compare rounds
+
+On a match summary, choose **Open N rounds together** to stack their player positions at the same time. Circles are attackers and squares are defenders. Use **One round** to inspect the list one at a time, or click a dot to open its original replay. The address keeps the list and time so you can share it.
+
 ### Site meter
 
 On attack rounds, the replay shows which site the attackers' positions point to, if they plant. It changes every 5 seconds, names a site from 70%, and only uses what was recorded before that moment. At the plant it shows the real site and when the meter first settled on it.

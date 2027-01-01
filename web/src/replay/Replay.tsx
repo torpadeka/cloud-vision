@@ -8,6 +8,7 @@ import { useIcons } from './AbilityIcon';
 import { useClock } from './clock';
 import { Controls, jump } from './Controls';
 import { EventList } from './EventList';
+import { RIOT_NOTICE } from './MapBack';
 import { letters } from './letters';
 import { type Moment, moments, type Site, tell } from './moments';
 import './replay.css';
@@ -18,6 +19,7 @@ import { stateAt, type Timer } from './state';
 import { Teams } from './Teams';
 import { useAddress } from './useAddress';
 import { useFlatMap } from './useFlatMap';
+import { usePlaying } from './usePlaying';
 
 interface Props {
   match: Match;
@@ -44,11 +46,6 @@ export function Replay(props: Props) {
 
 const NO_SITES: Site[] = [];
 const PANELS = [{ value: 'players' as const, label: 'Players' }, { value: 'events' as const, label: 'Events' }];
-
-/** Riot's own words, with our name in them. */
-const NOTICE =
-  "CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. " +
-  'Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.';
 
 function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { round: Round }) {
   const { pause } = useClock.getState();
@@ -142,7 +139,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
         {pictures && (
           <details>
             <summary>Riot's notice</summary>
-            <p>{NOTICE}</p>
+            <p>{RIOT_NOTICE}</p>
           </details>
         )}
       </div>
@@ -178,21 +175,6 @@ function Step({ to, label, d }: { to: string | undefined; label: string; d: stri
   ) : (
     <span className="off">{icon}</span>
   );
-}
-
-/** Moves the clock while it plays. Nothing plays before the coach asks for it. */
-function usePlaying() {
-  const playing = useClock((c) => c.playing);
-  useEffect(() => {
-    if (!playing) return;
-    let last = performance.now();
-    let next = requestAnimationFrame(function step(now) {
-      useClock.getState().tick(Math.max(0, now - last) / 1000);
-      last = now;
-      next = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(next);
-  }, [playing]);
 }
 
 /** Space plays and pauses. The arrows move by a second, and with Shift to the next or previous event. Escape clears the filter. */

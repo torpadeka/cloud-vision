@@ -116,3 +116,12 @@ What was built in each session, which JetBrains tool and which agent helped, and
 
 **Decided by a person**
 - The signs were too big, the recon eye most of all, and a crowded B needs a closer look because more utility will come.
+
+## 1 January 2027: compare rounds (issue #8)
+
+**Tools:** Codex for implementation and tests. Playwright drove Chrome with six locally imported GRID matches.
+
+**Built**
+- An All together overlay and One round preview with one timer and the same map position rule as the replay.
+- A link generator for counts, a summary link, and round links that open at the shared time.
+- A benchmark of 20 rounds on Haven, Ascent and Icebox. The full-map views kept all 200 markers in frame and each browser run was above 30 updates per second.
