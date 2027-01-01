@@ -22,9 +22,13 @@ export interface Clock {
   speed: Speed;
   playing: boolean;
   selected: Selection | null;
+  /** ID of the event that was clicked, see RoundEvent. */
+  event: string | null;
   /** Show a round, paused, at the moment the barriers drop unless told otherwise. Only the speed stays. */
   open: (match: string, round: Round, at?: At) => void;
   seek: (time: number) => void;
+  /** Stop at the exact moment of an event, also when it is earlier than the bar starts. */
+  show: (time: number, event: string | null) => void;
   play: () => void;
   pause: () => void;
   setSpeed: (speed: Speed) => void;
@@ -33,7 +37,8 @@ export interface Clock {
   tick: (seconds: number) => void;
 }
 
-const within = (time: number, { from, to }: Pick<Clock, 'from' | 'to'>) => Math.min(to, Math.max(from, time));
+/** An event can be earlier than the bar starts. From there, time goes on as usual, but not further back. */
+const within = (time: number, now: Pick<Clock, 'from' | 'to' | 'time'>) => Math.min(now.to, Math.max(Math.min(now.from, now.time), time));
 
 export const useClock = create<Clock>()((set) => ({
   match: null,
@@ -44,11 +49,13 @@ export const useClock = create<Clock>()((set) => ({
   speed: 1,
   playing: false,
   selected: null,
+  event: null,
   open: (match, round, { t = 0, selected = null } = {}) => {
     const range = { from: Math.min(0, Math.max(round.start, EARLIEST)), to: Math.max(round.end, round.decided, 0) };
-    set({ match, round: round.n, ...range, time: within(t, range), playing: false, selected });
+    set({ match, round: round.n, ...range, time: within(t, { ...range, time: round.start }), playing: false, selected, event: null });
   },
   seek: (time) => set((now) => ({ time: within(time, now) })),
+  show: (time, event) => set({ time, event, playing: false }),
   // At the end, it starts again from the moment the barriers drop.
   play: () => set((now) => ({ playing: true, time: now.time >= now.to ? 0 : now.time })),
   pause: () => set({ playing: false }),

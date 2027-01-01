@@ -48,14 +48,14 @@ def download(store: Store, names: list[str], timeout: float = 15) -> list[str]:
     if not missing:
         return []
     try:
-        rows = {m["displayName"].lower(): m for m in orjson.loads(_get(LIST, timeout))["data"]}
+        rows = {m["displayName"].lower(): m for m in orjson.loads(get(LIST, timeout))["data"]}
     except (OSError, ValueError, KeyError, TypeError):
         return missing
     known = read_json(store.minimap_list) if store.minimap_list.is_file() else {}
     for name in missing:
         try:
             row = rows[name]
-            image = _get(row["displayIcon"], timeout) if str(row["displayIcon"]).startswith(HOST) else b""
+            image = get(row["displayIcon"], timeout) if str(row["displayIcon"]).startswith(HOST) else b""
             if image.startswith(PNG):
                 known[name] = _where(row)
                 store.minimap(name).parent.mkdir(parents=True, exist_ok=True)
@@ -72,7 +72,7 @@ def _where(row: dict) -> dict:
     return {"left": -row["xScalarToAdd"] / across, "top": -row["yScalarToAdd"] / down, "width": 1 / across, "height": -1 / down}
 
 
-def _get(address: str, timeout: float) -> bytes:
+def get(address: str, timeout: float) -> bytes:
     request = urllib.request.Request(address, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(request, timeout=timeout) as answer:
         content = answer.read(LARGEST + 1)

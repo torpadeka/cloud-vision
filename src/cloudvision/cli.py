@@ -37,7 +37,7 @@ def _parser() -> argparse.ArgumentParser:
 
     commands.add_parser("doctor", help="check the setup").set_defaults(run=_doctor)
 
-    check = commands.add_parser("check-repo", help="stop match data, minimaps and keys from being committed")
+    check = commands.add_parser("check-repo", help="stop match data, Riot's pictures and keys from being committed")
     check.add_argument("--all", action="store_true", help="check every file git knows, not only the staged ones")
     check.set_defaults(run=_check_repo)
 
@@ -82,8 +82,9 @@ def _check_repo(args) -> int:
     from .store import Store
 
     here = repo_check.top_folder(Path.cwd())
-    minimaps = settings_module.load().data / Store.MINIMAPS
-    problems = repo_check.check_tracked(here, minimaps) if args.all else repo_check.check_staged(here, minimaps)
+    data = settings_module.load().data
+    pictures = (data / Store.MINIMAPS, data / Store.ABILITY_ICONS)
+    problems = repo_check.check_tracked(here, *pictures) if args.all else repo_check.check_staged(here, *pictures)
     if not problems:
         return 0
     print("Stopped. These files must not go into git:\n")

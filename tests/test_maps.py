@@ -296,7 +296,7 @@ def answers(monkeypatch, row, image=minimaps.PNG + b"rest"):
         asked.append(address)
         return orjson.dumps({"data": [row]}) if address == places.LIST else image
 
-    monkeypatch.setattr(minimaps, "_get", get)
+    monkeypatch.setattr(minimaps, "get", get)
     return asked
 
 
@@ -323,7 +323,7 @@ def test_without_internet_our_own_drawing_is_used(started, tmp_path, monkeypatch
     def offline(address, timeout):
         raise OSError
 
-    monkeypatch.setattr(minimaps, "_get", offline)
+    monkeypatch.setattr(minimaps, "get", offline)
     assert minimaps.download(Store(tmp_path), ["foundry"]) == ["foundry"]
     m = load(started.store, "foundry")
     assert "our own drawing" in pictures._section(m, started.store) and "<image" not in pictures._section(m, started.store)

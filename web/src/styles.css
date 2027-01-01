@@ -46,6 +46,9 @@ pre { overflow-x: auto; margin: 12px 0 0; padding: 12px 14px; border-radius: 12p
 .note { margin: 18px 0; padding: 12px 16px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; }
 .note summary { cursor: pointer; font-weight: 600; }
 .note p { margin-top: 10px; }
+.match-coverage p { margin: 0; }
+.match-coverage details { margin-top: 6px; }
+.match-coverage ul { margin: 6px 0 0; padding-left: 22px; }
 .plain { margin: 0; padding: 0; list-style: none; max-width: 80ch; }
 .plain li { padding: 10px 0; border-top: 1px solid var(--line); }
 .made-up { display: inline-block; padding: 1px 9px; border: 1px solid var(--line); border-radius: 99px; font: 600 .82rem/1.6 var(--body); color: var(--ink2); white-space: nowrap; }

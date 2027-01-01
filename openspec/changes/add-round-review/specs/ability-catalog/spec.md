@@ -15,9 +15,17 @@ The system SHALL give each of the 111 ability IDs in the data a readable name, i
 - **WHEN** a newer file has an ID that isn't in the catalog
 - **THEN** the app shows a readable name made from the ID, uses the type "other", and lists it in the import report
 
-### Requirement: No Riot artwork
-The catalog MUST use our own shapes and letters, not Riot's icons.
+### Requirement: Signs and icons
+Every utility mark SHALL use our own shape for its type and the agent's letter. Where Riot's icon of the ability is on this computer, the app SHALL show it too, in the event list and on the map. Riot's icons MUST stay out of the repo, and the app SHALL say that they belong to Riot Games.
 
 #### Scenario: Utility mark
 - **WHEN** a mark is drawn on the map
-- **THEN** it uses the shape for its type and the agent's letter
+- **THEN** it uses the shape for its type and the agent's letter, and the ability's icon lies on the side away from the aim
+
+#### Scenario: No icon
+- **WHEN** an ability has no icon on this computer
+- **THEN** our own shape is shown alone, and everything else works the same
+
+#### Scenario: Add an icon by mistake
+- **WHEN** someone stages a downloaded icon, also under another name
+- **THEN** the repo check fails and names the file

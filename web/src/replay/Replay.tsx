@@ -2,10 +2,12 @@ import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'r
 import type { Match, Round } from '../data/types';
 import { countdown, HOW, mapName } from '../data/words';
 import { RoundStrip } from '../match/RoundStrip';
-import { Message } from '../ui/parts';
+import { Choice, Message } from '../ui/parts';
 import { toMatch, toRound } from '../ui/route';
+import { useIcons } from './AbilityIcon';
 import { useClock } from './clock';
 import { Controls, jump } from './Controls';
+import { EventList } from './EventList';
 import { letters } from './letters';
 import { type Moment, moments, type Site, tell } from './moments';
 import './replay.css';
@@ -40,6 +42,7 @@ export function Replay(props: Props) {
 }
 
 const NO_SITES: Site[] = [];
+const PANELS = [{ value: 'players' as const, label: 'Players' }, { value: 'events' as const, label: 'Events' }];
 
 /** Riot's own words, with our name in them. */
 const NOTICE =
@@ -56,9 +59,11 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
   const time = useClock((c) => (c.match === match.id && c.round === round.n ? c.time : 0));
   const selected = useClock((c) => (c.match === match.id && c.round === round.n ? c.selected : null));
   const events = useMemo(() => moments(round).filter((m) => involves(selected, m, match, round)), [match, round, selected]);
-  useKeys(events);
+  useKeys(round, events);
   const [pointed, setPointed] = useState<string | null>(null);
+  const [panel, setPanel] = useState<'players' | 'events'>('players');
   const flat = useFlatMap(mapFile, match.madeUp);
+  const icons = useIcons();
   const teams = useMemo(() => match.teams.map((t) => t.id).sort((a, b) => order.indexOf(a) - order.indexOf(b)), [match, order]);
   const marks = useMemo(() => letters(match.players), [match]);
   const shown = stateAt(match, round, time, selected);
@@ -67,6 +72,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
   const team = (id: string) => match.teams.find((t) => t.id === id);
   const at = match.rounds.indexOf(round);
   const [before, after] = [match.rounds[at - 1], match.rounds[at + 1]];
+  const pictures = flat?.minimap ? (icons.size ? 'minimap and the ability icons belong' : 'minimap belongs') : icons.size ? 'ability icons belong' : null;
   const noPositions = !Object.values(round.positions).some((samples) => samples.length);
 
   return (
@@ -110,7 +116,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
         </p>
       </div>
       {flat ? (
-        <Stage match={match} round={round} shown={shown} flat={flat} teams={teams} letters={marks} pointed={pointed} onPoint={setPointed} />
+        <Stage match={match} round={round} shown={shown} flat={flat} teams={teams} letters={marks} icons={icons} pointed={pointed} onPoint={setPointed} />
       ) : (
         <div className="stage" />
       )}
@@ -129,16 +135,23 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
           </p>
         )}
         <p>
-          Match data by GRID.{flat?.minimap && ' The minimap belongs to Riot Games.'} This project is not endorsed by Riot Games.
+          Match data by GRID.{pictures && ` The ${pictures} to Riot Games.`} This project is not endorsed by Riot Games.
         </p>
-        {flat?.minimap && (
+        {pictures && (
           <details>
             <summary>Riot's notice</summary>
             <p>{NOTICE}</p>
           </details>
         )}
       </div>
-      <Teams match={match} round={round} shown={shown} teams={teams} letters={marks} onPoint={setPointed} />
+      <div className="side">
+        <Choice label="Next to the map" options={PANELS} value={panel} onChange={setPanel} />
+        {panel === 'players' ? (
+          <Teams match={match} round={round} shown={shown} teams={teams} letters={marks} onPoint={setPointed} />
+        ) : (
+          <EventList match={match} round={round} time={time} teams={teams} sites={sites} icons={icons} selected={selected} />
+        )}
+      </div>
       <Controls match={match} round={round} time={time} teams={teams} sites={sites} events={events} />
     </div>
   );
@@ -181,7 +194,7 @@ function usePlaying() {
 }
 
 /** Space plays and pauses. The arrows move by a second, and with Shift to the next or previous event. Escape clears the filter. */
-function useKeys(events: Moment[]) {
+function useKeys(round: Round, events: Moment[]) {
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
       const { time, playing, play, pause, seek, selected, select } = useClock.getState();
@@ -193,7 +206,7 @@ function useKeys(events: Moment[]) {
         if (!e.repeat) (playing ? pause : play)();
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         const way = e.key === 'ArrowRight' ? 1 : -1;
-        if (e.shiftKey) jump(events, way > 0 ? 'next' : 'previous');
+        if (e.shiftKey) jump(round, events, way > 0 ? 'next' : 'previous');
         else seek(time + way);
       } else if (e.key === 'Escape' && selected) select(null);
       else return;
@@ -201,7 +214,7 @@ function useKeys(events: Moment[]) {
     };
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
-  }, [events]);
+  }, [round, events]);
 }
 
 /** After a click with the mouse, the space bar should play and pause again instead of pressing the same button. */
