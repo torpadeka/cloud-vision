@@ -34,6 +34,7 @@ main > section .strip li a { max-width: none; }
 .lead em { position: absolute; left: 50%; transform: translateX(-50%); color: var(--ink); font-style: normal; font-weight: 600; line-height: 20px; }
 .lead .above { bottom: 100%; }
 .lead .below { top: 100%; }
+.round-table small { display: block; color: var(--ink2); font-size: .88rem; }
 .strip + details { margin-top: 18px; }
 .strip + details summary { width: fit-content; margin-bottom: 10px; cursor: pointer; font-weight: 600; }
 @media (max-width: 800px) {

@@ -37,10 +37,13 @@ def save(settings: Settings) -> list[str]:
         raise NotSaved("The made-up matches are not there yet.")
     if folder.exists() and not (folder / "data" / "catalog.json").is_file():
         raise NotSaved(f"{folder} holds something else, so nothing was written there.")
-    shutil.rmtree(folder, ignore_errors=True)
-    shutil.copytree(settings.web, folder)
+    # Made next to the old one and swapped at the end, so a stopped run never leaves half a demo.
+    new, old = folder.with_name("demo-new"), folder.with_name("demo-old")
+    for left_over in (new, old):
+        shutil.rmtree(left_over, ignore_errors=True)
+    shutil.copytree(settings.web, new)
 
-    store, data = library.store, folder / "data"
+    store, data = library.store, new / "data"
     for game in games:
         for kind in COUNTED:
             write_json(data / kind / f"{game.id}.json", getattr(library, kind)(game.id))
@@ -52,4 +55,11 @@ def save(settings: Settings) -> list[str]:
             (data / file.parent.name).mkdir(exist_ok=True)
             shutil.copyfile(file, data / file.parent.name / file.name)
     write_json(data / "catalog.json", library.for_page())
+    try:
+        if folder.exists():
+            folder.rename(old)
+        new.rename(folder)
+    except OSError as error:  # Windows keeps a folder that another program has open
+        raise NotSaved(f"{folder} could not be replaced ({error.strerror}). Close the program that uses it, then try again.") from error
+    shutil.rmtree(old, ignore_errors=True)
     return [g.id for g in games]

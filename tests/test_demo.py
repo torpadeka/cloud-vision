@@ -77,6 +77,31 @@ def test_saving_again_drops_old_files_but_never_a_folder_of_someone_else(setting
     assert (folder / "notes.txt").read_text() == "mine"
 
 
+def test_a_stopped_run_keeps_the_old_demo_and_does_not_block_the_next(settings, monkeypatch):
+    demo.save(settings)
+    folder = demo.folder_of(settings)
+
+    def stop(*args):
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(demo.Library, "operator", stop)
+        with pytest.raises(KeyboardInterrupt):
+            demo.save(settings)
+    assert (folder / "data" / "catalog.json").is_file()
+    assert demo.save(settings) == ["demo-1-1"]
+    assert sorted(p.name for p in settings.data.glob("demo*")) == ["demo"]
+
+
+def test_a_demo_in_use_is_explained(settings, monkeypatch):
+    def busy(self, target):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr("pathlib.Path.rename", busy)
+    with pytest.raises(demo.NotSaved, match="could not be replaced"):
+        demo.save(settings)
+
+
 def test_it_says_what_is_missing(settings):
     Store(settings.data).game("demo-1-1").unlink()
     with pytest.raises(demo.NotSaved, match="not there yet"):

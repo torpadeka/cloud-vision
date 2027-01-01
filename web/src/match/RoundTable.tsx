@@ -8,7 +8,7 @@ export function RoundTable({ match, order }: { match: Match; order: string[] }) 
   const teams = [...match.teams].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   return (
     <div className="scroll">
-      <table>
+      <table className="round-table">
         <thead>
           <tr>
             <th scope="col">Round</th>
