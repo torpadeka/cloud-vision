@@ -27,7 +27,7 @@ from cloudvision.sample.grid_file import grid_xyz
 from cloudvision.sample.teams import TEAMS
 from cloudvision.server.app import create_app
 from cloudvision.settings import Settings
-from cloudvision.store import Store, read_json
+from cloudvision.store import Store, read_json, write_json
 
 NOWHERE = np.zeros((0, 3), np.float32)
 
@@ -435,6 +435,36 @@ def started(tmp_path_factory):
 @pytest.fixture(scope="module")
 def made(started):
     return load(started.store, "foundry")
+
+
+def test_the_made_up_matches_have_site_chances_that_stop_before_the_plant(started):
+    listed = [g["id"] for series in started.for_page()["series"] for g in series["games"]]
+    assert len(listed) == 8 and load(started.store, "foundry").games == 8, "the practice matches are only for the meter"
+    for game in listed:
+        found = read_json(started.store.site_chances(game))
+        assert found["format"] == 1 and found["id"] == game and found["map"] == "foundry" and found["sites"] == ["A", "B"]
+        assert set(found["test"]) == {"rounds", "right", "counting", "sure", "sureRight", "weak"}
+        rounds = read_json(started.store.game(game))["rounds"]
+        assert set(found["planted"]) == {str(r["n"]) for r in rounds if r["plant"]} and set(found["planted"].values()) <= {"A", "B"}
+        for rnd in rounds:
+            last = min(rnd["decided"], rnd["plant"]["t"] if rnd["plant"] else rnd["decided"])
+            values = found["rounds"].get(str(rnd["n"]), [])
+            assert len(values) == sum(t < last for t in range(0, 61, 5))
+            assert all(len(v) == 2 and all(isinstance(p, int) and 0 <= p <= 100 for p in v) for v in values)
+    assert sorted(p.stem for p in (started.store.root / "site-chances").iterdir()) == sorted(listed)
+    test = read_json(started.store.site_test("foundry"))
+    assert test["passed"] and test["games"] == 48
+
+
+def test_the_server_hands_out_site_chances_in_the_current_format(started, tmp_path):
+    served = Library(started.settings)
+    with TestClient(create_app(served.settings, served), base_url="http://127.0.0.1:8710") as client:
+        assert client.get("/data/site-chances/demo-1-1.json").json()["id"] == "demo-1-1"
+        assert [client.get(f"/data/site-chances/{name}.json").status_code for name in ("nope-1", "..%2Fx")] == [404] * 2
+    old = Library(Settings(tmp_path, tmp_path, tmp_path))
+    write_json(old.store.site_chances("demo-1-1"), {"format": 0})
+    with TestClient(create_app(old.settings, old), base_url="http://127.0.0.1:8710") as client:
+        assert client.get("/data/site-chances/demo-1-1.json").status_code == 404
 
 
 def at(right, up):

@@ -38,7 +38,7 @@ From the data license and its README:
 
 **`prototype/` and `.github/modernize/` stay out of the public repo.** The first has licensed data, the second has nothing to do with the app.
 
-**If time runs short,** drop `add-site-prediction` first, then `add-scouting-report`.
+**If time runs short,** drop the landing estimates in `add-lineups` first (#24), then `add-scouting-report`.
 
 ## Browser import experiment
 

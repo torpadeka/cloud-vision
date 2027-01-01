@@ -1,4 +1,4 @@
-"""Creates the made-up matches and their map in the output folder when they are missing."""
+"""Creates the made-up matches, their map and their site meter in the output folder when they are missing."""
 
 from __future__ import annotations
 
@@ -11,7 +11,8 @@ from datetime import UTC, datetime, timedelta
 from itertools import combinations
 from pathlib import Path
 
-from ..catalog import read
+from ..analysis import site_meter
+from ..catalog import Game, read
 from ..importer.bulk import import_many
 from ..maps.build import build_maps
 from ..maps.file import FORMAT as MAP_FORMAT
@@ -24,6 +25,8 @@ from .teams import TEAMS
 
 EVENT = "Made-up Cup"
 FIRST_DAY = datetime(2026, 11, 20, 17, 0, tzinfo=UTC)
+PRACTICE = 40
+"""Matches only the site meter sees. Eight are too few to test it. Fixed ahead: don't change it to get a result."""
 
 
 @dataclass(frozen=True)
@@ -59,8 +62,17 @@ def fixtures() -> list[Fixture]:
     ]
 
 
+def practice_fixtures() -> list[Fixture]:
+    """The same pairs of teams over and over, on the days before the matches in the list."""
+    pairs = list(combinations(range(len(TEAMS)), 2))
+    return [
+        Fixture(f"practice-{n}", "Practice", FIRST_DAY - timedelta(days=PRACTICE + 1 - n), pairs[(n - 1) % len(pairs)])
+        for n in range(1, PRACTICE + 1)
+    ]
+
+
 def make(folder: Path, store: Store, progress: Progress, again: bool = False) -> None:
-    """Play and import all made-up matches, then build their map. Does nothing if all of it is already there."""
+    """Play and import all made-up matches, build their map, and run the site meter. Does nothing if all of it is already there."""
     todo = fixtures()
     stamp = folder / "generator.txt"
     version = _version()
@@ -69,37 +81,71 @@ def make(folder: Path, store: Store, progress: Progress, again: bool = False) ->
     try:
         if not fresh:
             shutil.rmtree(folder, ignore_errors=True)
-            rows = _play_all(todo, folder, progress)
-            write_table(folder / "meta" / "games.csv", [game for game, _ in rows])
-            write_table(folder / "val" / "series.csv", [series for _, series in rows])
+            _write(todo, folder, progress, 0.45)
         progress.share = 0.45
-        problems = []
-
-        def done(game, report, problem) -> None:
-            progress.share += 0.45 / len(todo)
-            if problem:
-                problems.append(f"{game.id}: {problem}")
-
-        games = read((folder, True)).usable(made_up=True)
-        import_many(games, folder, store, done, again=not fresh, workers=_workers())
-        if problems:
-            raise OSError(problems[0])
+        games = _import_all(folder, store, progress, 0.45, again=not fresh)
         name = foundry().name
-        if not fresh or not store.has_map(name, MAP_FORMAT) or not store.has_drawing(name, DRAWING_FORMAT):
+        build = not fresh or not store.has_map(name, MAP_FORMAT) or not store.has_drawing(name, DRAWING_FORMAT)
+        if build:
             with ProcessPoolExecutor(min(_workers(), len(todo))) as pool:
                 build_maps(games, folder, store, pool, lambda name, check: None)
+        if build or not site_meter.is_done(games, store):
+            extra = practice(folder, again)
+            with ProcessPoolExecutor(_workers()) as pool:
+                site_meter.run(games, store, pool, _workers(), extra)
         stamp.write_text(version)
     except OSError as error:
         progress.state, progress.problem = "failed", f"The made-up matches could not be created: {error}"
 
 
-def _play_all(todo: list[Fixture], folder: Path, progress: Progress) -> list[tuple[dict, dict]]:
+def practice(folder: Path, again: bool = False) -> tuple[Store, list[Game]]:
+    """The practice matches, played and imported if they are missing or old.
+
+    They lie in their own folder next to the made-up matches in `folder`, imports included, so
+    they are never in the match list or in the map.
+    """
+    own = folder.with_name("sample-practice")
+    stamp = own / "generator.txt"
+    version = _version()
+    fresh = not again and stamp.is_file() and stamp.read_text() == version
+    if not fresh:
+        shutil.rmtree(own, ignore_errors=True)
+        _write(practice_fixtures(), own, Progress(), 0)
+    store = Store(own)
+    games = _import_all(own, store, Progress(), 0, again=not fresh)
+    stamp.write_text(version)
+    return store, games
+
+
+def _write(todo: list[Fixture], folder: Path, progress: Progress, share: float) -> None:
+    """Play these matches and write their files with the two index files."""
+    rows = _play_all(todo, folder, progress, share)
+    write_table(folder / "meta" / "games.csv", [game for game, _ in rows])
+    write_table(folder / "val" / "series.csv", [series for _, series in rows])
+
+
+def _import_all(folder: Path, store: Store, progress: Progress, share: float, again: bool) -> list[Game]:
+    games = read((folder, True)).usable(made_up=True)
+    problems = []
+
+    def done(game, report, problem) -> None:
+        progress.share += share / len(games)
+        if problem:
+            problems.append(f"{game.id}: {problem}")
+
+    import_many(games, folder, store, done, again=again, workers=_workers())
+    if problems:
+        raise OSError(problems[0])
+    return games
+
+
+def _play_all(todo: list[Fixture], folder: Path, progress: Progress, share: float) -> list[tuple[dict, dict]]:
     rows = {}
     with ProcessPoolExecutor(min(_workers(), len(todo))) as pool:
         jobs = {pool.submit(play, f, folder): f for f in todo}
         for job in as_completed(jobs):
             rows[jobs[job].series] = job.result()
-            progress.share += 0.45 / len(todo)
+            progress.share += share / len(todo)
     return [rows[f.series] for f in todo]
 
 
@@ -133,8 +179,8 @@ def _workers() -> int:
 
 
 def _version() -> str:
-    """Changes with the code of the generator and the map builder, so old made-up matches and maps are replaced."""
+    """Changes with the code of the generator, the map builder and the site meter, so old made-up files are replaced."""
     here = Path(__file__).parent
-    files = [*sorted(here.glob("*.py")), *sorted((here.parent / "maps").glob("*.py"))]
+    files = [*sorted(here.glob("*.py")), *(p for part in ("maps", "analysis") for p in sorted((here.parent / part).glob("*.py")))]
     code = b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in files)
     return hashlib.sha256(code).hexdigest()

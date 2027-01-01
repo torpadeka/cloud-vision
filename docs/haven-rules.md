@@ -212,7 +212,7 @@ The typical landing miss, on games the model never saw:
 
 The 15 closest attack rounds agree on the plant site 60% of the time. Always guessing the most common site gets 43%.
 
-Site prediction, on 5,731 attack rounds with a plant:
+Site prediction, on 5,731 attack rounds with a plant (checked, our results are in the design of `add-site-prediction`):
 
 | Time | Model | Counting players | Always the same site |
 |---|---|---|---|

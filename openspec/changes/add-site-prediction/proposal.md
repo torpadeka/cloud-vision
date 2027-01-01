@@ -1,6 +1,6 @@
 ## Why
 
-In a replay, it helps to see when an attack became readable: at which second did the positions give the site away? The prototype has a meter for this on Haven. It is the least important feature, so it comes last and stays only if it proves itself.
+In a replay, it helps to see when an attack became readable: at which second did the positions give the site away? The prototype has a meter for this on Haven. It stays only on maps where it proves itself.
 
 ## What Changes
 
@@ -21,6 +21,6 @@ None.
 
 ## Impact
 
-- New code in `src/cloudvision/analysis/` and one meter in the replay. Models stay in the output folder.
+- New code in `src/cloudvision/analysis/` and one meter in the replay. No model is saved, only the values and the test results, both in the output folder.
 - Needs all games of a map imported, plus sites and walking distance from `add-map-geometry`.
-- First change to drop if time runs short. Nothing else depends on it.
+- Nothing else depends on it.

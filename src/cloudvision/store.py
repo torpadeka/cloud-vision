@@ -41,6 +41,14 @@ class Store:
         """Our own flat drawing of a map, for the replay."""
         return self._path("drawings", name)
 
+    def site_chances(self, map_id: str) -> Path:
+        """The site meter's values for each round of one game."""
+        return self._path("site-chances", map_id)
+
+    def site_test(self, name: str) -> Path:
+        """How well the site meter did on one map file."""
+        return self._path("site-tests", name)
+
     @property
     def map_pictures(self) -> Path:
         """One page with a picture of every map, for a player to look over."""
@@ -89,6 +97,14 @@ class Store:
     def has_drawing(self, name: str, file_format: int) -> bool:
         """True if the flat drawing of this map is made in the current file format."""
         return _starts_with_format(self.drawing(name), file_format)
+
+    def has_site_chances(self, map_id: str, file_format: int) -> bool:
+        """True if this game has site meter values in the current file format."""
+        return _starts_with_format(self.site_chances(map_id), file_format)
+
+    def has_site_test(self, name: str, file_format: int) -> bool:
+        """True if the site meter was tested on this map file in the current file format."""
+        return _starts_with_format(self.site_test(name), file_format)
 
     def games(self, file_format: int) -> set[str]:
         """IDs of all maps that can be opened right away."""

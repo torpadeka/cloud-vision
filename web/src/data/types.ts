@@ -219,6 +219,34 @@ export interface MinimapPlace {
   height: number;
 }
 
+/** How likely each site is, every 5 seconds of every round. Only maps that passed their test have this file. */
+export const SITE_CHANCES_FORMAT = 1;
+
+export interface SiteChances {
+  format: number;
+  id: string;
+  map: string;
+  sites: string[];
+  /** All rounds on this map that the model was built from. For one match, it uses only those from other series. */
+  learned: number;
+  /** How it did on unseen series. `right`, `counting` and `rounds` are at 20 seconds. */
+  test: {
+    rounds: number;
+    right: number;
+    /** How often a model that only counts players near each site was right. */
+    counting: number;
+    /** Values that named a site, and how many of those were right. */
+    sure: number;
+    sureRight: number;
+    /** The site it misses most. */
+    weak: { site: string; found: number; planted: number };
+  };
+  /** By round number. Entry k is the value at 5 * k seconds: whole percents in the order of `sites`. */
+  rounds: Record<string, number[][]>;
+  /** Where the spike went, by round number. Rounds without a known place are missing. */
+  planted: Record<string, string>;
+}
+
 /** What the importer could not find. */
 export interface Report {
   id: string;

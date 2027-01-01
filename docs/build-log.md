@@ -89,3 +89,19 @@ What was built in each session, which JetBrains tool and which agent helped, and
 
 **Decided by a person**
 - The redesign has its own pull request, apart from the round strip and the filter.
+
+## 31 December 2026: when an attack became readable (issue #34)
+
+**Tools:** Claude Code (Claude Opus 5.6) in Orca planned, measured and reviewed. Two Claude Sonnet agents wrote the Python and the web part.
+
+**Built**
+- A meter in the replay that says which site the attackers' positions point to, every 5 seconds from 0 to 60.
+- `cloudvision site-meter`, which tests the meter on every map and switches it on only where it beats counting players.
+
+**Decided by the team**
+- The feature is important. The landing estimates (#24) take its place as the first to drop.
+
+**What the agent's own checks found**
+- One way of splitting the matches is not enough: Pearl passed with one split and failed with five others. A value is now the average over five splits.
+- In 19 of 30,750 checked moments, deleting later data changed the inputs. A few recordings are not in time order, and the search for the last position tripped over them. After the fix it is 0 of 30,750.
+- The two extra plants of an earlier recount were undone when matches were rolled back.

@@ -1,6 +1,6 @@
 import {
   type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, type Places,
-  type Report, type Status,
+  type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status,
 } from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
@@ -38,6 +38,18 @@ export const loadMatch = (id: string) =>
   readJson<Match>(`data/games/${encodeURIComponent(id)}.json`, (m) => m.format === FORMAT && m.id === id && Array.isArray(m.rounds) && m.rounds.length > 0);
 
 export const loadReport = (id: string) => readJson<Report>(`data/reports/${encodeURIComponent(id)}.json`, (r) => Array.isArray(r.gaps));
+
+/** Fails with `missing` on a map that did not pass its test. */
+export const loadSiteChances = (id: string) =>
+  readJson<SiteChances>(`data/site-chances/${encodeURIComponent(id)}.json`, (c) => {
+    const { rounds, right, counting, sure, sureRight, weak } = c.test ?? {};
+    const numbers = (values: unknown[]) => values.every(Number.isFinite);
+    return (
+      c.format === SITE_CHANCES_FORMAT && c.id === id && Array.isArray(c.sites) && c.sites.length > 0 &&
+      typeof weak?.site === 'string' && numbers([c.learned, rounds, right, counting, sure, sureRight, weak.found, weak.planted]) &&
+      !!c.planted && !!c.rounds && Object.values(c.rounds).every((values) => Array.isArray(values) && values.every((v) => Array.isArray(v) && v.length === c.sites.length && numbers(v)))
+    );
+  });
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 
