@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
 import { loadPlans } from '../data/load';
-import type { Match, PlanGroup, TeamPlans } from '../data/types';
+import type { Match, PlanGroup } from '../data/types';
 import { BUY, count } from '../data/words';
 import { Sign } from '../replay/Teams';
 import { toRound, toRounds } from '../ui/route';
+import { useCounts } from './useCounts';
 
 /** Plans are read from where everyone stands at this moment, so their rounds open there. */
 const EARLY = 10;
@@ -14,7 +14,7 @@ const SIDES = [
 
 /** Which plans each team used, by side and round type. It only says what they did, never what they will do. */
 export function Plans({ match, order }: { match: Match; order: string[] }) {
-  const plans = usePlans(match.id);
+  const plans = useCounts(match.id, loadPlans);
   if (plans === undefined) return null;
   return (
     <section>
@@ -24,7 +24,7 @@ export function Plans({ match, order }: { match: Match; order: string[] }) {
       {plans && !plans.why && (
         <>
           {order.map((team, n) => (
-            <div key={team} className="plans">
+            <div key={team} className="by-side">
               <h3>
                 <Sign shape={n ? 'two' : 'one'} />
                 {match.teams.find((t) => t.id === team)?.name}
@@ -95,20 +95,4 @@ function explain(map: string, sites: string[]): string {
   if (map === 'haven') return `${attack} "Balanced" is 2 defenders in A, 1 in B and 2 in C. "One floating" is 2 in A, 2 in C and 1 in mid or elsewhere. "Heavy A" is 3 in A and 2 in C, and "Heavy C" is the other way around. "Other shapes" is everything else.`;
   const [shape, first, rest] = sites.length === 3 ? ['2-1-2', '2 defenders', '1 closest to B and 2 closest to C'] : ['3-2', '3 defenders', '2 closest to B'];
   return `${attack} "${shape}" means ${first} closest to A on foot, ${rest}. "Between" means about as close to two sites.`;
-}
-
-/** Undefined while it loads, and null if it is not there. */
-function usePlans(id: string): TeamPlans | null | undefined {
-  const [found, setFound] = useState<{ id: string; plans: TeamPlans | null }>();
-  useEffect(() => {
-    let wanted = true;
-    const show = (plans: TeamPlans | null) => {
-      if (wanted) setFound({ id, plans });
-    };
-    void loadPlans(id).then(show, () => show(null));
-    return () => {
-      wanted = false;
-    };
-  }, [id]);
-  return found?.id === id ? found.plans : undefined;
 }

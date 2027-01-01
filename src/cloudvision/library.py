@@ -7,7 +7,7 @@ from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
-from .analysis import plans, players
+from .analysis import plans, players, utility
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
@@ -74,6 +74,12 @@ class Library:
         match = read_json(self.store.game(map_id))
         map_file = file_of(match["map"], match["date"])
         return plans.of_match(match, map_file, load_map(self.store, map_file))
+
+    def utility(self, map_id: str) -> dict:
+        """Which utility each player of this imported match used, from where and when. Counted when asked."""
+        match = read_json(self.store.game(map_id))
+        game_map = load_map(self.store, file_of(match["map"], match["date"]))
+        return utility.count(match, game_map.place if game_map else None)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""

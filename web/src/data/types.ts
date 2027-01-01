@@ -274,6 +274,34 @@ export interface PlanGroup {
   plans: { name: string; rounds: string[]; won: string[] }[];
 }
 
+/** Which utility each player used, from where and when. See src/cloudvision/analysis/utility.py. */
+export const UTILITY_FORMAT = 1;
+
+export interface Utility {
+  format: number;
+  id: string;
+  /** False until the map is built. Then no place has a name. */
+  hasPlaces: boolean;
+  /** The one used in the most rounds first. */
+  rows: UtilityRow[];
+  /** One per player, the most damage first. Weapons are left out. */
+  damage: { player: string; amount: number; hits: (At & { ability: string; amount: number })[] }[];
+}
+
+export interface UtilityRow {
+  team: string;
+  side: Side;
+  player: string;
+  ability: string | null;
+  /** Where the player stood. Never where it landed. */
+  place: string | null;
+  part: 'before' | 'early' | 'later' | 'planted';
+  rounds: number;
+  /** All rounds the player was in on this side. */
+  of: number;
+  throws: At[];
+}
+
 /** Our own flat drawing of a map. See src/cloudvision/maps/flat.py. */
 export const DRAWING_FORMAT = 1;
 

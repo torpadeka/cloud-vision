@@ -475,6 +475,12 @@ def test_the_made_up_map_has_plans_tested_on_other_games(started, made):
             assert sum(len(p["won"]) for g in found["groups"] for p in g["plans"]) == len(rounds)
 
 
+def test_the_made_up_matches_have_utility_with_places_and_damage(started):
+    found = started.utility("demo-2-1")
+    assert found["hasPlaces"] and found["rows"][0]["rounds"] >= 3 and found["damage"][0]["amount"] > 0
+    assert {r["place"] for r in found["rows"]} <= {*NAMES["foundry"], None}
+
+
 def test_the_server_hands_out_site_chances_in_the_current_format(started, tmp_path):
     served = Library(started.settings)
     with TestClient(create_app(served.settings, served), base_url="http://127.0.0.1:8710") as client:
