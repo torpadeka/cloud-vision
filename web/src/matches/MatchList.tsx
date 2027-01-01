@@ -6,6 +6,7 @@ import { toMatch } from '../ui/route';
 import { choices, type Filter, find, isFiltered, NO_FILTER } from './filter';
 
 const PAGE = 40;
+const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 interface Props {
   catalog: Catalog;
@@ -42,7 +43,11 @@ export function MatchList({ catalog, status, filter, onFilter }: Props) {
           onChange={(which) => onFilter({ ...NO_FILTER, madeUp: which === 'made-up' })}
         />
       )}
-      {filter.madeUp && <p className="hint">Teams, players and rounds here are invented. They show what the app can do without real match data.</p>}
+      {filter.madeUp ? (
+        <p className="hint">Teams, players and rounds here are invented. They show what the app can do without real match data.</p>
+      ) : (
+        <MatchCoverage series={catalog.series} />
+      )}
 
       <form className="filters" role="search" onSubmit={(e) => e.preventDefault()}>
         <label className="grow">
@@ -126,6 +131,33 @@ export function MatchList({ catalog, status, filter, onFilter }: Props) {
         )
       )}
     </>
+  );
+}
+
+function MatchCoverage({ series }: { series: Series[] }) {
+  const real = series.filter((match) => !match.madeUp);
+  const dates = real.map((match) => match.date).filter((date) => Number.isFinite(Date.parse(date))).sort();
+  const first = dates[0];
+  const last = dates.at(-1);
+  if (!first || !last) return null;
+
+  const start = MONTH.format(new Date(first));
+  const end = MONTH.format(new Date(last));
+  const period = start === end ? 'in ' + start : 'from ' + start + ' to ' + end;
+  const events = [...new Set(real.map((match) => match.event).filter(Boolean))].sort();
+
+  return (
+    <aside className="note match-coverage" aria-label="Real match coverage">
+      <p>Real matches {period}. Newer matches are outside this dataset.</p>
+      {!!events.length && (
+        <details>
+          <summary>{count(events.length, 'event')} covered</summary>
+          <ul>
+            {events.map((event) => <li key={event}>{event}</li>)}
+          </ul>
+        </details>
+      )}
+    </aside>
   );
 }
 

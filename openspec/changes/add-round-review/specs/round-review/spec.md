@@ -73,6 +73,10 @@ Each cast SHALL appear where the player stood, with its type, its agent's letter
 - **WHEN** a Viper throws her smoke
 - **THEN** a mark with an arrow appears at Viper's position, and its card says "thrown from here"
 
+#### Scenario: Smoke placed on the map screen
+- **WHEN** an Omen uses Dark Cover
+- **THEN** a mark without an arrow appears at Omen's position, and its card says "used from here" and that the data does not record where it went
+
 ### Requirement: Player and team filter
 The system SHALL let the coach show one player, one team, or everyone.
 

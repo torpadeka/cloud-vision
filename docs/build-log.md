@@ -44,6 +44,23 @@ What was built in each session, which JetBrains tool and which agent helped, and
 - In the made-up matches, all dots started faded, unlike in real ones. Made-up players stood perfectly still, which GRID's format can't tell from an old position. Now they fidget a little, as people do.
 - Three rounds show the same positions as the prototype's replay, with half of them less than 5 cm apart.
 
+## 31 December 2026: utility on the map and the event list (issue #7)
+
+**Tools:** Claude Code in Orca. Claude Agent (Claude Opus 5.6) wrote the code and looked at a made-up and a real match in a browser.
+
+**Built**
+- The ability list with the types the team confirmed, in one file that the importer and the page both read.
+- A sign for every use of utility where the player stood, with our own shapes, and a card that says "thrown from here".
+- The event list. A click goes to the exact moment, and a kill marks both players.
+
+**Decided by the team**
+- Riot's ability icons are shown too. The first version had only our own shapes.
+
+**What the agent's own checks found**
+- The 111 abilities in the list are exactly the ones in all ability files, with the same agents.
+- Some kills happen at exactly the same time, so the app remembers which one was clicked.
+- Some utility is used minutes before the bar starts. A click in the list still goes to its exact moment.
+
 ## 31 December 2026: browse rounds and share a moment (issue #6)
 
 **Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet for the first version of the code) in Orca. The result was checked in a real browser with made-up and real matches.

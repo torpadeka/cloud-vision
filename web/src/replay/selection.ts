@@ -19,10 +19,13 @@ export const exists = ({ kind, id }: Selection, match: Match) => (kind === 'play
 
 export const covers = (selection: Selection | null, player: Player) => !selection || (selection.kind === 'player' ? player.id : player.team) === selection.id;
 
+export const showsPlayer = (selection: Selection | null, id: string, match: Match) =>
+  !selection || match.players.some((player) => player.id === id && covers(selection, player));
+
 /** Whether an event belongs to what is shown. The end of the round belongs to everyone. */
 export function involves(selection: Selection | null, moment: Moment, match: Match, round: Round): boolean {
   if (!selection) return true;
-  const has = (id: string) => match.players.some((p) => p.id === id && covers(selection, p));
+  const has = (id: string) => showsPlayer(selection, id, match);
   switch (moment.kind) {
     case 'kill':
       return has(moment.kill.killer) || has(moment.kill.victim);

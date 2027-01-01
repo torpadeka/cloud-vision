@@ -18,6 +18,7 @@ class Store:
     """JSON files in the output folder."""
 
     MINIMAPS = "minimaps"
+    ABILITY_ICONS = "ability-icons"
 
     def __init__(self, root: Path):
         self.root = root
@@ -57,6 +58,10 @@ class Store:
     def minimap(self, name: str) -> Path:
         """Riot's minimap image. It stays on this computer."""
         return self._path(self.MINIMAPS, name).with_suffix(".png")
+
+    def ability_icon(self, ability: str) -> Path:
+        """Riot's icon of an ability. It stays on this computer. Some IDs have an apostrophe, which the file name leaves out."""
+        return self._path(self.ABILITY_ICONS, ability.replace("'", "")).with_suffix(".png")
 
     @property
     def minimap_list(self) -> Path:
