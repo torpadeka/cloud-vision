@@ -32,7 +32,7 @@ From the data license and its README:
 
 **The video shows the app with real matches.** The data README says that screenshots and charts may be public. The video never shows raw files, folders or keys. The demo site stays with made-up matches.
 
-**Our code gets the MIT license,** if the team agrees. It is short and widely known. The README says that it doesn't cover match data or game names.
+**Our code gets the MIT license.** The team agreed on 1 January 2027. It is short and widely known. The README says that it doesn't cover match data, map shapes built from it or game names.
 
 **Proof of JetBrains tools:** the shared part of `.idea`, the run configurations in `.run/`, HTTP request files for the local server, and `docs/build-log.md` with what was done where.
 
@@ -72,6 +72,4 @@ To reproduce, run `uv run python -m http.server 8786 --bind 127.0.0.1` from the 
 
 ## Open Questions
 
-- Is the MIT license fine for everyone on the team?
-- Do the organizers agree that map shapes may be public? The license text points to yes. Ask once before publishing.
-- Team size and country limits are in the Official Rules tab. Has someone checked them?
+- None. On 1 January 2027 we decided to publish map shapes without asking the organizers, and confirmed that everyone on the team meets the entry conditions. See `docs/rules-check.md`.

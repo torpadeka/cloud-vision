@@ -121,7 +121,8 @@ describe('the map', () => {
     expect(page.querySelectorAll('.own .block')).toHaveLength(1);
     expect(page.querySelector('.own .ledge')?.getAttribute('d')).toBe('M0 -3000L1000 -3000');
     expect([...page.querySelectorAll('.labels .site')].map((s) => s.textContent)).toEqual(['A', 'B']);
-    expect(screen.queryByText(/The minimap belongs|isn't endorsed/)).toBeNull();
+    expect(screen.queryByText(/The minimap belongs/)).toBeNull();
+    expect(screen.getByText(/^CloudVision isn't endorsed by Riot Games/), 'the notice does not depend on pictures').toBeTruthy();
   });
 
   it('works for a made-up match from plain files, and never asks for a minimap', async () => {

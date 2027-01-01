@@ -7,6 +7,7 @@ import { RoundComparison } from './replay/RoundComparison';
 import { SettingsPage } from './settings/SettingsPage';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { NavBar } from './ui/NavBar';
+import { NOTICE } from './ui/notice';
 import { Message } from './ui/parts';
 import { TO_MATCHES, useRoute } from './ui/route';
 
@@ -57,7 +58,7 @@ export function App() {
       <main>
         <ErrorBoundary key={page}>{content()}</ErrorBoundary>
       </main>
-      <footer>Match data is provided by GRID. This project is not endorsed by Riot Games.</footer>
+      <footer>Match data is provided by GRID. {NOTICE}</footer>
     </>
   );
 }

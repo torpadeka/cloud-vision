@@ -2,13 +2,13 @@ import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'r
 import type { Match, Round } from '../data/types';
 import { countdown, HOW, mapName } from '../data/words';
 import { RoundStrip } from '../match/RoundStrip';
+import { NOTICE } from '../ui/notice';
 import { Choice, Message } from '../ui/parts';
 import { type At, readList, toMatch, toRound, toRounds } from '../ui/route';
 import { useIcons } from './AbilityIcon';
 import { useClock } from './clock';
 import { Controls, jump } from './Controls';
 import { EventList } from './EventList';
-import { RIOT_NOTICE } from './MapBack';
 import { letters } from './letters';
 import { type Moment, moments, type Site, tell } from './moments';
 import './replay.css';
@@ -143,12 +143,10 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
         <p>
           Match data by GRID.{pictures && ` The ${pictures} to Riot Games.`} This project is not endorsed by Riot Games.
         </p>
-        {pictures && (
-          <details>
-            <summary>Riot's notice</summary>
-            <p>{RIOT_NOTICE}</p>
-          </details>
-        )}
+        <details>
+          <summary>Riot's notice</summary>
+          <p>{NOTICE}</p>
+        </details>
       </div>
       <div className="side">
         <Choice label="Next to the map" options={PANELS} value={panel} onChange={setPanel} />
