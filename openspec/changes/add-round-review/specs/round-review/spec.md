@@ -82,7 +82,7 @@ The system SHALL list kills, plants, defuses and utility in order, and MUST jump
 - **THEN** the replay goes to 18.2 s and marks both players
 
 ### Requirement: Utility on the map
-Each cast SHALL appear where the player stood, with its type, its agent's letter and an arrow for the aim. It MUST NOT look like a landing spot. Its sign SHALL be at most twice as wide as a player's dot.
+Each cast SHALL appear where the player stood, with its type, its agent's letter and an arrow for the aim. It MUST NOT look like a landing spot. Its sign SHALL be at most twice as wide as a player's dot, and signs of different casts MUST NOT cover each other while there is room behind the player.
 
 #### Scenario: Smoke thrown
 - **WHEN** a Viper throws her smoke

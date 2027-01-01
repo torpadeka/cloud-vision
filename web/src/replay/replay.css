@@ -105,6 +105,9 @@
 .cast .type { fill: var(--map-floor); stroke-width: 1.75; stroke-linejoin: round; }
 .cast.one path { stroke: var(--one); }
 .cast.two path { stroke: var(--two); }
+.cast .stem { fill: none; stroke-width: 1.25; opacity: .6; }
+.cast.one .foot { fill: var(--one); }
+.cast.two .foot { fill: var(--two); }
 .cast .aim { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cast.named path { stroke: var(--ink); }
 .cast text { fill: var(--ink); font: 700 11px/1 var(--body); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
@@ -114,7 +117,7 @@
 .badge > :first-child { fill: #1d1d1f; stroke-width: 2; }
 .badge.one > :first-child { stroke: var(--one); }
 .badge.two > :first-child { stroke: var(--two); }
-.icon { cursor: pointer; }
+.cast.named .badge { transform: scale(1.25); }
 
 /* Players or events */
 .side { grid-area: teams; display: flex; flex-direction: column; gap: 8px; min-height: 0; }

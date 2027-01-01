@@ -19,9 +19,11 @@ describe('the camera', () => {
     expect(y).toBeCloseTo(200);
   });
 
-  it('never leaves the map, and stops at the whole map and at the closest look', () => {
+  it('keeps the map in the picture, and stops at the whole map and at the closest look', () => {
     const corner = look({ zoom: 3, center: [99_999, -99_999] });
-    expect(corner.at([5000, 0]).map(Math.round), 'the corner of the map has the usual margin').toEqual([18, 18]);
+    const [x, y] = corner.at([5000, 0]);
+    expect(x > 100 && x < 400 && y > 100 && y < 300, 'the corner comes in far enough to get past the buttons').toBe(true);
+    expect(look({ zoom: 1, center: [0, 0] }).center, 'the whole map stays in the middle').toEqual([2500, 2500]);
     expect(zoomed(corner, 0.1)).toBeNull();
     expect(zoomed(corner, 100)?.zoom).toBe(MAX_ZOOM);
     expect(moved(look(null), 50, 50), 'the whole map has nowhere to go').toBeNull();
@@ -88,10 +90,9 @@ it('zooms with the buttons, and back to the whole map', async () => {
 it('zooms to the pointer with the wheel', async () => {
   const map = await open();
   const [clientX, clientY] = placeOf(map, 'c1');
-  // The edge of the map stays at the edge, so the sign may move a little, but it stays in the picture.
   expect(fireEvent.wheel(map, { deltaY: -400, clientX, clientY }), 'the page does not scroll').toBe(false);
   const [x, y] = placeOf(map, 'c1');
-  expect(Math.hypot(x - clientX, y - clientY)).toBeLessThan(120);
+  expect(Math.hypot(x - clientX, y - clientY)).toBeLessThan(40);
   fireEvent.wheel(map, { deltaY: 4000, clientX, clientY });
   expect(placeOf(map, 'c1')).toEqual([clientX, clientY]);
 });
@@ -110,12 +111,16 @@ it('leaves the wheel to a page that scrolls', async () => {
 it('drags the map without clicking the sign under the pointer', async () => {
   const map = await open();
   const sign = () => map.querySelector('[data-cast="c1"]') as Element;
-  fireEvent.click(button('Zoom in'));
+  const [clientX, clientY] = placeOf(map, 'c1');
+  fireEvent.wheel(map, { deltaY: -400, clientX, clientY });
   act(() => useClock.getState().seek(6));
   const [x, y] = placeOf(map, 'c1');
   const at = (clientX: number, clientY: number) => ({ pointerId: 1, button: 0, clientX, clientY });
+  fireEvent.pointerEnter(sign());
+  expect(map.querySelector('.tip')).toBeTruthy();
   fireEvent.pointerDown(sign(), at(100, 100));
   fireEvent.pointerMove(sign(), at(80, 90));
+  expect(map.querySelector('.tip'), 'a drag closes the card').toBeNull();
   fireEvent.pointerUp(sign(), at(80, 90));
   fireEvent.click(sign(), { detail: 1 });
   const [x2, y2] = placeOf(map, 'c1');

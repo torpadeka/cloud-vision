@@ -37,15 +37,17 @@ export interface Camera {
   center: Spot;
 }
 
-/** Show these bounds as large as possible, in the middle, or the part that the camera looks at. It never leaves the map. */
+/** Show these bounds as large as possible, in the middle, or the part that the camera looks at. */
 export function fit(bounds: Bounds, width: number, height: number, camera: Camera | null = null): View {
   const across = Math.max(1, bounds.maxY - bounds.minY);
   const up = Math.max(1, bounds.maxX - bounds.minX);
   const zoom = camera?.zoom ?? 1;
   const scale = zoom * Math.max(1e-4, Math.min((width - 2 * MARGIN) / across, (height - 2 * MARGIN) / up));
+  // The closer the look, the further the edge of the map can come in, so nothing stays stuck under the buttons.
+  const room = scale * zoom;
   const center: Spot = [
-    inside(camera?.center[0], bounds.minX, bounds.maxX, (height / 2 - MARGIN) / scale),
-    inside(camera?.center[1], bounds.minY, bounds.maxY, (width / 2 - MARGIN) / scale),
+    inside(camera?.center[0], bounds.minX, bounds.maxX, (height / 2 - MARGIN) / room),
+    inside(camera?.center[1], bounds.minY, bounds.maxY, (width / 2 - MARGIN) / room),
   ];
   const left = width / 2 - center[1] * scale;
   const top = height / 2 + center[0] * scale;
@@ -61,7 +63,7 @@ export function fit(bounds: Bounds, width: number, height: number, camera: Camer
   };
 }
 
-/** The middle of the picture on one axis, where `half` of the picture fits on each side of it. */
+/** The middle of the picture on one axis, at least `half` away from both edges of the map. */
 function inside(wanted: number | undefined, min: number, max: number, half: number): number {
   if (wanted === undefined || min + half >= max - half) return (min + max) / 2;
   return Math.min(max - half, Math.max(min + half, wanted));

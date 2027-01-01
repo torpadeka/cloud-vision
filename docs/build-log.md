@@ -116,6 +116,7 @@ What was built in each session, which JetBrains tool and which agent helped, and
 
 **Decided by a person**
 - The signs were too big, the recon eye most of all, and a crowded B needs a closer look because more utility will come.
+- After a look at the zoom on a phone it still felt too crowded. Each ability now has one sign instead of a shape, a letter and an icon, and signs step aside for each other.
 
 ## 1 January 2027: compare rounds (issue #8)
 
