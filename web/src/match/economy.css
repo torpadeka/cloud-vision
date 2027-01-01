@@ -16,8 +16,8 @@
 .plot a { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding-top: 207px; color: var(--ink2); font-size: 12px; line-height: 18px; text-decoration: none; }
 .plot a:is(:hover, :focus-visible) { background: linear-gradient(var(--ink2), var(--ink2)) top / 1px 200px no-repeat; color: var(--ink); }
 .plot a:focus-visible { outline-offset: -1px; }
-.mark { position: absolute; display: grid; transform: translate(-50%, -50%); }
-.mark .sign { overflow: visible; stroke: var(--page); stroke-width: 2; paint-order: stroke; }
+.plot .mark { position: absolute; display: grid; transform: translate(-50%, -50%); }
+.plot .mark .sign { overflow: visible; stroke: var(--page); stroke-width: 2; paint-order: stroke; }
 .tip-box { position: absolute; top: 250px; left: var(--at); z-index: 2; display: none; grid-template-columns: auto auto auto; gap: 2px 16px; width: max-content; padding: 12px 16px; transform: translateX(calc(var(--at) * -1)); border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 4px 22px rgb(0 0 0 / .16); color: var(--ink); font-size: 14px; pointer-events: none; }
 .short .tip-box { right: 0; left: auto; transform: none; }
 .tip-box b { grid-column: 1 / -1; }
