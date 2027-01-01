@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 from cloudvision import catalog, settings
+from cloudvision.ai import player_plan
 from cloudvision.analysis import lineups, plans, playbook, signs
 from cloudvision.importer.build import import_map
 from cloudvision.maps.areas import Areas, find_sites, site_of
@@ -135,3 +136,22 @@ def test_the_scouting_report_of_the_report_set(havens):
     gone = {r["id"] for r in matches[0]["rounds"]}
     assert gone and not any(i in str(fewer) for i in gone), "a game that was left out is in no number"
     assert sum(len(s["rounds"]) for s in fewer["sides"].values()) == 143 - len(gone)
+
+
+def test_the_player_plan_of_the_report_set(havens):
+    matches, game_map = havens[0], load_map(Store(settings.load().data), "haven")
+    if game_map is None:
+        pytest.skip("the map of Haven is not built")
+    report = playbook.of_team(matches, FLYQUEST_RED, "haven", game_map)
+    found = lineups.find(matches, FLYQUEST_RED, game_map.place)
+    found["plans"] = signs.of_team(found, matches, "haven", game_map)
+    sign = (
+        "used Poison Cloud from C Lobby, usually as the barriers dropped, the team had 4 or 5 players toward C at 10 seconds in 10 of 13 gun rounds."
+        " In 4 of those 13 rounds the lineup came after 10 seconds, too late to be a sign."
+    )
+    assert any(sign in f.text for f in player_plan.facts_for(report, found, "FlyQuest Red", ["A", "C"], "attack"))
+    # Two other plans were used more, so this one is on the page only without them.
+    attack = report["plans"]["groups"][0]
+    attack["plans"] = [p for p in attack["plans"] if p["name"] == "Group up toward C"]
+    first = player_plan.facts_for(report, found, "FlyQuest Red", ["A", "C"], "attack")[0]
+    assert first.text == "FlyQuest Red had 4 or 5 players toward C at 10 seconds in 10 of 57 gun rounds."

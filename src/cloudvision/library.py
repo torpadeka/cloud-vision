@@ -6,8 +6,10 @@ import threading
 from collections.abc import Iterable
 from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
+from pathlib import Path
 
 from . import ability_icons, catalog
+from .ai import player_plan
 from .analysis import (
     beaten,
     lineups,
@@ -151,6 +153,23 @@ class Library:
         """What this team did over several imported matches, for the scouting report. None in the same cases as `lineups`."""
         several = self._several(team, map_ids)
         return None if several is None else playbook.of_team(several[0], team, *several[1:])
+
+    def player_plan(self, team: str, map_ids: Iterable[str]) -> dict | None:
+        """The page for the players, with the lines made by code. None in the same cases as `lineups`."""
+        plan = self.planned(team, map_ids)
+        return None if plan is None else plan.for_page()
+
+    def planned(self, team: str, map_ids: Iterable[str]) -> player_plan.Plan | None:
+        """The same lines as facts, for the AI draft."""
+        if (several := self._several(team, map_ids)) is None:
+            return None
+        matches, map_file, game_map = several
+        return player_plan.of_team(matches, team, self._catalog.team_names[team]["name"], map_file, game_map)
+
+    def our_plan(self, team: str, map_file: str, side: str) -> Path | None:
+        """Where the coach's own text lies. None if the catalog has no game of this team on this version of a map."""
+        known = side in plans.SIDES and any(team in g.team_ids and g.map_file == map_file for g in self._catalog.games.values())
+        return self.store.our_plan(team, map_file, side) if known else None
 
     def _several(self, team: str, map_ids: Iterable[str]) -> tuple[list[dict], str, GameMap | None] | None:
         """The matches of this team, and the version of the map they were all played on."""

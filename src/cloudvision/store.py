@@ -34,6 +34,17 @@ class Store:
         """A saved AI text."""
         return self._path("ai-texts", name)
 
+    def accepted_plan(self, name: str) -> Path:
+        """Which AI draft of a player plan the coach accepted."""
+        return self._path("accepted-plans", name)
+
+    def our_plan(self, team: str, map_file: str, side: str) -> Path:
+        """The coach's own text for one side against one team on one map. No AI ever reads it."""
+        if not all(SAFE_ID.fullmatch(part) for part in (team, map_file, side)):
+            raise ValueError(f"not a valid ID: {team!r}, {map_file!r}, {side!r}")
+        # "_" is in no ID, so two of these never share a file.
+        return self.root / "our-plans" / f"{team}_{map_file}_{side}.json"
+
     def map(self, name: str) -> Path:
         """The finished shape of a map. It holds no match content."""
         return self._path("maps", name)

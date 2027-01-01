@@ -68,6 +68,7 @@ def save(settings: Settings) -> list[str]:
     for team, some in choices(games):
         write_json(data / "lineups" / f"{choice_name(team, some)}.json", library.lineups(team, some))
         write_json(data / "playbooks" / f"{choice_name(team, some)}.json", library.playbook(team, some))
+        write_json(data / "player-plans" / f"{choice_name(team, some)}.json", library.player_plan(team, some))
     files = [path(g.id) for g in games for path in (store.game, store.report, store.site_chances, store.win_chances)]
     files += [path(name) for name in {g.map_file for g in games} for path in (store.map, store.places, store.drawing)]
     for file in files:
