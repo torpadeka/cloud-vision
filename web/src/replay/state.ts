@@ -1,5 +1,6 @@
 import type { Cast, Kill, Match, Player, Round, Spot } from '../data/types';
 import { type Moment, moments } from './moments';
+import { covers, involves, type Selection, showsPlayer } from './selection';
 import { death, type Where, where } from './where';
 
 /** Seconds. */
@@ -20,7 +21,7 @@ export interface Timer {
 
 export interface Shown {
   timer: Timer;
-  players: { player: Player; where: Where; /** When they died, if they are dead. */ died: number | null; faded: boolean }[];
+  players: { player: Player; where: Where; /** When they died, if they are dead. */ died: number | null; faded: boolean; /** Outside the filter. */ hidden: boolean }[];
   /** How many are alive, by team ID. */
   alive: Record<string, number>;
   /** Kills from the last moments. */
@@ -41,22 +42,26 @@ export function timerAt(round: Round, t: number): Timer {
   return { phase, seconds: Math.max(0, left) };
 }
 
-/** Everything on screen at time T. It depends on nothing else, so the same time always gives the same picture. */
-export function stateAt(match: Match, round: Round, t: number): Shown {
+/**
+ * Everything on screen at time T. It depends on nothing else, so the same time always gives the same picture.
+ * A selection narrows the events. The timer and who is alive always count everyone.
+ */
+export function stateAt(match: Match, round: Round, t: number, selected: Selection | null = null): Shown {
   const players = match.players.map((player) => {
     const found = where(round, player.id, t);
-    return { player, where: found, died: death(round, player.id, t), faded: found.kind === 'last' && found.age > OLD };
+    return { player, where: found, died: death(round, player.id, t), faded: found.kind === 'last' && found.age > OLD, hidden: !covers(selected, player) };
   });
   const alive = Object.fromEntries(match.teams.map((team) => [team.id, players.filter((p) => p.player.team === team.id && p.died === null).length]));
   const isNew = (e: { t: number }, long = SHOWN) => e.t <= t && t - e.t < long;
+  const events = moments(round).filter((m) => involves(selected, m, match, round));
   return {
     timer: timerAt(round, t),
     players,
     alive,
-    kills: round.kills.filter((k) => isNew(k)),
-    casts: round.casts.filter((c) => isNew(c, CAST_SHOWN)),
-    spike: spikeAt(round, t),
-    latest: moments(round).findLast((m) => isNew(m)) ?? null,
+    kills: events.flatMap((m) => (m.kind === 'kill' && isNew(m) ? [m.kill] : [])),
+    casts: round.casts.filter((c) => isNew(c, CAST_SHOWN) && showsPlayer(selected, c.player, match)),
+    spike: events.some((m) => m.kind === 'plant' || m.kind === 'defuse') ? spikeAt(round, t) : null,
+    latest: events.findLast((event) => isNew(event)) ?? null,
   };
 }
 

@@ -95,10 +95,29 @@ it('jumps to the exact moment of a kill and marks both players', async () => {
 
 it('marks both players from the bar too, and keeps the chosen player', async () => {
   const page = await open();
-  act(() => useClock.getState().select('dan'));
-  fireEvent.click(screen.getByRole('button', { name: /ann killed cat/ }));
-  expect(named(page)).toEqual(['ann', 'cat', 'dan']);
-  expect(useClock.getState().selected).toBe('dan');
+  const bar = within(screen.getByRole('group', { name: 'Playback' }));
+  fireEvent.click(bar.getByRole('button', { name: /ann killed cat/ }));
+  expect(named(page)).toEqual(['ann', 'cat']);
+  const selected = { kind: 'player', id: 'cat' } as const;
+  act(() => useClock.getState().select(selected));
+  fireEvent.click(bar.getByRole('button', { name: /ann killed cat/ }));
+  expect(named(page)).toEqual(['cat']);
+  expect(useClock.getState().selected).toEqual(selected);
+});
+
+it('applies the replay filter to both utility signs and the event list', async () => {
+  const page = await open();
+  seek(13);
+  const events = list();
+  expect(drawn(page)).toEqual(['c2', 'c3']);
+  act(() => useClock.getState().select({ kind: 'player', id: 'ann' }));
+  expect(drawn(page)).toEqual(['c2']);
+  expect(events.queryByRole('button', { name: /bob used Moon Beam/ })).toBeNull();
+  expect(events.queryByRole('button', { name: /bob killed dan/ })).toBeNull();
+  expect(events.getByRole('button', { name: /ann used Recon Bolt/ })).toBeTruthy();
+  act(() => useClock.getState().select({ kind: 'team', id: '2' }));
+  expect(drawn(page)).toEqual(['c3']);
+  expect(events.getByRole('button', { name: /bob used Moon Beam/ })).toBeTruthy();
 });
 
 it('shows a cast where the player stood, with shape, letter, aim and card', async () => {

@@ -1,6 +1,7 @@
-import { type MouseEvent, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import type { Match, Round } from '../data/types';
 import { countdown, HOW, mapName } from '../data/words';
+import { RoundStrip } from '../match/RoundStrip';
 import { Choice, Message } from '../ui/parts';
 import { toMatch, toRound } from '../ui/route';
 import { useIcons } from './AbilityIcon';
@@ -8,11 +9,13 @@ import { useClock } from './clock';
 import { Controls, jump } from './Controls';
 import { EventList } from './EventList';
 import { letters } from './letters';
-import { type Site, tell } from './moments';
+import { type Moment, moments, type Site, tell } from './moments';
 import './replay.css';
+import { involves } from './selection';
 import { Stage } from './Stage';
 import { stateAt, type Timer } from './state';
-import { Sign, Teams } from './Teams';
+import { Teams } from './Teams';
+import { useAddress } from './useAddress';
 import { useFlatMap } from './useFlatMap';
 
 interface Props {
@@ -24,6 +27,8 @@ interface Props {
   order: string[];
   /** Without the server, nobody can build a map. */
   canBuild: boolean;
+  /** Links to the other maps of the match. */
+  tabs?: ReactNode;
 }
 
 export function Replay(props: Props) {
@@ -44,22 +49,24 @@ const NOTICE =
   "CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. " +
   'Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.';
 
-function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Round }) {
-  const { open, pause } = useClock.getState();
-  useLayoutEffect(() => open(match.id, round), [open, match.id, round]);
+function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { round: Round }) {
+  const { pause } = useClock.getState();
+  useAddress(match, round);
   useEffect(() => pause, [pause]);
   usePlaying();
-  useKeys(round);
 
-  // Until the clock has moved to this round, its time belongs to another one.
+  // Until the clock has moved to this round, its time and selection belong to another one.
   const time = useClock((c) => (c.match === match.id && c.round === round.n ? c.time : 0));
+  const selected = useClock((c) => (c.match === match.id && c.round === round.n ? c.selected : null));
+  const events = useMemo(() => moments(round).filter((m) => involves(selected, m, match, round)), [match, round, selected]);
+  useKeys(round, events);
   const [pointed, setPointed] = useState<string | null>(null);
   const [panel, setPanel] = useState<'players' | 'events'>('players');
   const flat = useFlatMap(mapFile, match.madeUp);
   const icons = useIcons();
   const teams = useMemo(() => match.teams.map((t) => t.id).sort((a, b) => order.indexOf(a) - order.indexOf(b)), [match, order]);
   const marks = useMemo(() => letters(match.players), [match]);
-  const shown = stateAt(match, round, time);
+  const shown = stateAt(match, round, time, selected);
   const sites = flat?.drawing?.sites ?? NO_SITES;
   const latest = shown.latest && tell(shown.latest, match, round, sites);
   const team = (id: string) => match.teams.find((t) => t.id === id);
@@ -71,30 +78,30 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
   return (
     <div className="replay" onClick={leaveControl}>
       <header>
-        <h1>
-          {teams.map((id, n) => (
-            <span key={id}>
-              <Sign shape={n ? 'two' : 'one'} />
-              {team(id)?.name} <b>{team(id)?.score}</b>
-            </span>
-          ))}
-        </h1>
+        <h1>{mapName(match.map)}</h1>
         <p>
-          {match.madeUp && 'Made-up match on '}
-          {mapName(match.map)}. <a href={toMatch(match.id)}>All rounds</a>
+          {match.madeUp && 'Made-up match. '}
+          <a href={toMatch(match.id)}>All rounds</a>
         </p>
+        {tabs && (
+          <details className="maps-menu">
+            <summary>Other maps</summary>
+            {tabs}
+          </details>
+        )}
       </header>
+      <RoundStrip match={match} order={order} open={round.n} selected={selected} />
       <div className="now">
         <p className="timer" role="timer">
           {countdown(shown.timer.seconds)}
         </p>
         <p>{about(shown.timer.phase, round, team(round.winner)?.name)}</p>
         <nav aria-label="Rounds">
-          <Step to={before && toRound(match.id, before.n)} label="Previous round" d="M15 5l-7 7 7 7" />
+          <Step to={before && toRound(match.id, before.n, { selected })} label="Previous round" d="M15 5l-7 7 7 7" />
           <span aria-current="true">
             Round {round.n} of {match.rounds.length}
           </span>
-          <Step to={after && toRound(match.id, after.n)} label="Next round" d="M9 5l7 7-7 7" />
+          <Step to={after && toRound(match.id, after.n, { selected })} label="Next round" d="M9 5l7 7-7 7" />
         </nav>
         <p className="alive" aria-label={teams.map((id) => `${shown.alive[id]} alive in ${team(id)?.name}`).join(', ')}>
           {teams.map((id) => shown.alive[id]).join(' v ')}
@@ -116,11 +123,12 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
       {noPositions && (
         <div className="empty">
           <p>This round has no positions.</p>
-          {after && <a href={toRound(match.id, after.n)}>Go to the next round</a>}
+          {after && <a href={toRound(match.id, after.n, { selected })}>Go to the next round</a>}
         </div>
       )}
       <div className="notes">
-        <p>Faded: last seen more than 5 s ago. A line between two players joins killer and victim, it is not the shot.</p>
+        {shown.kills.length > 0 && <p>The line joins killer and victim, it is not the shot.</p>}
+        <p>Faded: last seen more than 5 s ago.</p>
         {flat && !flat.drawing && !flat.minimap && (
           <p>
             There is no picture of this map yet.{canBuild && <> To make one, run <code>uv run cloudvision build-map {match.map}</code></>}
@@ -141,10 +149,10 @@ function Opened({ match, mapFile, round, order, canBuild }: Props & { round: Rou
         {panel === 'players' ? (
           <Teams match={match} round={round} shown={shown} teams={teams} letters={marks} onPoint={setPointed} />
         ) : (
-          <EventList match={match} round={round} time={time} teams={teams} sites={sites} icons={icons} />
+          <EventList match={match} round={round} time={time} teams={teams} sites={sites} icons={icons} selected={selected} />
         )}
       </div>
-      <Controls match={match} round={round} time={time} teams={teams} sites={sites} />
+      <Controls match={match} round={round} time={time} teams={teams} sites={sites} events={events} />
     </div>
   );
 }
@@ -185,27 +193,28 @@ function usePlaying() {
   }, [playing]);
 }
 
-/** Space plays and pauses. The arrows move by a second, and with Shift to the next or previous event. */
-function useKeys(round: Round) {
+/** Space plays and pauses. The arrows move by a second, and with Shift to the next or previous event. Escape clears the filter. */
+function useKeys(round: Round, events: Moment[]) {
   useEffect(() => {
     const press = (e: KeyboardEvent) => {
-      const { time, playing, play, pause, seek } = useClock.getState();
+      const { time, playing, play, pause, seek, selected, select } = useClock.getState();
       const target = e.target instanceof Element ? e.target : document.body;
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || target.closest('input:not([type=range]), select, textarea')) return;
       if (e.key === ' ') {
-        // The browser already presses a button that was reached with the keyboard.
-        if (target.closest('button')) return;
+        // The browser already presses a button or opens a menu that was reached with the keyboard.
+        if (target.closest('button, summary')) return;
         if (!e.repeat) (playing ? pause : play)();
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         const way = e.key === 'ArrowRight' ? 1 : -1;
-        if (e.shiftKey) jump(round, way > 0 ? 'next' : 'previous');
+        if (e.shiftKey) jump(round, events, way > 0 ? 'next' : 'previous');
         else seek(time + way);
-      } else return;
+      } else if (e.key === 'Escape' && selected) select(null);
+      else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
-  }, [round]);
+  }, [round, events]);
 }
 
 /** After a click with the mouse, the space bar should play and pause again instead of pressing the same button. */

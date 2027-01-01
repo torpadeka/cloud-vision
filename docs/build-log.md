@@ -60,3 +60,20 @@ What was built in each session, which JetBrains tool and which agent helped, and
 - The 111 abilities in the list are exactly the ones in all ability files, with the same agents.
 - Some kills happen at exactly the same time, so the app remembers which one was clicked.
 - Some utility is used minutes before the bar starts. A click in the list still goes to its exact moment.
+
+## 31 December 2026: browse rounds and share a moment (issue #6)
+
+**Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet for the first version of the code) in Orca. The result was checked in a real browser with made-up and real matches.
+
+**Built**
+- A strip of all rounds with the score, the winners and how each round ended, on the match page and above the map in the replay.
+- A filter for one player or one team, with round type, loadout and the weapon each player held.
+- An address that keeps match, round, time and filter, for going back, reloading and sharing.
+- A menu in the replay to switch between the maps of a match.
+
+**Decided or corrected by a person**
+- The first version showed too much at once. The strip now looks like the ones players know from match trackers, and the player list has one line per player.
+
+**What the agent's own checks found**
+- In 3 real maps, a player and a team have the same ID. The address therefore says which of the two it means.
+- With five maps, the first version of the map tabs pushed the clock into the notes. They are a menu now, as in the approved design.

@@ -8,7 +8,7 @@
 
 - [x] 2.1 Write `stateAt(round, t)` with tests: same picture forward and back, dead players, old positions, no position yet
 - [x] 2.2 Add the shared clock: match, round, time, speed, selection
-- [ ] 2.3 Keep the address and the clock in step, including back and reload
+- [x] 2.3 Keep the address and the clock in step, including back and reload
 
 ## 3. Map and players
 
@@ -19,11 +19,11 @@
 
 ## 4. Page
 
-- [ ] 4.1 Build the match page with map tabs, score and round strip
+- [x] 4.1 Build the match page with map tabs, score and round strip
 - [x] 4.2 Add the timer, play controls, speeds, bar and keyboard keys
 - [x] 4.3 Add the event list with jumps
-- [ ] 4.4 Add player and team filters
-- [ ] 4.5 Show round type, loadout and gear
+- [x] 4.4 Add player and team filters
+- [x] 4.5 Show round type, loadout and gear
 - [ ] 4.6 Add "All together" for any list of rounds
 - [ ] 4.7 Add round links that every later feature can call
 

@@ -54,6 +54,8 @@ Alternative: only our own drawing, which looks unfamiliar and misses small crate
 
 **A clicked event has its own place in the clock,** next to the chosen player. The time alone is not enough to mark both players: in our matches, 1,132 kills share their exact time with another kill of the same round. About 3% of all casts come more than 30 seconds before the barriers drop. The event list can go there, even though the bar starts later.
 
+**The round strip looks like the one players know** from match trackers: both teams with their score, a sign in the winner's row for how the round ended, and the round numbers below. The signs are our own drawings. Sides and round types are in each round's tooltip, in the table on the match page and, for the open round, next to the players. Alternative: show them in the strip too, tried first and dropped because it was too crowded.
+
 **Colors** are the prototype's: blue circles for the first team, warm squares for the other, always with the agent's letter.
 
 ## Risks / Trade-offs

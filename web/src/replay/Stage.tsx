@@ -8,6 +8,7 @@ import { useClock } from './clock';
 import { aimOf, describeCast, killId } from './events';
 import { MapBack } from './MapBack';
 import { describe } from './say';
+import { toggle } from './selection';
 import type { Shown } from './state';
 import type { FlatMap } from './useFlatMap';
 import { boundsOf, fit, type View } from './view';
@@ -52,11 +53,12 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
   const card = casts.find((c) => c === over) ?? (pointed ? undefined : casts.find((c) => c.id === event));
   const onTop = casts.filter((c) => c !== card).concat(card ?? []);
   const kill = shown.kills.find((k) => killId(round, k) === event);
-  const named = pointed ?? selected;
-  const label = shown.players.find((p) => p.player.id === named);
+  const named = pointed ?? (selected?.kind === 'player' ? selected.id : null);
+  const visible = shown.players.filter((p) => !p.hidden);
+  const label = visible.find((p) => p.player.id === named);
   const isNamed = (id: string) => id === named || id === kill?.killer || id === kill?.victim;
   // Named players and utility lie on top of the others.
-  const order = [...shown.players].sort((a, b) => Number(isNamed(a.player.id)) - Number(isNamed(b.player.id)));
+  const order = visible.sort((a, b) => Number(isNamed(a.player.id)) - Number(isNamed(b.player.id)));
   const shape = (team: string) => (team === teams[0] ? 'one' : 'two');
 
   return (
@@ -138,7 +140,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
         aria-label={`${about.title}. ${about.state}`}
         onPointerEnter={() => onPoint(id)}
         onPointerLeave={() => onPoint(null)}
-        onClick={() => select(selected === id ? null : id)}
+        onClick={() => select(toggle(selected, { kind: 'player', id }))}
       >
         {p.died !== null ? <Cross team={shape(team)} letter={letters[id] ?? ''} /> : <Dot team={shape(team)} letter={letters[id] ?? ''} />}
       </g>

@@ -38,11 +38,14 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 
 Open a match and click a round number. Both teams move on Riot's minimap, which the app loads once onto your computer when it starts. Without it, the app draws the map itself. If a map has no drawing yet, run `uv run cloudvision build-map --all` once.
 
+The strip of rounds shows the score, and who won each round and how. Point at a round for the side and what both teams bought. Click a player or a team to see only them. The address keeps the round, the time and that choice, so you can reload the page or send someone the link.
+
 | Key | What it does |
 | --- | --- |
 | Space | Play or pause |
 | Left, Right | One second back or forward |
 | Shift + Left, Shift + Right | Previous or next kill, plant or defuse |
+| Escape | Show everyone again |
 
 A dot fades when its position is more than 5 seconds old. Point at a player, on the map or in the list, to see how old it is.
 

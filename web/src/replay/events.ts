@@ -2,6 +2,7 @@ import { abilityOf } from '../data/abilities';
 import { agentName } from '../data/words';
 import type { Cast, Kill, Match, Round, Vec3 } from '../data/types';
 import { type Moment, moments, type Site, tell } from './moments';
+import { involves, type Selection, showsPlayer } from './selection';
 
 /** A row of the event list. The ID is unique in its round: `c12` is a cast and `k3` the third kill. */
 export type RoundEvent = { id: string; t: number } & ({ kind: 'cast'; cast: Cast } | { kind: 'moment'; moment: Moment });
@@ -14,10 +15,10 @@ export function idOf(moment: Moment, round: Round): string {
 }
 
 /** Everything that happened in a round and every use of utility, in order. */
-export function eventsOf(round: Round): RoundEvent[] {
+export function eventsOf(round: Round, match: Match, selected: Selection | null): RoundEvent[] {
   return [
-    ...moments(round).map((moment) => ({ kind: 'moment' as const, id: idOf(moment, round), t: moment.t, moment })),
-    ...round.casts.map((cast) => ({ kind: 'cast' as const, id: cast.id, t: cast.t, cast })),
+    ...moments(round).filter((moment) => involves(selected, moment, match, round)).map((moment) => ({ kind: 'moment' as const, id: idOf(moment, round), t: moment.t, moment })),
+    ...round.casts.filter((cast) => showsPlayer(selected, cast.player, match)).map((cast) => ({ kind: 'cast' as const, id: cast.id, t: cast.t, cast })),
   ].sort((a, b) => a.t - b.t);
 }
 

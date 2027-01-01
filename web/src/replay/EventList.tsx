@@ -8,6 +8,7 @@ import { useClock } from './clock';
 import { eventsOf, type RoundEvent, tellEvent } from './events';
 import type { Site } from './moments';
 import { timeOf } from './say';
+import type { Selection } from './selection';
 import { timerAt } from './state';
 
 interface Props {
@@ -17,12 +18,13 @@ interface Props {
   teams: string[];
   sites: Site[];
   icons: Icons;
+  selected: Selection | null;
 }
 
 /** Everything that happened in the round, in order. A click goes to its exact moment. */
-export function EventList({ match, round, time, teams, sites, icons }: Props) {
+export function EventList({ match, round, time, teams, sites, icons, selected }: Props) {
   const { event: chosen, show } = useClock();
-  const events = useMemo(() => eventsOf(round), [round]);
+  const events = useMemo(() => eventsOf(round, match, selected), [round, match, selected]);
   const now = events.find((e) => e.id === chosen && e.t === time) ?? events.findLast((e) => e.t <= time);
   return (
     <ol className="events" aria-label="Events">
