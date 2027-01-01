@@ -285,3 +285,4 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Reading the sentences showed two that said too much. "Usually 13 s into the round" was only a median, and "set up near A" sounded as if we knew where the utility landed.
 - The first picture in Chrome showed half a panel, because another part of the page already used the same style name. All tests had passed.
 - In the replay the new box first ran under the time bar, and on a small laptop it hid players. It now starts folded there.
+- A last read found a sentence that contradicted itself: "Only 10 beaten rounds, a count needs at least 6". This team and the others are never added up, and now the panel says so.

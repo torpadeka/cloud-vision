@@ -76,10 +76,7 @@ function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined;
       {tip.source ? <Facts tip={tip} /> : (
         <section>
           <h3>No clear answer</h3>
-          <p>
-            {tip.beaten ? `Only ${count(tip.beaten, 'beaten round')} from ${count(tip.games, 'game')} could be found, also among other teams.` : 'No beaten round could be found, also not among other teams.'} A count needs at
-            least 6 from 2 games.
-          </p>
+          <p>{tooFew(tip)}</p>
         </section>
       )}
       {!!tip.watch.length && (
@@ -103,6 +100,13 @@ function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined;
       </p>
     </>
   );
+}
+
+/** This team and the others are never added up, so 5 and 5 are still too few. */
+function tooFew({ here, elsewhere, beaten }: PlanTip): string {
+  const own = here.length + elsewhere.length;
+  const found = beaten ? `${count(beaten, 'beaten round')} could be found: ${own} of this team and ${beaten - own} of other teams.` : 'No beaten round could be found, also not among other teams.';
+  return `${found} A count needs at least 6 from 2 games, all of this team or all of other teams.`;
 }
 
 /** What is left over after the plans with a meaning of their own. */

@@ -71,9 +71,9 @@ it('names other teams as the source', async () => {
 });
 
 it('says when there is no clear answer, and still lists the rounds', async () => {
-  const box = await ask(file(tip({ source: null, beaten: 2, games: 2, did: [], ended: [] })));
+  const box = await ask(file(tip({ source: null, beaten: 8, games: 4, did: [], ended: [] })));
   expect(within(box).getByRole('heading', { name: 'No clear answer' })).toBeTruthy();
-  expect(box.textContent).toContain('Only 2 beaten rounds from 2 games could be found, also among other teams.');
+  expect(box.textContent).toContain('8 beaten rounds could be found: 3 of this team and 5 of other teams. A count needs at least 6 from 2 games, all of this team or all of other teams.');
   expect(within(box).getByRole('heading', { name: 'All rounds that were found' })).toBeTruthy();
   expect(within(box).queryByRole('table')).toBeNull();
   cleanup();
