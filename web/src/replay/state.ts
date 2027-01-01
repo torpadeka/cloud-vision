@@ -11,7 +11,7 @@ export const OLD = 5;
 /** How long a kill's line and the text of an event stay. */
 const SHOWN = 2.5;
 /** How long the mark of an ability stays. This is not how long the ability lasts, which the data does not say. */
-const CAST_SHOWN = 5;
+export const CAST_SHOWN = 5;
 
 export interface Timer {
   phase: 'before' | 'round' | 'planted' | 'over';

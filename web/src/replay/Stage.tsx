@@ -1,15 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { abilityOf } from '../data/abilities';
 import type { Cast, Kill, Match, Round, Spot } from '../data/types';
 import { mapName } from '../data/words';
 import { Badge, type Icons } from './AbilityIcon';
-import { Aim, behind, CastShape } from './CastMark';
+import { Aim, CastShape, placeSigns } from './CastMark';
 import { useClock } from './clock';
 import { aimOf, describeCast, killId } from './events';
 import { MapBack } from './MapBack';
 import { describe } from './say';
 import { toggle } from './selection';
-import type { Shown } from './state';
+import { CAST_SHOWN, type Shown, stateAt } from './state';
 import { useCamera } from './useCamera';
 import type { FlatMap } from './useFlatMap';
 import { boundsOf, type View, visible as inPicture } from './view';
@@ -63,6 +63,16 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
   // A sign that disappears under the pointer never says that the pointer left.
   if (over && !casts.includes(over)) setOver(null);
   const card = casts.find((c) => c === over) ?? (pointed ? undefined : casts.find((c) => c.id === event));
+  const hasIcon = useCallback((cast: Cast): cast is Cast & { ability: string } => !!cast.ability && icons.has(cast.ability), [icons]);
+  const stood = useMemo(
+    () => new Map(round.casts.map((c) => [c.id, stateAt(match, round, c.t, null).players.flatMap((p) => (p.died === null && 'pos' in p.where ? [p.where.pos] : []))])),
+    [match, round],
+  );
+  // For the whole round at once, so no sign jumps when another one goes.
+  const signs = useMemo(() => {
+    const drawn = round.casts.filter((c) => c.pos && onMap([c.pos[0], c.pos[1]]));
+    return placeSigns(drawn, (c) => view.at([c.pos![0], c.pos![1]]), (c) => (hasIcon(c) ? 11 : 17), CAST_SHOWN, (c) => (stood.get(c.id) ?? []).map(view.at));
+  }, [round, view, hasIcon, stood]);
   const onTop = casts.filter((c) => c !== card).concat(card ?? []);
   const kill = shown.kills.find((k) => killId(round, k) === event);
   const named = pointed ?? (selected?.kind === 'player' ? selected.id : null);
@@ -92,39 +102,19 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
           <Shot key={`${k.t} ${k.victim}`} kill={k} view={view} team={shape(match.players.find((p) => p.id === k.killer)?.team ?? '')} />
         ))}
         {order.filter((p) => p.died === null).map(mark)}
-        {onTop.map(badge)}
       </svg>
-      {card?.pos && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={aimOf(card) ? 38 : 24} {...describeCast(card, match)} />}
+      {card?.pos && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={38} {...describeCast(card, match)} />}
       {!card && label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}
       <ZoomButtons {...zoom} />
     </div>
   );
-
-  /** The icons lie on top of the players, because that is what a coach looks for. */
-  function badge(cast: Cast) {
-    if (!cast.pos || !cast.ability || !icons.has(cast.ability)) return null;
-    const [x, y] = view.at([cast.pos[0], cast.pos[1]]);
-    const [dx, dy] = behind(aimOf(cast));
-    return (
-      <g
-        key={cast.id}
-        className={cast === card ? 'icon named' : 'icon'}
-        transform={`translate(${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)})`}
-        aria-hidden="true"
-        onPointerEnter={() => setOver(cast)}
-        onPointerLeave={() => setOver(null)}
-        onClick={() => show(cast.t, cast.id)}
-      >
-        <Badge ability={cast.ability} team={shape(match.players.find((p) => p.id === cast.player)?.team ?? '')} />
-      </g>
-    );
-  }
 
   function used(cast: Cast) {
     if (!cast.pos) return null;
     const [x, y] = view.at([cast.pos[0], cast.pos[1]]);
     const team = shape(match.players.find((p) => p.id === cast.player)?.team ?? '');
     const about = describeCast(cast, match);
+    const [dx, dy] = signs.get(cast.id) ?? [0, 0];
     return (
       // The event list does the same with the keyboard.
       <g
@@ -138,8 +128,12 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
         onPointerLeave={() => setOver(null)}
         onClick={() => show(cast.t, cast.id)}
       >
+        <path className="stem" d={`M0 0L${dx.toFixed(1)} ${dy.toFixed(1)}`} />
+        <circle className="foot" r="2.5" />
         <Aim view={aimOf(cast)} />
-        <CastShape type={abilityOf(cast.ability).type} team={team} letter={letters[cast.player] ?? ''} />
+        <g className="sign" transform={`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`}>
+          {hasIcon(cast) ? <Badge ability={cast.ability} team={team} /> : <CastShape type={abilityOf(cast.ability).type} team={team} letter={letters[cast.player] ?? ''} />}
+        </g>
       </g>
     );
   }

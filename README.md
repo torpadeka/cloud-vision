@@ -54,9 +54,9 @@ Where it gets crowded, zoom in with the mouse wheel, a pinch or the buttons on t
 
 A dot fades when its position is more than 5 seconds old. Point at a player, on the map or in the list, to see how old it is.
 
-**Events**, next to the map, lists every kill, plant, defuse and use of utility. Click one to go to its exact moment. A kill marks both players. Utility gets a sign where the player stood for 5 seconds: its shape is the type, the letter is the agent and the arrow is the aim. The data does not say where it landed. Abilities that are placed on a map screen or from far away, such as Omen's smokes, have no arrow, because the aim says nothing about them.
+**Events**, next to the map, lists every kill, plant, defuse and use of utility. Click one to go to its exact moment. A kill marks both players. Utility gets a sign where the player stood for 5 seconds: the icon is the ability, the small dot is where they stood and the arrow is the aim. Point at it for the type and the agent. The data does not say where it landed. Abilities that are placed on a map screen or from far away, such as Omen's smokes, have no arrow, because the aim says nothing about them.
 
-The app also loads Riot's ability icons onto your computer when it starts. They show in the list, and on the map behind the player. Without them, our own signs stand alone.
+The app also loads Riot's ability icons onto your computer when it starts. They show in the list and on the map. Without them, you see our own signs: the shape is the type and the letter is the agent.
 
 The names and types of all abilities are in `src/cloudvision/abilities.json`. A match with an ability that is not in there still opens, and "What the data is missing" on its page names the ability.
 
