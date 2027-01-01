@@ -64,7 +64,7 @@ export function Teams({ match, round, shown, teams, letters, onPoint }: Props) {
                       onFocus={() => onPoint(p.player.id)}
                       onBlur={() => onPoint(null)}
                     >
-                      <svg className="marks" width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true">
+                      <svg className="marks" width="24" height="24" viewBox="-11 -11 22 22" aria-hidden="true">
                         <g className={`mark ${shape}`}>
                           <Dot team={shape} letter={letters[p.player.id] ?? ''} />
                         </g>

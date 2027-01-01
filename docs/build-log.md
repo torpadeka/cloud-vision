@@ -105,3 +105,14 @@ What was built in each session, which JetBrains tool and which agent helped, and
 - One way of splitting the matches is not enough: Pearl passed with one split and failed with five others. A value is now the average over five splits.
 - In 19 of 30,750 checked moments, deleting later data changed the inputs. A few recordings are not in time order, and the search for the last position tripped over them. After the fix it is 0 of 30,750.
 - The two extra plants of an earlier recount were undone when matches were rolled back.
+
+## 1 January 2027: a closer look at the map (issues #5 and #7)
+
+**Tools:** Claude Code (Claude Opus 5.6) in Orca. The notes were left on the running app in Gui.
+
+**Built**
+- Zooming into the replay's map with the wheel, a pinch, buttons or keys, and dragging it.
+- Smaller dots, signs and ability icons. The sign for recon went from 52 to 36 pixels wide.
+
+**Decided by a person**
+- The signs were too big, the recon eye most of all, and a crowded B needs a closer look because more utility will come.

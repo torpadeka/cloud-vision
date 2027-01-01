@@ -34,6 +34,21 @@ The system SHALL show both teams on Riot's minimap at any moment of the round, u
 - **WHEN** a map such as Summit has no 3D shape
 - **THEN** the 2D replay still works
 
+### Requirement: Closer look at the map
+The coach SHALL be able to zoom into any part of the map and move it, with the mouse, by touch, with buttons and with the keyboard. Dots and signs MUST keep their size on screen. The map SHALL stay close when another round of the same map opens, until the coach shows the whole map again.
+
+#### Scenario: Crowded site
+- **WHEN** the coach turns the wheel over B
+- **THEN** B gets larger under the pointer, and the players and signs on it move apart
+
+#### Scenario: Drag over a sign
+- **WHEN** the coach drags the map and lets go over a sign
+- **THEN** the map has moved, and the time and the filter stay as they were
+
+#### Scenario: Event somewhere else
+- **WHEN** the coach looks closely at B and clicks a kill on A in the list
+- **THEN** the map moves so that the killer and the victim are both in view
+
 ### Requirement: Same time, same picture
 The replay MUST show the same picture for the same time, no matter if the coach played forward, dragged back or jumped there.
 
@@ -67,7 +82,7 @@ The system SHALL list kills, plants, defuses and utility in order, and MUST jump
 - **THEN** the replay goes to 18.2 s and marks both players
 
 ### Requirement: Utility on the map
-Each cast SHALL appear where the player stood, with its type, its agent's letter and an arrow for the aim. It MUST NOT look like a landing spot.
+Each cast SHALL appear where the player stood, with its type, its agent's letter and an arrow for the aim. It MUST NOT look like a landing spot. Its sign SHALL be at most twice as wide as a player's dot.
 
 #### Scenario: Smoke thrown
 - **WHEN** a Viper throws her smoke

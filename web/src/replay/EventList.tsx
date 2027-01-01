@@ -55,12 +55,12 @@ function Glyph({ event, icons, team }: { event: RoundEvent; icons: Icons; team: 
     const { ability } = event.cast;
     if (ability && icons.has(ability))
       return (
-        <svg className="glyph" viewBox="-15 -15 30 30" aria-hidden="true">
+        <svg className="glyph" viewBox="-11.5 -11.5 23 23" aria-hidden="true">
           <Badge ability={ability} team={shape} />
         </svg>
       );
     return (
-      <svg className={`glyph cast ${shape}`} viewBox="-26 -26 52 52" aria-hidden="true">
+      <svg className={`glyph cast ${shape}`} viewBox="-21 -21 42 42" aria-hidden="true">
         <CastShape type={abilityOf(event.cast.ability).type} team={shape} />
       </svg>
     );
