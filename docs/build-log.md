@@ -259,3 +259,16 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Pictures showed that spots in the same place hid each other, although they aim in different directions. Each now has its own aim line.
 - The first run on `main` in GitHub Actions failed, because one test needed more than the default 5 seconds there. All tests now have 30.
 - On a phone the bar cut off the open page. The first fix passed its test but not Chrome, because our font loads later and is wider. Now the bar measures again when the font is there.
+
+## 1 January 2027: early signs of a plan (issue #23)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- A table on the Lineups page with the team's plans in gun rounds, and up to three lineups that often came with each.
+
+**What the agent's own checks found**
+- Both examples of the prototype came out: 10 of 13 and 8 of 9.
+- In 4 of those 13 rounds the smoke came after the plan was already read. The rule doesn't look at that, so the page says it next to the count.
+- A second count with separate code gave the same plans and signs for seven teams on six maps.
+- A click on a sign scrolled the map under the bar, and on a phone out of view. The first check in Chrome missed it, because it clicked from the top of the page.

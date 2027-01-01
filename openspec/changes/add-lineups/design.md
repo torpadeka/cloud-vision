@@ -42,6 +42,14 @@ That test measured the distance to walls on Riot's minimap. We use our own outli
 
 **Early signs need the plan and the lineup from the same game set.** They count gun rounds only, as in the prototype.
 
+**What the check of early signs showed** (#23): both examples came out at once, 10 of 13 and 8 of 9. Two things the rule doesn't see are on the page instead:
+- *Late throws.* The rule uses a lineup's usual time. In 4 of Viper's 13 rounds the smoke came after 10 seconds, after the moment that decides the plan. Over 70 random sets of a team and a map, 25 of 247 signs have such rounds, and 9 would not pass without them. The rule stays as written, and each sign says in how many rounds it came too late.
+- *Usual plans.* If a team plays one setup in most rounds, almost every lineup is a sign for it. The plan's own count stands next to its signs, and the text below says to compare them.
+
+**Which three signs show:** those that the plan followed most often, then those with fewer misses. Sorting by percentage would put 4 of 4 above 10 of 13.
+
+**Signs are on the Lineups page**, under the map, because they need the same games as the lineups. The plans on a match's own page count that match only, so they link there. The scouting report (#30) can use the same data.
+
 ## Risks / Trade-offs
 
 - [The count is not 81 at first] → Compare per player and ability with the prototype's own output. Likely causes are the order of casts and rough recordings.

@@ -9,9 +9,10 @@ import numpy as np
 import pytest
 
 from cloudvision import catalog, settings
-from cloudvision.analysis import lineups, plans
+from cloudvision.analysis import lineups, plans, signs
 from cloudvision.importer.build import import_map
 from cloudvision.maps.areas import Areas, find_sites, site_of
+from cloudvision.maps.file import load as load_map
 from cloudvision.maps.positions import _round
 from cloudvision.store import Store, read_json
 
@@ -93,3 +94,25 @@ def test_lineups_of_the_report_set(havens):
     latest = found["games"][-1]
     assert not any(t["round"].startswith(latest) for t in most["poison-cloud"]["throws"]), "gone in the latest game"
     assert lineups.find(havens[0][::-1], FLYQUEST_RED, None) == found
+
+
+def test_early_signs_of_the_report_set(havens):
+    """Section 14.6 in docs/haven-rules.md."""
+    matches, game_map = havens[0], load_map(Store(settings.load().data), "haven")
+    if game_map is None:
+        pytest.skip("the map of Haven is not built")
+    found = lineups.find(matches, FLYQUEST_RED, game_map.place)
+    counted = signs.of_team(found, matches, "haven", game_map)
+    attack = next(g for g in counted["groups"] if g["side"] == "attack")
+    by_plan = {p["name"]: p for p in attack["plans"]}
+    toward_c = by_plan["Group up toward C"]
+    assert (attack["rounds"], len(toward_c["rounds"]), len(toward_c["won"])) == (57, 10, 4)
+
+    def sign(plan, ability):
+        one = next(s for s in by_plan[plan]["signs"] if s["ability"] == ability)
+        spot = next(a for a in found["abilities"] if a["side"] == "attack" and a["player"] == one["player"] and a["ability"] == ability)["spots"][one["spot"] - 1]
+        return spot["place"], len(one["followed"]), len(one["rounds"]), len(one["late"])
+
+    assert sign("Group up toward C", "poison-cloud") == ("C Lobby", 10, 13, 4)
+    assert sign("Group up toward A", "shrouded-step") == ("A Lobby", 8, 9, 0)
+    assert all(len(p["signs"]) <= 3 for g in counted["groups"] for p in g["plans"])

@@ -15,15 +15,15 @@
 
 ## 3. Early signs
 
-- [ ] 3.1 Connect lineups with plans and apply the rule
-- [ ] 3.2 Compare with section 14.6: 10 of 13 and 8 of 9
+- [x] 3.1 Connect lineups with plans and apply the rule
+- [x] 3.2 Compare with section 14.6: 10 of 13 and 8 of 9
 
 ## 4. Pages
 
 - [x] 4.1 Build the lineup list with filters for side, player and ability
 - [ ] 4.2 Open lineups in 3D, in the replay and with all rounds together
-- [ ] 4.3 Show early signs on the plans
-- [ ] 4.4 Extend the sample matches with repeated lineups and one early sign
+- [x] 4.3 Show early signs on the plans
+- [x] 4.4 Extend the sample matches with repeated lineups and one early sign
 
 ## 5. Check
 

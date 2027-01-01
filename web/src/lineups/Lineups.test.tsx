@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
-import type { Catalog, LineupSpot, Lineups, RepeatedAbility, Series } from '../data/types';
+import type { Catalog, LineupSpot, Lineups, PlanWithSigns, RepeatedAbility, Series } from '../data/types';
 import { catalog, drawing, serve, series, status } from '../testing';
 import { gamesOf, readAsked, usualGames, writeAsked } from './asked';
 import { whenOf } from './words';
@@ -22,8 +22,15 @@ const ALL = [
   ability({ player: 'dan', agent: 'omen', ability: 'paranoia', label: 'mixed', repeated: [], spots: [] }),
   ability({ side: 'attack', ability: 'snake-bite', label: null, used: ['s1-1:9'], repeated: [], spots: [] }),
 ];
+const GROUP: PlanWithSigns = {
+  mapFile: 'haven', team: '1', side: 'defense', buy: 'gun', rounds: 4,
+  plans: [
+    { name: 'Heavy C', rounds: ['s1-1:1', 's2-1:1', 's2-1:2'], won: ['s2-1:1'], signs: [{ player: 'ann', agent: 'viper', ability: 'toxic-screen', spot: 2, rounds: ['s1-1:1', 's1-1:2', 's2-1:1'], followed: ['s1-1:1', 's2-1:1'], late: ['s1-1:2'] }] },
+    { name: 'Balanced', rounds: ['s1-1:2'], won: [], signs: [] },
+  ],
+};
 const lineups = (games: string[], change: Partial<Lineups> = {}): Lineups => ({
-  format: 1, team: '1', games, hasPlaces: true, players: { ann: 'ann', dan: 'dan' }, rounds: { attack: ['s1-1:9'], defense: ['s1-1:1', 's1-1:2', 's1-1:3', 's2-1:1', 's2-1:2'] }, abilities: ALL, ...change,
+  format: 2, team: '1', games, hasPlaces: true, players: { ann: 'ann', dan: 'dan' }, rounds: { attack: ['s1-1:9'], defense: ['s1-1:1', 's1-1:2', 's1-1:3', 's2-1:1', 's2-1:2'] }, abilities: ALL, plans: { why: null, sites: ['A', 'B', 'C'], groups: [GROUP] }, ...change,
 });
 const TWO = catalog(played(2), played(1));
 const FILES = { 'data/catalog.json': TWO, 'data/drawings/haven.json': drawing(), 'data/lineups/1_s1-1_s2-1.json': lineups(['s1-1', 's2-1']) };
@@ -131,9 +138,10 @@ it('filters by player, ability and side', async () => {
   await open();
   await board();
   fireEvent.change(screen.getByLabelText('Player'), { target: { value: 'dan' } });
-  expect(screen.queryByRole('button', { name: /Toxic Screen/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Toxic Screen ann/ })).toBeNull();
   expect(screen.getByText(/dan used it in 4 rounds, but never often enough/)).toBeTruthy();
-  expect(screen.queryByRole('table')).toBeNull();
+  expect(screen.queryByText(/lineups? on defense/)).toBeNull();
+  expect(screen.getByRole('table', { name: 'Plans and their early signs' }), 'the plans belong to the whole team').toBeTruthy();
   fireEvent.change(screen.getByLabelText('Player'), { target: { value: '' } });
   fireEvent.change(screen.getByLabelText('Ability'), { target: { value: 'toxic-screen' } });
   expect(screen.queryByRole('button', { name: /Paranoia/ })).toBeNull();
@@ -229,4 +237,47 @@ it('scrolls the bar to the open page when it does not fit', async () => {
   await open();
   expect(screen.getByRole('navigation', { name: 'Pages' }).scrollLeft).toBe(430 - 374 + 12);
   spy.mockRestore();
+});
+
+describe('early signs', () => {
+  const planRow = (name: string) => within(screen.getByRole('table', { name: 'Plans and their early signs' })).getByRole('row', { name: new RegExp(`^${name}`) });
+
+  it('stand next to their plan, with how often each was true', async () => {
+    await open();
+    await board();
+    const row = planRow('Heavy C');
+    expect(row.textContent).toContain('Toxic Screen from Near A ann 2 of 3 times');
+    expect(row.textContent).toContain('Usually 12 s into the round. In 1 of the 3 it came after 10 seconds, too late to be a warning.');
+    expect(within(row).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['3 of 4', '#/rounds?r=s1-1%3A1&r=s2-1%3A1&r=s2-1%3A2&t=10&sel=t1'],
+      ['1', '#/rounds?r=s2-1%3A1&t=10&sel=t1'],
+      ['2 of 3 times', '#/rounds?r=s1-1%3A1&r=s2-1%3A1&t=10&sel=t1'],
+    ]);
+    expect(planRow('Balanced').textContent).toBe('Balanced1 of 40No early sign found');
+  });
+
+  it('show their lineup on the map, also when a filter hides it', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    await open(FILES, '#/match/s2-1/lineups?team=1&player=dan');
+    await board();
+    fireEvent.click(screen.getByRole('button', { name: 'Toxic Screen from Near A' }));
+    expect(pressed(/^Spot 2/)).toBe('true');
+    expect(window.location.hash).not.toContain('player=');
+    expect(scroll.mock.contexts[0]).toBe(screen.getByRole('group', { name: 'Map of Haven' }));
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Map of Haven');
+  });
+
+  it('follow the side', async () => {
+    await open();
+    await board();
+    fireEvent.click(screen.getByRole('button', { name: 'On attack' }));
+    expect(screen.getByText('No gun rounds on attack where all five players were seen.')).toBeTruthy();
+  });
+
+  it('say why there are no plans on a map', async () => {
+    await open({ ...FILES, 'data/lineups/1_s1-1_s2-1.json': lineups(['s1-1', 's2-1'], { plans: { why: 'Plans are off on Haven.', sites: [], groups: [] } }) });
+    await board();
+    expect(screen.getByText('Plans are off on Haven.')).toBeTruthy();
+  });
 });

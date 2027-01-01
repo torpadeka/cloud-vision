@@ -44,6 +44,11 @@ it('shows every count with its total, and opens its rounds at 10 seconds with th
   ]);
 });
 
+it('leads to the early signs', async () => {
+  await show(plans());
+  expect(screen.getByRole('link', { name: 'Early signs of each plan' }).getAttribute('href')).toBe('#/match/s1-1/lineups');
+});
+
 it('marks plans seen once or twice', async () => {
   await show(plans());
   expect(row('Spread out').textContent).toContain('2 of 12 rounds' + 'only once or twice');

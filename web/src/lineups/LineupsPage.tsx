@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { abilityOf } from '../data/abilities';
 import type { Catalog, Game, Lineups, LineupSpot, RepeatedAbility, Series, Side } from '../data/types';
 import { count, day, mapName } from '../data/words';
@@ -10,6 +10,7 @@ import { Choice, MadeUpLabel, Message, ProgressBar } from '../ui/parts';
 import { replaceAddress, TO_MATCHES, toLineups, toMatch, toRound, toRounds } from '../ui/route';
 import { type Asked, gamesOf, type Played, readAsked, usualGames, writeAsked } from './asked';
 import { LineupMap } from './LineupMap';
+import { PlanSigns } from './PlanSigns';
 import { useLineups } from './useLineups';
 import { GROUPS, keyOf, placeOf, whenOf } from './words';
 import './lineups.css';
@@ -138,6 +139,7 @@ interface BoardProps {
 
 function Board({ lineups, game, madeUp, all, asked, shape, onChange }: BoardProps) {
   const flat = useFlatMap(game.mapFile, madeUp);
+  const board = useRef<HTMLDivElement>(null);
   const side = asked.side ?? 'defense';
   const onSide = lineups.abilities.filter((a) => a.side === side);
   const shown = onSide.filter((a) => (!asked.player || a.player === asked.player) && (!asked.ability || a.ability === asked.ability));
@@ -152,7 +154,7 @@ function Board({ lineups, game, madeUp, all, asked, shape, onChange }: BoardProp
   const other: Side = side === 'attack' ? 'defense' : 'attack';
   return (
     <>
-      <div className="lineup-board">
+      <div ref={board} className="lineup-board">
         <div className="lineup-panel">
           <Choice label="Side" options={SIDES} value={side} onChange={(value) => onChange({ side: value, open: undefined, spot: undefined })} />
           <div className="lineup-filters">
@@ -208,6 +210,17 @@ function Board({ lineups, game, madeUp, all, asked, shape, onChange }: BoardProp
           </details>
         )}
       </div>
+      <PlanSigns
+        lineups={lineups} side={side} map={game.map} nameOf={nameOf}
+        onShow={(ability, spot) => {
+          // The filters could hide it.
+          onChange({ side, player: undefined, ability: undefined, open: keyOf(ability), spot });
+          // The map, not the whole board: on a phone the list comes first, and the map would stay out of view.
+          const stage = board.current?.querySelector<HTMLElement>('.stage');
+          stage?.scrollIntoView({ block: 'nearest' });
+          stage?.focus({ preventScroll: true });
+        }}
+      />
       <Table abilities={shown} nameOf={nameOf} total={lineups.rounds[side].length} side={side} />
     </>
   );

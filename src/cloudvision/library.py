@@ -8,7 +8,7 @@ from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
-from .analysis import lineups, operator, plans, players, utility
+from .analysis import lineups, operator, plans, players, signs, utility
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
@@ -92,7 +92,7 @@ class Library:
         return operator.profile(match, game_map.place if game_map else None)
 
     def lineups(self, team: str, map_ids: Iterable[str]) -> dict | None:
-        """What this team repeats over several imported matches. Counted when asked.
+        """What this team repeats over several imported matches, and which plans followed. Counted when asked.
 
         None if that can't be counted: fewer than two matches, one that isn't imported or without this team, or different versions of a map.
         """
@@ -100,7 +100,9 @@ class Library:
         if len(games) < lineups.GAMES or not all(g and team in g.team_ids and self.is_ready(g.id) for g in games) or len({g.map_file for g in games}) > 1:
             return None
         game_map = load_map(self.store, games[0].map_file)
-        return lineups.find([read_json(self.store.game(g.id)) for g in games], team, game_map.place if game_map else None)
+        matches = [read_json(self.store.game(g.id)) for g in games]
+        found = lineups.find(matches, team, game_map.place if game_map else None)
+        return found | {"plans": signs.of_team(found, matches, games[0].map_file, game_map)}
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""
