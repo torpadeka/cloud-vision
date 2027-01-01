@@ -302,7 +302,7 @@ export interface UtilityRow {
   throws: At[];
 }
 
-export const LINEUPS_FORMAT = 1;
+export const LINEUPS_FORMAT = 2;
 
 /** What one team repeats over several games on one version of a map, from `/data/lineups`. */
 export interface Lineups {
@@ -317,6 +317,24 @@ export interface Lineups {
   rounds: Record<Side, string[]>;
   /** What a coach can prepare for best comes first. */
   abilities: RepeatedAbility[];
+  /** Plans in gun rounds only. `why` and `sites` are as in `TeamPlans`. */
+  plans: { why: string | null; sites: string[]; groups: PlanWithSigns[] };
+}
+
+export type PlanWithSigns = Omit<PlanGroup, 'plans'> & { plans: (PlanGroup['plans'][number] & { /** Three at most. */ signs: EarlySign[] })[] };
+
+/** A lineup that the same plan often followed. See src/cloudvision/analysis/signs.py. */
+export interface EarlySign {
+  player: string;
+  agent: string;
+  ability: string;
+  /** The number of the spot in `RepeatedAbility`, from 1. */
+  spot: number;
+  /** IDs of the gun rounds with this lineup, and of those with the plan. */
+  rounds: string[];
+  followed: string[];
+  /** IDs of the rounds where it came after the 10 seconds at which the plan is read. */
+  late: string[];
 }
 
 export interface RepeatedAbility {

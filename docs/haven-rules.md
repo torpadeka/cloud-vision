@@ -193,10 +193,11 @@ Both teams had a full buy in 9 of the 14 lost defense rounds on A, and in 5 of t
 - Viper's `poison-cloud` from C Link appears in 47 of 76 defense rounds. It is in all five earlier games and not in the latest one.
 - The labels are 6 `estimated_line`, 15 `near_player`, 4 `estimated_area`, 25 `unknown`, 10 `not_possible`, and 21 `not_tracked`.
 
-### Early signs (not checked)
+### Early signs (checked)
 
 - Viper's `poison-cloud` from C Lobby came before "Group up toward C" 10 of 13 times.
 - Omen's `shrouded-step` from A Lobby came before "Group up toward A" 8 of 9 times.
+- In 4 of Viper's 13 rounds the smoke came after 10 seconds, so after the plan was read. The rule only looks at the usual time. Without those rounds it is 9 of 9.
 
 ### Model tests on Haven (not checked)
 

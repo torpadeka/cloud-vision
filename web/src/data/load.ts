@@ -79,7 +79,8 @@ export const loadLineups = (team: string, games: readonly string[]) =>
   readJson<Lineups>(`data/lineups/${[team, ...[...games].sort()].map(encodeURIComponent).join('_')}.json`, (l) =>
     l.format === LINEUPS_FORMAT && l.team === team && Array.isArray(l.games) && l.games.length === games.length && !!l.players &&
     Array.isArray(l.rounds?.attack) && Array.isArray(l.rounds.defense) && Array.isArray(l.abilities) &&
-    l.abilities.every((a) => [a.used, a.repeated, a.spots].every(Array.isArray) && a.spots.every((s) => Array.isArray(s.throws) && s.throws.length > 0)));
+    l.abilities.every((a) => [a.used, a.repeated, a.spots].every(Array.isArray) && a.spots.every((s) => Array.isArray(s.throws) && s.throws.length > 0)) &&
+    Array.isArray(l.plans?.groups) && l.plans.groups.every((g) => g.plans.every((p) => Array.isArray(p.signs))));
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 

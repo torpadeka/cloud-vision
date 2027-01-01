@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-FORMAT = 1
+FORMAT = 2
 SIDES = ("attack", "defense")
 
 CLOSE = (100.0, 4.0)

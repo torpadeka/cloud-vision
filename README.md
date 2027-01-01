@@ -113,6 +113,8 @@ A place is where the player stood. The data records neither where utility landed
 
 Abilities are sorted by what a coach can do about them: "Prepare for these spots", "Know the common spots" or "They mix it up". Pick one to see its spots on the map and the rounds in which each was used. Click a round to watch the throw, or **Watch N rounds** to open all of them together. The exact rules are in `docs/haven-rules.md`, and they are the same for every team and map.
 
+Below the map, **Plans and their early signs** shows what the team did in gun rounds of these games, and up to three lineups that often came with each plan, such as "10 of 13 times". Click a sign to see it on the map, or its count to watch the rounds. It describes what they did, not what they will do. In some rounds the throw came too late to warn anyone, and the page says in how many.
+
 Games that were never opened are imported first. In the demo without a server, every choice of made-up games is saved as a file.
 
 ## Operator
