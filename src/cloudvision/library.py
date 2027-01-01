@@ -7,6 +7,7 @@ from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
+from .analysis import players
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
@@ -16,7 +17,7 @@ from .maps.file import FORMAT as MAP_FORMAT
 from .maps.flat import FORMAT as DRAWING_FORMAT
 from .sample import make as sample
 from .settings import Settings
-from .store import Store
+from .store import Store, read_json
 
 
 @dataclass
@@ -60,6 +61,11 @@ class Library:
 
     def has_win_chances(self, map_id: str) -> bool:
         return self.store.has_win_chances(map_id, WIN_FORMAT)
+
+    def players(self, map_id: str) -> dict:
+        """What each player did in this imported match. Counted when asked, so it never gets old."""
+        chances = read_json(self.store.win_chances(map_id)) if self.has_win_chances(map_id) else None
+        return players.count(read_json(self.store.game(map_id)), chances)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""

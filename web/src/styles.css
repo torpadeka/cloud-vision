@@ -126,6 +126,18 @@ thead th { border: 0; font-size: .92rem; color: var(--ink2); font-weight: 600; }
 .key-rounds small { color: var(--ink2); font-size: .88rem; }
 .key-rounds span { grid-area: 1 / 2 / 3 / 3; align-self: center; }
 
+/* Players */
+.players { margin-bottom: 14px; }
+.players td, .players tbody th { vertical-align: top; }
+.players thead button { border: 0; background: none; padding: 0; font-weight: 600; }
+.players thead button:hover, .players [aria-sort] button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.players [aria-sort] button::after { content: " \2193"; }
+.players tbody th { font-weight: 600; }
+.players th svg { margin-right: 9px; }
+.players small { display: block; color: var(--ink2); font-size: .88rem; font-weight: 400; }
+.players .clutches { min-width: 230px; white-space: normal; }
+.players .clutches small a { display: inline-block; margin-right: 12px; }
+
 /* Settings and AI text */
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; margin: 0 0 14px; }
 .facts dt { color: var(--ink2); }

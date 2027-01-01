@@ -3,7 +3,8 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { WinChances } from '../data/types';
 import { match, serve } from '../testing';
-import { KeyRounds } from './KeyRounds';
+import { comesSoon, KeyRounds } from './KeyRounds';
+import { useWinChances } from './useWinChances';
 
 const FILE = 'data/win-chances/s1-1.json';
 const chances = (change: Partial<WinChances> = {}): WinChances => ({
@@ -26,10 +27,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function Page({ madeUp, hasServer }: { madeUp: boolean; hasServer: boolean }) {
+  const opened = match({ madeUp });
+  return <KeyRounds match={opened} order={['1', '2']} chances={useWinChances(opened.id, comesSoon(opened, hasServer))} hasServer={hasServer} />;
+}
+
 async function show(files: Record<string, unknown>, { madeUp = false, hasServer = true } = {}) {
   const { answer, asked } = serve(files);
   vi.stubGlobal('fetch', vi.fn(answer));
-  await act(async () => void render(<KeyRounds match={match({ madeUp })} order={['1', '2']} hasServer={hasServer} />));
+  await act(async () => void render(<Page madeUp={madeUp} hasServer={hasServer} />));
   return asked;
 }
 

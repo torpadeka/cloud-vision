@@ -223,6 +223,32 @@ export interface KeyRound {
   text: string;
 }
 
+/** What each player did in one match. See src/cloudvision/analysis/players.py. */
+export const PLAYERS_FORMAT = 1;
+
+export interface PlayerCounts {
+  format: number;
+  id: string;
+  /** False where the win chance is off or was never worked out. */
+  hasSwing: boolean;
+  players: PlayerCount[];
+}
+
+/** One moment of one round. */
+export type At = { n: number; t: number };
+
+export interface PlayerCount {
+  id: string;
+  rounds: number[];
+  /** Percentage points per round, for the player's own team. */
+  swing: { points: number; rounds: number } | null;
+  openingWon: At[];
+  openingLost: At[];
+  trades: At[];
+  /** `t` is when they were alone, and `against` how many enemies were left then. */
+  clutches: (At & { against: number; won: boolean })[];
+}
+
 /** Our own flat drawing of a map. See src/cloudvision/maps/flat.py. */
 export const DRAWING_FORMAT = 1;
 

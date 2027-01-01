@@ -113,6 +113,12 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
             raise HTTPException(404)
         return FileResponse(library.store.win_chances(name), media_type="application/json", headers=FRESH)
 
+    @app.get("/data/players/{name}.json")
+    def read_players(name: str) -> Response:
+        if not SAFE_ID.fullmatch(name) or not library.is_ready(name):
+            raise HTTPException(404)
+        return Response(orjson.dumps(library.players(name)), media_type="application/json", headers=FRESH)
+
     @app.get("/data/minimaps/{name}.json")
     def read_minimap_place(name: str) -> dict:
         """Where Riot's image lies on the map, in centimeters on GRID's axes."""

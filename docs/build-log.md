@@ -153,3 +153,14 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - The limit of 0.145 includes moments after the last kill, when the result is certain. The chance gets 0.131 that way, and 0.146 on rounds that were still open. Both numbers are saved.
 - Learning only from kills and plants, the chance was wrong while the clock ran: it gave dead attackers 72% late after a plant, and they won 47%. It now learns from the clock too.
 - 48 made-up games were too few to pass the test, so 300 more are played in the background.
+
+## 1 January 2027: what each player did (issue #16)
+
+**Tools:** Claude Code (Claude Opus 5.6). Counted on all 1,983 imported games.
+
+**Built**
+- A table of players on the page of a match: round swing, opening duels, trades and clutches. Every number opens its rounds.
+
+**What the agent's own checks found**
+- In 274 cases a dead player's own fire killed their killer within 5 seconds. That is no trade, because no teammate did it.
+- 2,062 kills happened after their round was decided. They count for nothing.
