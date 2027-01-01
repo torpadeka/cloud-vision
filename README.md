@@ -32,6 +32,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision build-map haven` | Builds the 3D map and our own flat drawing of it from all matches on it (also `--all`) |
 | `uv run cloudvision site-meter haven` | Tests the site meter on a map and saves its values for the replay (also `--all`) |
 | `uv run cloudvision win-chance` | Tests the win chance on all imported matches and saves their rounds to watch |
+| `uv run cloudvision find-rules` | Tests on all imported matches whether anything beats a plan for every team |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
 | `uv run cloudvision save-demo` | Saves the app with the made-up matches as plain files, for a web server without Python |
@@ -124,6 +125,8 @@ Every named plan has the button **How was this beaten?**: in the summary of a ma
 Below that is what the other team did in those rounds, and apart from it how the rounds ended. Every line has two counts: when the plan was beaten, and when it worked. They need at least 6 beaten rounds from 2 games. If the team has too few, they come from other teams with the same plan on that map, and the panel says so. If those are too few as well, there is no clear answer, only the rounds.
 
 The panel doesn't say why a round was won, and it never promises that something works. We tested that, and past rounds can't tell. The numbers are in `openspec/changes/add-counter-tips/design.md`. The first look on a map with many imported games can take 15 seconds.
+
+Is there anything that helps against a plan for every team? `uv run cloudvision find-rules` tests 21 things and takes about a minute. A rule appears in the panel only if it held in older and in newer matches, also between teams with similar money. With our matches nothing did, and the panel says so. Run it again after adding many matches.
 
 ## Operator
 

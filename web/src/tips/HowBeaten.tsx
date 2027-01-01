@@ -79,6 +79,13 @@ function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined;
           <p>{tooFew(tip)}</p>
         </section>
       )}
+      {!!tip.rules.length && (
+        <section>
+          <h3>Over all teams</h3>
+          {tip.rules.map((rule) => <p key={rule}>{rule}</p>)}
+          <p className="hint">This held up in older and in newer matches. It is an average and no promise.</p>
+        </section>
+      )}
       {!!tip.watch.length && (
         <section>
           <h3>{tip.source ? 'Rounds to watch' : 'All rounds that were found'}</h3>
@@ -86,7 +93,7 @@ function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined;
             {tip.watch.map(({ round, date, teams }) => (
               <li key={round}>
                 <a href={toRoundAt(round, tip.watch.map((w) => w.round))}>Round {split(round).n}</a>{' '}
-                <span>{day(date)}, {teams.map((t) => t.name).join(' against ')}</span>
+                <span>on {day(date)}, {teams.map((t) => t.name).join(' against ')}</span>
                 {teams.map((t) => <small key={t.id}>{t.name}: {t.agents.map(agentName).join(', ')}</small>)}
               </li>
             ))}
@@ -98,6 +105,7 @@ function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined;
         "Near A" is the part of the map that belongs to A, and where a player stood, not where anything landed. A difference between the two counts is often chance, so it is no reason why a round was won.
         {MIXED.has(tip.plan) && ` "${tip.plan}" is a mix of different setups, so the rounds tell more than the counts.`}
       </p>
+      {tip.noRule && <p className="hint">{tip.noRule}</p>}
     </>
   );
 }

@@ -275,7 +275,7 @@ export interface PlanGroup {
 }
 
 /** How plans were beaten. See src/cloudvision/analysis/beaten.py. */
-export const BEATEN_FORMAT = 1;
+export const BEATEN_FORMAT = 2;
 
 export interface Beaten {
   format: number;
@@ -303,6 +303,10 @@ export interface PlanTip {
   worked: number;
   did: BeatenFact[];
   ended: BeatenFact[];
+  /** What held up for all teams on this map, in sentences. */
+  rules: string[];
+  /** A sentence if it was tested and nothing held up. */
+  noRule: string | null;
   /** Without a source, every round that was found. */
   watch: { round: string; date: string; teams: { id: string; name: string; agents: string[] }[] }[];
 }

@@ -20,7 +20,7 @@ SITES = ["A", "B"]
 
 def seen(game=1, n=1, won=False, team="red", side="attack", plan="Group up toward A", near=(0, 0), did=(), operator=False, first_kill=None, planted=False, reason="opponentEliminated"):
     sides = ({"id": team, "name": team, "agents": ["jett"]}, {"id": "blue", "name": "Blue", "agents": ["sova"]})
-    return beaten.Seen(f"g{game}-1:{n}", f"g{game}-1", f"2026-01-{game:02}", n, team, side, "gun", plan, won, sides, dict(zip(SITES, near, strict=True)), frozenset(did), operator, first_kill, planted, reason)
+    return beaten.Seen(f"g{game}-1:{n}", f"g{game}-1", f"2026-01-{game:02}", n, team, side, "gun", plan, won, sides, dict(zip(SITES, near, strict=True)), frozenset(did), operator, first_kill, planted, reason, "gun", 0, True)
 
 
 def rounds(*per_game, **change):
@@ -148,6 +148,8 @@ def played(**more):
     made["teams"] = [{"id": "red", "name": "Red"}, {"id": "blue", "name": "Blue"}]
     made["players"] = [p | {"agent": "sova"} for p in made["players"]]
     made["rounds"][0] = {"decided": 90.0, "casts": [], "gear": {}, "plant": None, "endReason": "timeExpired"} | made["rounds"][0]
+    for info, loadout in zip(made["rounds"][0]["teams"].values(), (21_000, 24_000), strict=True):
+        info["loadout"] = loadout
     return {one.team: one for one in beaten.read_match(made, "ascent", ASCENT)}
 
 
@@ -213,7 +215,7 @@ def test_kinds_of_buys_are_never_mixed():
 
 def test_without_plans_it_says_why():
     found = beaten.of_match(rounds_of((ALL_A, TWO_THREE, {})), "ascent", None, {}, {}, list)
-    assert found == {"format": 1, "id": "t1-1", "why": "Plans need the map of Ascent, and it is not built yet.", "tips": []}
+    assert found == {"format": 2, "id": "t1-1", "why": "Plans need the map of Ascent, and it is not built yet.", "tips": []}
 
 
 def test_the_usual_games_are_the_open_one_and_the_five_latest_others():
