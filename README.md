@@ -95,6 +95,10 @@ Haven follows its own rules, listed in `docs/haven-rules.md`. Other maps use the
 
 A place is where the player stood. The data records neither where utility landed nor who was flashed, and the page says so.
 
+## Operator
+
+For each team and side, this shows who started rounds with an Operator and how many of those they won, their opening duels, and what the other players had. A map shows where they stood at 10 seconds and at each Operator kill, with the number of rounds on each mark. Click a mark to open its rounds.
+
 ## AI text
 
 The app can turn its counted facts into short text with any OpenAI-style service. It is optional. Without it, the app shows the facts' own sentences.

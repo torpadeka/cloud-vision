@@ -6,6 +6,7 @@ import { count } from '../data/words';
 import { timeOf } from '../replay/say';
 import { Sign } from '../replay/Teams';
 import { toRound } from '../ui/route';
+import { fromPlace, nameOf } from './names';
 import { useCounts } from './useCounts';
 
 /** More rows stay folded, because most utility is used from a spot only once or twice. */
@@ -75,7 +76,7 @@ function Rows({ match, rows }: { match: Match; rows: UtilityRow[] }) {
             return (
               <tr key={`${row.player} ${row.ability} ${row.place} ${row.part}`}>
                 <th scope="row">
-                  {name} {from(row.place)}, {PART[row.part]}
+                  {name} {fromPlace(row.place)}, {PART[row.part]}
                   <small>
                     {nameOf(match, row.player)}
                     {type === 'flash' && '. Who was flashed is not recorded'}
@@ -102,11 +103,6 @@ function Rows({ match, rows }: { match: Match; rows: UtilityRow[] }) {
     </>
   );
 }
-
-/** "from B Site", "near A" or that it is not known. */
-const from = (place: string | null) => (place === null ? 'from an unknown place' : place.startsWith('near ') ? place : `from ${place}`);
-
-const nameOf = (match: Match, id: string) => match.players.find((p) => p.id === id)?.name ?? 'Someone';
 
 function Throws({ match, player, throws }: { match: Match; player: string; throws: (At & { text?: string })[] }) {
   return throws.map(({ n, t, text }, i) => {

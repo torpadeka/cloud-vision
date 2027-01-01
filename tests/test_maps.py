@@ -481,6 +481,12 @@ def test_the_made_up_matches_have_utility_with_places_and_damage(started):
     assert {r["place"] for r in found["rows"]} <= {*NAMES["foundry"], None}
 
 
+def test_the_made_up_matches_have_operator_rounds(started):
+    sides = [s for series in started.for_page()["series"] for g in series["games"] for s in started.operator(g["id"])["sides"]]
+    assert any(s["holders"] for s in sides) and any(s["kills"] for s in sides) and any(s["won"] for s in sides) and any(s["lost"] for s in sides)
+    assert {spot["place"] for s in sides for spot in s["early"]} <= {*NAMES["foundry"], None}
+
+
 def test_the_server_hands_out_site_chances_in_the_current_format(started, tmp_path):
     served = Library(started.settings)
     with TestClient(create_app(served.settings, served), base_url="http://127.0.0.1:8710") as client:

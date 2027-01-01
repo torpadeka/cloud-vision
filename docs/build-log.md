@@ -188,3 +188,15 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 **What the agent's own checks found**
 - All 1,327,275 uses of utility before the rounds were decided are counted, and so is all ability damage.
 - Most rows came up in only one or two rounds, so the page shows the first five.
+
+## 1 January 2027: the Operator (issue #17, without 3D)
+
+**Tools:** Claude Code (Claude Opus 5.6). Counted on all 1,983 imported games.
+
+**Built**
+- Who started rounds with an Operator, how those ended, their opening duels, and what the others had.
+- A map of where they held it, at 10 seconds and at each Operator kill.
+
+**What the agent's own checks found**
+- A second count with separate code gave the same numbers for all 1,983 games.
+- The spots in 3D wait for the 3D view (#9).

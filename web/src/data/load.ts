@@ -1,5 +1,5 @@
 import {
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, type Places, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
   type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
 } from './types';
 
@@ -69,6 +69,10 @@ export const loadPlans = (id: string) =>
 export const loadUtility = (id: string) =>
   readJson<Utility>(`data/utility/${encodeURIComponent(id)}.json`, (u) =>
     u.format === UTILITY_FORMAT && u.id === id && Array.isArray(u.rows) && Array.isArray(u.damage) && u.rows.every((r) => Array.isArray(r.throws)));
+
+export const loadOperator = (id: string) =>
+  readJson<OperatorProfile>(`data/operator/${encodeURIComponent(id)}.json`, (o) =>
+    o.format === OPERATOR_FORMAT && o.id === id && Array.isArray(o.sides) && o.sides.every((s) => [s.holders, s.early, s.kills, s.won, s.lost].every(Array.isArray)));
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 

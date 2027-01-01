@@ -302,6 +302,43 @@ export interface UtilityRow {
   throws: At[];
 }
 
+/** Who started a round with an Operator, and what came of it. See src/cloudvision/analysis/operator.py. */
+export const OPERATOR_FORMAT = 1;
+
+export interface OperatorProfile {
+  format: number;
+  id: string;
+  /** False until the map is built. Then no place has a name. */
+  hasPlaces: boolean;
+  /** Both teams on both sides, also where nobody had one. */
+  sides: OperatorSide[];
+}
+
+export interface OperatorSide {
+  team: string;
+  side: Side;
+  /** All rounds of the team on this side. */
+  rounds: number;
+  holders: { player: string; rounds: number[]; won: number[] }[];
+  /** Where the holders stood at 10 seconds. */
+  early: HoldingSpot[];
+  /** Where kills with an Operator came from, also with one that was picked up. */
+  kills: HoldingSpot[];
+  /** Opening duels of the holders. */
+  won: Duel[];
+  lost: Duel[];
+}
+
+export interface HoldingSpot {
+  player: string;
+  place: string | null;
+  pos: Spot;
+  rounds: number;
+  times: At[];
+}
+
+export type Duel = At & { killer: string; victim: string; with: string | null; /** Where the killer stood. */ place: string | null };
+
 /** Our own flat drawing of a map. See src/cloudvision/maps/flat.py. */
 export const DRAWING_FORMAT = 1;
 
