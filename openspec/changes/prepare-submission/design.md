@@ -55,7 +55,7 @@ From the data license and its README:
 
 **Results from a PC: map files only**. Map files hold no match content, and the team decided to publish them under the plan in #2. The site meter's file for a match names the match and the site of every plant, so it *is* match content and stays on the PC. The same goes for win chances per round. The site says that they are missing. Alternative: serve them behind the code. 4(b) lets us show results to judges, but these files would be match data on a website, which 3(a) and our own first rule forbid. It would need Cloud9's written permission.
 
-**Two commands, which also work on their own** (#52). `collect-maps` gathers the real maps in `site-maps` in the output folder: 13 maps, 17.8 MB, about 0.6 MB to download. A match loads only its own map, about 0.05 MB. `check-site FOLDER` checks the whole folder before a deploy, without GRID data. It knows every kind of file the site may have and every field a map may have, so anything new is stopped until someone allows it. It can't search for the names of real teams, because that needs the GRID list. Left out:
+**Two commands, which also work on their own** (#52). `collect-maps` gathers the real maps in `site-maps` in the output folder: 13 maps, 17.8 MB, about 0.6 MB to download. A match loads only its own map, about 0.05 MB. `check-site FOLDER` checks the whole folder before a deploy, without GRID data. It knows every kind of file the site may have and every field a map may have, so anything new is stopped until someone allows it. It can't search for the names of real teams, because that needs the GRID list. `find-real-names` does that (#35). Left out:
 - *Summit*, which comes from 3 matches. A real map needs at least 10. That limit is a guess, and the next smallest map has 18.
 - *Place names*, because the list they come from is never published. The site draws real maps without them.
 
@@ -66,6 +66,14 @@ From the data license and its README:
 **One command makes the files**: `uv run cloudvision save-demo` writes the built app and the made-up matches to `demo` in the output folder. It reads the match list without the GRID folder, so no real match can be in it, and it never copies Riot's pictures or the AI settings. The server counts players, plans, utility and the Operator when a page asks, so here those counts are saved as files. A test compares each file with the server's answer.
 
 **GitHub Actions builds, checks and then deploys** with `vercel deploy --prebuilt`. The search for match data and keys runs on the exact files that go online, and a hit stops the deployment. Alternative: let Vercel build from the repo. Its docs don't mention uv, and the files would be checked on a different machine than ours. The Vercel project belongs to `torpadeka`, who also owns the repo. The free Hobby plan allows personal and non-commercial use only.
+
+**The search for real names reads three small tables** (#35): `games.csv`, `teams.csv` and `players.csv` from the public data repo, at the commit we use. The build downloads them after the demo is finished and never publishes them. They hold names and IDs, no events of a match. Without them the search fails, so it can't pass by mistake. Two limits:
+- Many players are called like normal words or agents, such as Viper. A player's name counts only when it is a whole value in a data file with exactly these letters, not inside a sentence or in code.
+- Team names under four letters, such as T1, count only in data files, because shortened code uses the same letters.
+
+**The first publish is not proven yet.** We write Vercel's output folder ourselves, with the searched files and the smallest settings file its docs allow. The docs don't say whether `--prebuilt` accepts a folder that `vercel build` didn't make. If it doesn't, the deploy step fails and nothing goes online.
+
+**The real maps are not in the demo yet.** Nothing on the site uses them until real matches open in the browser (#50), so that change adds them to the build.
 
 **If the import in the browser fails**, for one visitor or for all, the made-up matches still work and a message says what happened. Judges see real matches in the video, and can run the desktop app from the README. We never fall back to hosting match files. There is no earlier cutoff: work on the site goes on until we submit, and what doesn't work then is left out of the entry.
 

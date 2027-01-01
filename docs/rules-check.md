@@ -54,7 +54,7 @@ MIT fits the rules. They ask for an open-source license that GitHub can detect, 
 | Python packages | MIT, BSD, Apache-2.0, PSF-2.0, 0BSD and CC0 terms. orjson also has MPL-2.0 parts |
 | Web packages in the built app | MIT only (React, React DOM, Scheduler, Zustand) |
 | Web tools used only to build and test | MIT, MIT-0, Apache-2.0, BSD, ISC, BlueOak, CC0. lightningcss is MPL-2.0 |
-| Mona Sans, in the repo | SIL OFL 1.1. It keeps its own license, which is in `web/src/fonts/LICENSE.txt` |
+| Mona Sans, in the repo | SIL OFL 1.1. It keeps its own license, which is in `web/public/licenses/mona-sans.txt` |
 
 MPL-2.0 covers changes to those packages' own files. We install them unchanged, so our code can be MIT. A published build contains React, Zustand and Mona Sans, so it has to include their license texts.
 

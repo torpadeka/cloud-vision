@@ -78,6 +78,10 @@ def _parser() -> argparse.ArgumentParser:
     publish = commands.add_parser("check-site", help="stop a folder with match data, Riot's pictures or keys from being published")
     publish.add_argument("folder", type=Path, help="the folder that is about to go online")
     publish.set_defaults(run=_check_site)
+
+    names = commands.add_parser("find-real-names", help="stop a folder with real teams, players or match IDs from being published")
+    names.add_argument("folder", type=Path, help="the folder that is about to go online")
+    names.set_defaults(run=_find_real_names)
     return parser
 
 
@@ -376,6 +380,23 @@ def _check_site(args) -> int:
     problems = site_files.check(args.folder, data / Store.MINIMAPS, data / Store.ABILITY_ICONS)
     if not problems:
         print(f"{args.folder} can be published.")
+        return 0
+    print("Stopped. These files must not be published:\n")
+    for p in problems:
+        print(f"  {p.path}\n      {p.reason}")
+    return 1
+
+
+def _find_real_names(args) -> int:
+    from . import real_names
+
+    try:
+        problems = real_names.search(args.folder, real_names.read(settings_module.load().grid))
+    except real_names.NoTables as error:
+        print(f"Stopped, because nothing was searched. {error}", file=sys.stderr)
+        return 1
+    if not problems:
+        print(f"{args.folder} names no real team, player or match.")
         return 0
     print("Stopped. These files must not be published:\n")
     for p in problems:

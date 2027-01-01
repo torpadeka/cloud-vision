@@ -4,7 +4,7 @@
 - [ ] 1.2 Build the app as plain files with these matches, and publish them on Vercel (GitHub Pages is the backup)
 - [ ] 1.3 Prepare and save AI text for the made-up matches, and read every line
 - [ ] 1.4 Add the "Start here" screen with four links and the video link
-- [ ] 1.5 Search the published files for real IDs, names and keys
+- [x] 1.5 Search the published files for real IDs, names and keys
 - [ ] 1.6 Let GitHub Actions build, search the files and deploy, and stop if the search finds something
 - [ ] 1.7 Turn on Standard Protection, and check that the address of an older deployment asks for a login
 - [ ] 1.8 Check the access code in a function, with one firewall rule that limits tries (#49)

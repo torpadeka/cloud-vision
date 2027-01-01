@@ -229,3 +229,17 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - The drawings held Riot's place names, which our own rules keep off the site. They are now left out.
 - Summit comes from 3 matches, so it stays on the PC.
 - Pictures showed a replay without player marks: a style of the economy chart also moved them. It is fixed.
+
+## 1 January 2027: putting the demo online (issue #35, nothing published yet)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- A GitHub Actions workflow that makes the demo, searches the finished files and publishes them from `main`. It needs a Vercel project and its token before it publishes anything.
+- `find-real-names`, which stops a folder with real teams, players or match IDs.
+- The licenses of React, Zustand and the font are now part of the built app.
+
+**What the agent's own checks found**
+- 61 real matches that were relabelled as made up were all found by their names and IDs, and nothing was found in the demo.
+- Opened all 8 matches and their replays in Chrome from plain files. Each says that it is made up, and nothing was loaded from another site.
+- The font's license was missing from the built app.

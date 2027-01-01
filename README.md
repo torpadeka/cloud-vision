@@ -37,6 +37,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision save-demo` | Saves the app with the made-up matches as plain files, for a web server without Python |
 | `uv run cloudvision collect-maps` | Collects the real maps for the public site and says how large they are |
 | `uv run cloudvision check-site FOLDER` | Stops a folder with match data, Riot's pictures or keys before it goes online |
+| `uv run cloudvision find-real-names FOLDER` | Stops a folder with real teams, players or match IDs before it goes online |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
 
 ## Replay
@@ -137,9 +138,21 @@ Only maps go from a PC to the site. `uv run cloudvision collect-maps` puts the r
 
 Win chances, site meter values and everything else made from one real match stay on the PC, and so do trained models. A match without them still opens, and its page says what is missing.
 
-Run `uv run cloudvision check-site FOLDER` on the finished folder before every deploy. It needs no match data, names each file that must not go online, and then ends with an error. It doesn't know the names of real teams, so that search is a separate step.
+Run `uv run cloudvision check-site FOLDER` on the finished folder before every deploy. It needs no match data, names each file that must not go online, and then ends with an error. It doesn't know the names of real teams. `uv run cloudvision find-real-names FOLDER` searches for those, and for real players and match IDs. It needs the small tables in `meta` of the GRID data repo.
 
 The current maps are in the [site-maps-1 release](https://github.com/torpadeka/cloud-vision/releases/tag/site-maps-1), for builds that have no match data. To take the real maps off the site, delete that release and publish the site without them. The made-up matches have their own map.
+
+## Publishing the demo
+
+GitHub Actions makes the demo with the made-up matches on every pull request and on `main` ([demo.yml](.github/workflows/demo.yml)). It runs both searches from above on the finished files. Only `main` is published, and only when nothing was found.
+
+Nothing goes online until the owner of the repo has set this up once:
+
+1. Make an empty project on Vercel. Don't connect it to the GitHub repo, or Vercel also builds the site itself, without our searches.
+2. In the GitHub repo, under Settings, Secrets and variables, Actions, add the variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`, and the secret `VERCEL_TOKEN`.
+3. Start the Demo workflow on `main` by hand, or wait for the next merge.
+
+To stop publishing, delete the variable `VERCEL_PROJECT_ID`. That doesn't take the site down. To do that, delete the deployment on Vercel.
 
 ## Never commit match data
 
@@ -153,4 +166,4 @@ CloudVision was created under Riot Games' "Legal Jibber Jabber" policy using ass
 
 ## License
 
-The code is under the [MIT License](LICENSE). The license doesn't cover match data, map shapes built from it, the names and artwork of Riot Games, or the Mona Sans font, which has [its own license](web/src/fonts/LICENSE.txt).
+The code is under the [MIT License](LICENSE). The license doesn't cover match data, map shapes built from it, the names and artwork of Riot Games, or the Mona Sans font, which has [its own license](web/public/licenses/mona-sans.txt).
