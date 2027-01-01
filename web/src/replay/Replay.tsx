@@ -2,6 +2,7 @@ import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'r
 import type { Match, Round } from '../data/types';
 import { countdown, HOW, mapName } from '../data/words';
 import { RoundStrip } from '../match/RoundStrip';
+import { NOTICE } from '../ui/notice';
 import { Choice, Message } from '../ui/parts';
 import { toMatch, toRound } from '../ui/route';
 import { useIcons } from './AbilityIcon';
@@ -44,11 +45,6 @@ export function Replay(props: Props) {
 
 const NO_SITES: Site[] = [];
 const PANELS = [{ value: 'players' as const, label: 'Players' }, { value: 'events' as const, label: 'Events' }];
-
-/** Riot's own words, with our name in them. */
-const NOTICE =
-  "CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. " +
-  'Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.';
 
 function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { round: Round }) {
   const { pause } = useClock.getState();
@@ -139,12 +135,10 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
         <p>
           Match data by GRID.{pictures && ` The ${pictures} to Riot Games.`} This project is not endorsed by Riot Games.
         </p>
-        {pictures && (
-          <details>
-            <summary>Riot's notice</summary>
-            <p>{NOTICE}</p>
-          </details>
-        )}
+        <details>
+          <summary>Riot's notice</summary>
+          <p>{NOTICE}</p>
+        </details>
       </div>
       <div className="side">
         <Choice label="Next to the map" options={PANELS} value={panel} onChange={setPanel} />
