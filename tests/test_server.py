@@ -7,9 +7,11 @@ from fastapi.testclient import TestClient
 from cloudvision.ai.facts import MADE_UP
 from cloudvision.ai.service import Off, Service
 from cloudvision.ai.writer import Writer
+from cloudvision.analysis.win_chance import FORMAT as WIN_FORMAT
 from cloudvision.library import Library
 from cloudvision.server.app import create_app
 from cloudvision.settings import Settings
+from cloudvision.store import write_json
 
 from .feed import Feed, save, table
 
@@ -68,6 +70,14 @@ def test_import_says_why_it_failed(client):
     (grid / "val" / "events_77_grid.jsonl.zst").write_bytes(b"broken")
     client.post("/api/games/77-1/import")
     assert "can't be read" in wait_for(client, "77-1")["problem"]
+
+
+def test_win_chances_in_an_older_format_count_as_missing(client):
+    path = client.app.state.library.store.win_chances("77-1")
+    for content, status in (({"format": 0, "id": "77-1"}, 404), ({"format": WIN_FORMAT, "id": "77-1"}, 200)):
+        write_json(path, content)
+        assert client.get("/data/win-chances/77-1.json").status_code == status
+    assert client.get("/data/win-chances/..%2Fgames%2F77-1.json").status_code == 404
 
 
 @pytest.mark.parametrize("path", ["/data/games/..%2F..%2Fsecret.json", "/data/games/77-9.json", "/data/reports/%2e%2e.json", "/api/unknown", "/data/.env"])

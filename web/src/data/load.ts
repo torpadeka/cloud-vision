@@ -1,6 +1,6 @@
 import {
   type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, type Places,
-  type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status,
+  type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
 } from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
@@ -50,6 +50,12 @@ export const loadSiteChances = (id: string) =>
       !!c.planted && !!c.rounds && Object.values(c.rounds).every((values) => Array.isArray(values) && values.every((v) => Array.isArray(v) && v.length === c.sites.length && numbers(v)))
     );
   });
+
+/** Fails with `missing` for a match whose key rounds were never worked out. */
+export const loadWinChances = (id: string) =>
+  readJson<WinChances>(`data/win-chances/${encodeURIComponent(id)}.json`, (c) =>
+    c.format === WIN_CHANCES_FORMAT && c.id === id && typeof c.on === 'boolean' && Number.isFinite(c.learned) && Array.isArray(c.steps) &&
+    Array.isArray(c.keyRounds) && c.keyRounds.every((k) => [k.n, k.t].every(Number.isFinite) && typeof k.text === 'string'));
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 

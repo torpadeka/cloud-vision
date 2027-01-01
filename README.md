@@ -31,6 +31,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision import --map haven` | Imports many matches ahead of time (also `--all`, or IDs) |
 | `uv run cloudvision build-map haven` | Builds the 3D map and our own flat drawing of it from all matches on it (also `--all`) |
 | `uv run cloudvision site-meter haven` | Tests the site meter on a map and saves its values for the replay (also `--all`) |
+| `uv run cloudvision win-chance` | Tests the win chance on all imported matches and saves their rounds to watch |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
@@ -69,6 +70,12 @@ On a match summary, choose **Open N rounds together** to stack their player posi
 On attack rounds, the replay shows which site the attackers' positions point to, if they plant. It changes every 5 seconds, names a site from 70%, and only uses what was recorded before that moment. At the plant it shows the real site and when the meter first settled on it.
 
 Run `uv run cloudvision site-meter --all` once after `build-map`, and again after adding matches. It takes about a minute. The meter shows only on maps where it beats counting the players near each site, on matches it never learned from. The made-up matches have it from the start.
+
+## Rounds to watch
+
+The page of a match lists the rounds to watch first: the three with the biggest swing in the chance to win, and every round won from under 20%. Each has one line on what happened and opens at that moment.
+
+Run `uv run cloudvision win-chance` once after importing matches, and again after adding some. It takes less than two minutes and needs matches from at least 4 series. The chance knows who is alive, the spike, the time and what both teams bought. A match is never scored by a model that learned from its series, and on maps where the test fails, the list is hidden. The made-up matches have their own model. The app works it out by itself, a minute or two after the first start.
 
 ## AI text
 

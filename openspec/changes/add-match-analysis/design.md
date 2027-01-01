@@ -7,6 +7,18 @@ The prototype counts plans for one team over six games and has no numbers for si
 - When it says 75%, the team wins 75% of the time. Every 10-point step is within 1 point.
 - Trained without a map, it does equally well on that map: 0.136, 0.137 and 0.133. So one model serves every map.
 
+**Our results,** measured on 1 January 2027 on all 1,983 games and 40,591 rounds, each scored by a model that never saw its series:
+
+| Tested on | Moments | Win chance | Counting players and the plant |
+| --- | --- | --- | --- |
+| The start and every kill, plant, defuse and revive | 358,298 | 0.131 | 0.142 |
+| Only those with the round still open | 322,239 | 0.146 | 0.157 |
+| Made-up matches, all | 54,889 | 0.117 | 0.134 |
+
+- After the last kill the result is certain, which makes every model look better. The limit of 0.145 was measured that way, so the first row is the one to compare. On open rounds alone, the error is just above it.
+- While the round was open, every 10-point step is within 1.7 points on all maps together and within 4.1 on any single map.
+- All 11 maps with at least 50 games pass. So do both versions of Abyss, with 18 and 34 games. Summit has 3 games and fails, so its key rounds are hidden.
+
 **Operator:** on those three maps someone holds one at the start of 4,765 of 18,613 rounds, and it gets about 4 kills per map. A single match gives only a few examples.
 
 **Past games don't predict the next site.** A team's own last 150 days picked the next plant site 31.5% of the time, against 29.6% for the average of all teams. The difference could be luck.
@@ -26,19 +38,23 @@ The prototype counts plans for one team over six games and has no numbers for si
 
 **Plans follow section 14.5 on Haven, and the same idea elsewhere.** On other maps the attack plans are "Group up toward S" (4 or 5 players in S), "Lean S" (3) and "Spread out". Defense plans are the players per site, like "2-1-2" or "3-2", plus those in between. Alternative: automatic clustering, which gives groups without a name a coach would use.
 
-**One win-chance model.** `HistGradientBoostingClassifier` with `max_iter=160`, `learning_rate=0.06`, `max_leaf_nodes=16`, `min_samples_leaf=80`, `l2_regularization=2`. The inputs are players alive on both sides, spike planted, time since the plant, time since the barriers dropped, and both loadout values. Alternative: a table by players alive, which was measurably worse.
+**One win-chance model.** `HistGradientBoostingClassifier` with `max_iter=160`, `learning_rate=0.06`, `max_leaf_nodes=16`, `min_samples_leaf=80`, `l2_regularization=2`. The inputs are players alive on both sides, spike planted, time since the plant, time since the barriers dropped, and both loadout values. One more player alive can never lower a team's chance, so a kill never counts against the killer's team. That costs no accuracy. Alternative: a table by players alive, which was measurably worse.
 
-**A match is never scored by a model that learned from it.** Train four models, each without a quarter of the series, and score each series with the one that didn't see it. Models stay in the output folder.
+**It also learns from the clock, every 5 seconds.** Swing needs the chance right before an event, when time has passed since the last one. Learning only from events, the model gave dead attackers 72% when 40 to 45 seconds had passed since the plant, and they won 47%. With the clock it says 52%, and it does equally well on events. The moment right before an event is never learned from, because it is only there because of what came next.
 
-**The made-up matches get their own model,** trained on a few hundred extra made-up games. That way nothing in the public demo comes from GRID data.
+**A match is never scored by a model that learned from it.** Train four models, each without a quarter of the series, and score each series with the one that didn't see it. `cloudvision win-chance` does this for all imported matches in about 20 seconds and saves the values and the test. No model is kept. Alternative: keep the models and score a match when it is imported. That needs a check that the model never saw its series, and a saved model breaks with a new version of scikit-learn.
 
-**Round swing.** For each kill, plant and defuse, compare the chance to win right before and right after. The player who did it gains the difference, and a killed player loses it. What nobody caused, such as the clock running out, is shown as "not credited". Assists are listed but don't share the credit, because the data doesn't say how much they helped.
+**Every map has its own test.** The one for all maps must pass, and so must the map's own. Where one fails, the file of a match holds no chance, swing or key round, only that they are off.
+
+**The made-up matches get their own model,** trained on 300 extra made-up games. That way nothing in the public demo comes from GRID data. With only the 8 listed games and the site meter's 40, one 10-point step was off by 9.7 points. Playing the extra games takes about a minute, so it starts after the made-up matches can be opened. Until then the page says that it is still working.
+
+**Round swing.** For each kill, plant and defuse, compare the chance to win right before and right after. The player who did it gains the difference, and a killed player loses it. What nobody caused, such as the clock running out, is shown as "not credited". Assists are listed but don't share the credit, because the data doesn't say how much they helped. A revive changes the chance too and counts as "not credited". If a player kills a teammate or dies without an enemy, the loss is theirs alone.
 
 **Definitions**
 - Opening duel: the first kill of a round, won by the killer and lost by the victim.
 - Trade: a teammate kills the killer within 5 seconds.
 - Clutch: the last player alive on a team, against one or more.
-- Key rounds: the three largest single swings, and any round won from below 20%.
+- Key rounds: the three rounds with the largest single swing, and any round won from below 20%. The largest swing comes first. A comeback opens at the winner's worst moment, the others at the swing. Real matches have 4 of them in the middle, and 11 at most.
 
 **Parts of the round:** before the barriers drop, first 20 seconds, up to the plant, and after the plant.
 
@@ -67,6 +83,7 @@ An answer counts only if it ended normally (`finish_reason` is `stop`) and fits 
 
 ## Risks / Trade-offs
 
+- [A late defuse counts as a big swing, even with all attackers dead] → The data doesn't say when a defuse starts, so the model can't know that it is almost done.
 - [Swing gives a killer all the credit] → Show opening duels, trades and utility next to it, and explain it in one sentence on the page.
 - [A smoke that saved a round gets no credit] → Say that swing can't see utility that did no damage.
 - [One match has few rounds per plan] → Always show "3 of 12 rounds". Mark plans seen fewer than 3 times as "only once or twice".

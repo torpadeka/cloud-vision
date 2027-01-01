@@ -1,4 +1,4 @@
-"""Creates the made-up matches, their map and their site meter in the output folder when they are missing."""
+"""Creates the made-up matches, their map, their site meter and their key rounds in the output folder when they are missing."""
 
 from __future__ import annotations
 
@@ -11,19 +11,23 @@ from datetime import UTC, datetime, timedelta
 from itertools import combinations
 from pathlib import Path
 
-from ..analysis import site_meter
+from ..analysis import site_meter, win_chance
 from ..catalog import Game, read
+from ..importer.build import FORMAT as GAME_FORMAT
 from ..importer.bulk import import_many
 from ..maps.build import build_maps
 from ..maps.file import FORMAT as MAP_FORMAT
 from ..maps.flat import FORMAT as DRAWING_FORMAT
-from ..store import Store
+from ..store import Store, read_json, write_json
 from .arena import foundry
+from .extra import play_extra
 from .grid_file import GridFile, write_table
 from .match import play_map
 from .teams import TEAMS
 
 EVENT = "Made-up Cup"
+MADE_UP = "made-up"
+"""The name of the win chance's test on made-up matches."""
 FIRST_DAY = datetime(2026, 11, 20, 17, 0, tzinfo=UTC)
 PRACTICE = 40
 """Matches only the site meter sees. Eight are too few to test it. Fixed ahead: don't change it to get a result."""
@@ -82,6 +86,8 @@ def make(folder: Path, store: Store, progress: Progress, again: bool = False) ->
         if not fresh:
             shutil.rmtree(folder, ignore_errors=True)
             _write(todo, folder, progress, 0.45)
+            for f in todo:  # they belong to the old matches
+                store.win_chances(f"{f.series}-1").unlink(missing_ok=True)
         progress.share = 0.45
         games = _import_all(folder, store, progress, 0.45, again=not fresh)
         name = foundry().name
@@ -96,6 +102,22 @@ def make(folder: Path, store: Store, progress: Progress, again: bool = False) ->
         stamp.write_text(version)
     except OSError as error:
         progress.state, progress.problem = "failed", f"The made-up matches could not be created: {error}"
+
+
+def find_key_rounds(folder: Path, store: Store, again: bool = False) -> dict | None:
+    """Work out the win chance of the made-up matches, from made-up rounds only. Returns the test, or None if it is already there.
+
+    Takes about a minute, because it plays hundreds of extra matches. So it runs after the matches can be opened.
+    """
+    games = read((folder, True)).usable(made_up=True)
+    version, test = _version(), store.win_test(MADE_UP)
+    done = test.is_file() and read_json(test).get("version") == version and all(store.has_win_chances(g.id, win_chance.FORMAT) for g in games)
+    if not games or not again and done or not all(store.has_game(g.id, GAME_FORMAT) for g in games):
+        return None
+    with ProcessPoolExecutor(_workers()) as pool:
+        result = win_chance.run(games, store, pool, _workers(), play_extra(pool))
+    write_json(test, result | {"version": version})
+    return result
 
 
 def practice(folder: Path, again: bool = False) -> tuple[Store, list[Game]]:
@@ -179,7 +201,7 @@ def _workers() -> int:
 
 
 def _version() -> str:
-    """Changes with the code of the generator, the map builder and the site meter, so old made-up files are replaced."""
+    """Changes with the code of the generator, the map builder and the analysis, so old made-up files are replaced."""
     here = Path(__file__).parent
     files = [*sorted(here.glob("*.py")), *(p for part in ("maps", "analysis") for p in sorted((here.parent / part).glob("*.py")))]
     code = b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in files)

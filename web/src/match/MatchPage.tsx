@@ -5,6 +5,7 @@ import { Replay } from '../replay/Replay';
 import { Sign } from '../replay/Teams';
 import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
 import { TO_MATCHES, toMatch, toRound, toRounds } from '../ui/route';
+import { KeyRounds } from './KeyRounds';
 import { MapTabs } from './MapTabs';
 import { RoundStrip } from './RoundStrip';
 import { RoundTable } from './RoundTable';
@@ -93,12 +94,12 @@ function Opened({ series, game, round, list, canImport, onImported }: { series: 
           {game.whyNot ?? 'This page only holds the matches that were saved with it.'}
         </Message>
       )}
-      {state.step === 'ready' && <Review match={state.match} report={state.report} order={order} />}
+      {state.step === 'ready' && <Review match={state.match} report={state.report} order={order} hasServer={canImport} />}
     </>
   );
 }
 
-function Review({ match, report, order }: { match: Match; report: Report | null; order: string[] }) {
+function Review({ match, report, order, hasServer }: { match: Match; report: Report | null; order: string[]; hasServer: boolean }) {
   return (
     <>
       <section>
@@ -129,6 +130,7 @@ function Review({ match, report, order }: { match: Match; report: Report | null;
           <RoundTable match={match} order={order} />
         </details>
       </section>
+      <KeyRounds match={match} order={order} hasServer={hasServer} />
       {report && <Missing report={report} />}
     </>
   );

@@ -139,3 +139,17 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 
 **What the agent's own checks found**
 - One match that is missing on a computer stopped the whole list from opening. Now the other rounds are shown, with a count of what is missing.
+
+## 1 January 2027: rounds to watch (issue #15)
+
+**Tools:** Claude Code (Claude Opus 5.6). Tested on all 1,983 imported games.
+
+**Built**
+- The chance to win after every kill, plant and defuse, and what each of them changed.
+- "Rounds to watch" on the page of a match, with one line for each round.
+- `cloudvision win-chance`, which tests the chance on every map and hides the list where it fails.
+
+**What the agent's own checks found**
+- The limit of 0.145 includes moments after the last kill, when the result is certain. The chance gets 0.131 that way, and 0.146 on rounds that were still open. Both numbers are saved.
+- Learning only from kills and plants, the chance was wrong while the clock ran: it gave dead attackers 72% late after a plant, and they won 47%. It now learns from the clock too.
+- 48 made-up games were too few to pass the test, so 300 more are played in the background.
