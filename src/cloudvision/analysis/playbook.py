@@ -1,7 +1,7 @@
-"""What one team did over several games on one map, for the scouting report: plans, plants, utility and the Operator.
+"""What one team did over several games on one map, for the scouting report: plans, lost rounds, utility and the Operator.
 
 It has counts with the IDs of their rounds, so that every number opens in the replay. Lineups and early signs are in
-`lineups` and `signs`. Nothing here says what a team will do.
+`lineups` and `signs`, and what is gone or new in `changes`. Nothing here says what a team will do.
 """
 
 from __future__ import annotations
@@ -17,13 +17,15 @@ from ..maps.areas import site_of
 from ..maps.file import GameMap
 from ..maps.positions import EARLY
 from ..timeline import where
-from . import operator, plans, utility
+from . import changes, operator, plans, utility
 
-FORMAT = 1
+FORMAT = 2
 SAME_SPOT = 400
 """cm. Positions of one player that are all this close to each other share a mark on the map."""
 UTILITY = 10
 """Rows of utility for each side. Most utility is used from a place only once or twice."""
+FULL_BUY = 20_000
+"""Team loadout of a full buy. A gun round starts at 10,000, so it can also be a light buy."""
 GROUP_UP = "Group up toward "
 
 Place = Callable[[float, float], str | None]
@@ -37,21 +39,38 @@ def of_team(matches: list[dict], team: str, map_file: str, game_map: GameMap | N
     return {
         "format": FORMAT, "team": team, "hasPlaces": place is not None,
         "games": [{"id": m["id"], "players": [{k: p[k] for k in ("id", "name", "agent")} for p in m["players"] if p["team"] == team]} for m in matches],
-        "sides": {side: _side(matches, team, side, place) for side in plans.SIDES},
+        "sides": {side: _side(matches, team, side, game_map) for side in plans.SIDES},
+        "changes": changes.of_team(matches, team, place),
         "plans": {"why": why, "groups": [] if why else _plans(matches, team, map_file, game_map)},
     }
 
 
-def _side(matches: list[dict], team: str, side: str, place: Place | None) -> dict:
+def _side(matches: list[dict], team: str, side: str, game_map: GameMap | None) -> dict:
+    place = game_map.place if game_map else None
     rounds = [r for m in matches for r in m["rounds"] if r["teams"][team]["side"] == side]
     buys = {}
     for buy in plans.BUYS:
         some = [r for r in rounds if r["teams"][team]["buy"] == buy]
         buys[buy] = {"rounds": [r["id"] for r in some], "won": [r["id"] for r in some if r["winner"] == team]}
     return {
-        "rounds": [r["id"] for r in rounds], "won": [r["id"] for r in rounds if r["winner"] == team], "buys": buys,
+        "rounds": [r["id"] for r in rounds], "won": [r["id"] for r in rounds if r["winner"] == team], "buys": buys, "lost": _lost(rounds, team, game_map),
         "utility": _utility(matches, team, side, place), "operator": _operator(matches, team, side, place),
     }
+
+
+def _lost(rounds: list[dict], team: str, game_map: GameMap | None) -> list[dict]:
+    """Lost rounds by where the spike was planted, next to all rounds with that plant. Every site has a row, also without a loss."""
+    sites = game_map.areas.sites if game_map else []
+    rows: dict[str, list[dict]] = {site.name: [] for site in sites} | {"none": [], "unknown": []}
+    for rnd in rounds:
+        rows[(site_of(sites, _plant(rnd)) or "unknown") if rnd["plant"] else "none"].append(rnd)
+    found = []
+    for plant, all_ in rows.items():
+        lost = [r for r in all_ if r["winner"] != team]
+        full = [r["id"] for r in lost if all(t["loadout"] >= FULL_BUY for t in r["teams"].values())]
+        if all_ or plant != "unknown":
+            found.append({"plant": plant, "rounds": [r["id"] for r in lost], "bothFull": full, "all": [r["id"] for r in all_]})
+    return found
 
 
 def _plans(matches: list[dict], team: str, map_file: str, game_map: GameMap) -> list[dict]:

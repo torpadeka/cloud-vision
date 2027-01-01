@@ -33,6 +33,8 @@ def game(n, *rounds, **names):
     made = rounds_of(*rounds) | {"id": f"g{n}-1", "date": f"2026-01-0{n}", "teams": [{"id": "red"}, {"id": "blue"}]}
     made["players"] = [p | {"name": names.get(p["id"], p["id"]), "agent": "viper"} for p in made["players"]]
     for r in made["rounds"]:
+        for id_, t in r["teams"].items():
+            t["loadout"] = r.get("worth", {}).get(id_, 20_000)
         r["id"] = f"g{n}-1:{r['n']}"
     return made
 
@@ -98,6 +100,28 @@ def test_positions_within_4_meters_share_a_mark():
     assert mine[("g1-1:2", "g2-1:1")] == [550, 0] and len(mine) == 3
     assert spots[0]["rounds"] == ["g1-1:1", "g1-1:2", "g2-1:1", "g2-1:2"] and spots[0]["pos"] == [500, 0], "the most rounds first"
     assert {s["player"] for s in spots} == {f"r{i}" for i in range(5)}, "only their own players"
+
+
+def test_lost_rounds_by_plant_site():
+    nowhere = one(winner="blue")
+    nowhere[2]["plant"] = {"t": 30.0, "player": None, "pos": None}
+    poor, rich = {"red": 19_999, "blue": 25_000}, {"red": 20_000, "blue": 20_000}
+    found = report(
+        game(1, one(plant="A"), one(plant="A", winner="blue", worth=poor), one(plant="A", winner="blue", worth=rich), one(winner="blue"), one()),
+        game(2, one(plant="B"), nowhere, swapped(*one(plant="B", winner="blue"))),
+    )
+    assert found["sides"]["attack"]["lost"] == [
+        {"plant": "A", "rounds": ["g1-1:2", "g1-1:3"], "bothFull": ["g1-1:3"], "all": ["g1-1:1", "g1-1:2", "g1-1:3"]},
+        {"plant": "B", "rounds": [], "bothFull": [], "all": ["g2-1:1"]},
+        {"plant": "none", "rounds": ["g1-1:4"], "bothFull": ["g1-1:4"], "all": ["g1-1:4", "g1-1:5"]},
+        {"plant": "unknown", "rounds": ["g2-1:2"], "bothFull": ["g2-1:2"], "all": ["g2-1:2"]},
+    ]
+    assert [(row["plant"], len(row["rounds"])) for row in found["sides"]["defense"]["lost"]] == [("A", 0), ("B", 1), ("none", 0)]
+
+
+def test_without_a_map_no_site_is_named():
+    lost = report(game(1, one(plant="A", winner="blue")), game(2, one(winner="blue")), place=None)["sides"]["attack"]["lost"]
+    assert [(row["plant"], row["rounds"]) for row in lost] == [("none", ["g2-1:1"]), ("unknown", ["g1-1:1"])]
 
 
 def test_rounds_by_side_and_type():

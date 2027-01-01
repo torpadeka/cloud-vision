@@ -123,11 +123,13 @@ Games that were never opened are imported first. In the demo without a server, e
 **Scouting** in the bar builds a report about any team on any map, from their six latest games there. Choose other games next to the map, and every number changes with them. The list shows the date, the opponent and the score of each game, and who played once it was read. The report is in the address, so a link opens the same one again.
 
 - **Plans:** the map shows where the players stood 10 seconds into the gun rounds of a plan. Below it is how often they did it and won, where and when the spike was planted, how they lost, and the early signs. Next to every count is the same plan of the teams they faced in these games, so you can see what is special about this team.
+- **Lost rounds:** on which site the spike was planted in the rounds they lost, how many of those were a full buy for both teams, and how many rounds like that they played in all.
+- **What changed:** each lineup and each Operator player game by game, and what is gone or new in the latest of the games. This needs at least 3 games. One game can't show if something is a new plan or a one-off.
 - **Everything else:** rounds by type, the most repeated lineups, the most used utility, and the Operator. Maps without plans have these too, and the page says why the plans are missing.
 
 On the map, a letter is a player and the number behind it is how many rounds they were there. Marks in a crowd are moved by up to 4 m so that all of them can be read, and if that isn't enough they become one mark with the number of players.
 
-A report says what a team did in these games, never what it will do. What changed in the latest game, the lost rounds, similar rounds of other teams and the one-page player plan are not in it yet.
+A report says what a team did in these games, never what it will do. Similar rounds of other teams and the one-page player plan are not in it yet.
 
 ## How a plan was beaten
 
