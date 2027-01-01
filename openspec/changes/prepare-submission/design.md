@@ -89,6 +89,13 @@ From the data license and its README:
 
 **Proof of JetBrains tools:** the shared part of `.idea`, the run configurations in `.run/`, HTTP request files for the local server, and `docs/build-log.md` with what was done where.
 
+**`check-submission` looks at what git has, not at the disk** (#37). Three things came out of building it:
+- It goes through the changes of every commit, for a merge those to each parent. The quick way, `git rev-list --objects`, names only one path for each content, and some of our rules depend on the folder.
+- Commits of pull requests stay public on GitHub, also without a branch. The command asks GitHub which ones there are, and fails if one isn't here. A commit that was replaced by a forced push can't be found this way.
+- It knows Riot's pictures only on a PC that has downloaded them once.
+
+The access code (#49) doesn't exist yet. When it does, the search of the built site has to look for it too.
+
 **`prototype/` and `.github/modernize/` stay out of the public repo.** The first has licensed data, the second has nothing to do with the app.
 
 **If time runs short,** drop the landing estimates in `add-lineups` first (#24), then `add-scouting-report`. The site meter (#34) is important and already built, so it stays. On the site, the demo with made-up matches (#35, #36) is never dropped. Then come the access code (#49) with live AI (#51), then real matches (#50) with the map files (#52).

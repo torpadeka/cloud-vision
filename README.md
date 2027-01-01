@@ -40,6 +40,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision check-site FOLDER` | Stops a folder with match data, Riot's pictures or keys before it goes online |
 | `uv run cloudvision find-real-names FOLDER` | Stops a folder with real teams, players or match IDs before it goes online |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
+| `uv run cloudvision check-submission` | Checks everything before we submit, and lists what is left to do by hand |
 
 ## Replay
 
@@ -191,6 +192,8 @@ To stop publishing, delete the variable `VERCEL_PROJECT_ID`. That doesn't take t
 ## Never commit match data
 
 The match data is licensed and stays outside this folder. Every commit runs `uv run cloudvision check-repo`, which stops data files and API keys.
+
+Before we submit, `uv run cloudvision check-submission` looks at every file in every commit, also on other branches and in pull requests, and at files that were deleted later. It names the commit and the file. It also checks the license, this README and the shared PyCharm files, and runs all tests and the demo with its searches. That takes about 5 minutes, so `--quick` leaves out the tests and the demo. Only when all of it is fine does it list what a person has to look at.
 
 Match data is provided by GRID. Minimaps and ability icons belong to Riot Games, are loaded on your own computer and are not part of this repo.
 

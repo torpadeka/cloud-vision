@@ -7,6 +7,18 @@ The system SHALL provide `uv run cloudvision check-submission`. It runs the repo
 - **WHEN** match data exists in any earlier commit
 - **THEN** the check fails and names the commit and file
 
+#### Scenario: Pull request without a branch
+- **WHEN** GitHub has a commit that this clone doesn't have
+- **THEN** the check fails and says how to get it, because that commit is public too
+
+#### Scenario: Not what GitHub has
+- **WHEN** something is not committed, or the checked commit is not the newest `main` on GitHub
+- **THEN** the check fails, because something else would be submitted than what was tested
+
+#### Scenario: Somebody's own folder
+- **WHEN** a shared PyCharm file names a folder on somebody's PC or holds personal settings
+- **THEN** the check fails and names the file
+
 #### Scenario: All good
 - **WHEN** everything passes
 - **THEN** it prints the open manual items: video link, category, Devpost text, demo link and team members
