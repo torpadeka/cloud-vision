@@ -7,6 +7,10 @@ The system SHALL build a report for a team, a map and a list of games the coach 
 - **WHEN** a coach picks FlyQuest Red, Haven and their six games
 - **THEN** the report opens with 143 rounds: 76 on defense and 67 on attack
 
+#### Scenario: Who played
+- **WHEN** a report is open
+- **THEN** each of its games has its date, opponent, score and players, and the page says if it wasn't the same five in all of them
+
 #### Scenario: Remove a game
 - **WHEN** the coach removes one game
 - **THEN** every number in the report is counted again without it
@@ -25,6 +29,14 @@ The system SHALL show for every plan how often it was used, its early signs, whe
 #### Scenario: Compare with the teams they faced
 - **WHEN** a plan is shown
 - **THEN** the same plan of the teams they faced is next to it, with rounds and total
+
+#### Scenario: Planted on another site
+- **WHEN** a plan groups up toward a site
+- **THEN** the page shows how many of the plants that followed were on another site, next to the same count of the teams they faced, and doesn't call it a fake
+
+#### Scenario: Open a count
+- **WHEN** the coach clicks any count in the report
+- **THEN** exactly those rounds open in the replay
 
 ### Requirement: What changed
 With at least 3 games, the system SHALL show each habit game by game and mark habits that are gone or new in the latest game.

@@ -17,6 +17,8 @@ interface Asked {
   plan: string;
   /** The page around it counts other games than the usual ones. */
   ownChoice?: boolean;
+  /** No match is open on the page around it, and `game` is the team's latest one. */
+  latest?: boolean;
 }
 
 /** A button for one plan, and the panel with the rounds in which it was beaten. */
@@ -69,7 +71,7 @@ function Panel({ onClose, ...asked }: Asked & { onClose: () => void }) {
 
 function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined; asked: Asked }) {
   if (found.why) return <p>{found.why}</p>;
-  if (!tip) return <p>The team didn't use this plan in this match or its five latest other games on this map.</p>;
+  if (!tip) return <p>The team didn't use this plan in {asked.latest ? 'its latest games' : 'this match or its five latest other games'} on this map.</p>;
   return (
     <>
       <Own tip={tip} asked={asked} />
@@ -123,22 +125,23 @@ const KIND: Record<Buy, string> = { gun: 'gun rounds', low: 'low buys', pistol: 
 
 /** The team's own rounds always come first, also if they are too few to count. */
 function Own({ tip, asked }: { tip: PlanTip; asked: Asked }) {
+  const match = asked.latest ? 'the latest game' : 'this match';
   return (
     <section>
       <p className="hint">
-        On {tip.side}, {KIND[tip.buy]} only. {asked.ownChoice ? 'This counts the open match and the five latest others, not the games chosen on this page.' : 'This counts the open match and the five latest others on this map.'}
+        On {tip.side}, {KIND[tip.buy]} only. This counts {asked.latest ? 'their latest games on this map, six at most' : 'the open match and the five latest others on this map'}{asked.ownChoice && ', not the games chosen on this page'}.
         {!!tip.missing && ` ${count(tip.missing, 'game')} of this team ${tip.missing === 1 ? 'is' : 'are'} not imported yet and not counted. Opening its lineups imports them.`}
       </p>
       <p>
         {tip.here.length ? (
           <>
-            Beaten in this match:{' '}
+            Beaten in {match}:{' '}
             {tip.here.map((id, i) => (
               <span key={id}>{!!i && ', '}<a href={toRoundAt(id, tip.here)}>Round {split(id).n}</a></span>
             ))}
             .
           </>
-        ) : 'Not beaten in this match.'}{' '}
+        ) : `Not beaten in ${match}.`}{' '}
         {!!tip.elsewhere.length && <><a href={toRounds(tip.elsewhere, EARLY)}>{count(tip.elsewhere.length, 'more round')}</a> in their other games.</>}
       </p>
     </section>

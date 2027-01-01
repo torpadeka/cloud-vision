@@ -22,6 +22,14 @@ The rules are in section 14.5 of the prototype document, and the expected number
 
 **"Teams they faced" is the comparison.** It counts the same plan for the opponents in the same games, on the same side, in gun rounds. This shows if a habit is special or just how the map is played.
 
+**A game set starts with the six latest games.** That is the set of `add-lineups` with the latest game as the open one, so lineups, tips and the report agree. For FlyQuest Red on Haven these are the six games of the prototype.
+
+**The report doesn't repeat what other pages count.** Lineups and early signs come from the same file as the Lineups page. `/data/playbooks` adds the rest. Plants use the sites of the map file, and the time is the middle of all times, so the page says "half of them within 20 s".
+
+**Planted on another site.** For "Group up toward A" and the like, the report counts how often the plant was on another site, out of all plants after that plan, next to the same count of the teams they faced. It is not called a fake, because the data can't show what they wanted. Other plans don't name a site that clearly, so they don't have it.
+
+**Marks on the map.** Positions of one player share a mark if every pair of them is at most 4 m apart. Places where a player stood in only one round are hidden at first, because 17 rounds can have almost 60 marks. The floor comes from the map file, since most real maps have no drawing of their own. Letters come from the players' names and are never the same for two players: with ten players over six games, the rule of the replay gave two of them the same letter in 16 of 52 reports. In 41,146 marks of 52 real reports at three sizes, none covered another, none was more than 4 m away, and 15 stayed where the player stood because the outline has no floor within 4 m.
+
 **Both full buy** means both teams had 20,000 or more in loadout value. This is the rule in the prototype's code. It isn't written in section 14.5.
 
 **What changed needs a rule of our own.** The prototype only says "far from the earlier games". I propose:

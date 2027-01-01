@@ -21,12 +21,12 @@ COUNTED = ("players", "plans", "utility", "operator", "beaten")
 
 
 def choice_name(team: str, games: tuple[str, ...]) -> str:
-    """The file with one team's lineups over these matches. The page builds the same name, see `loadLineups`."""
+    """The files with one team's lineups and report over these matches. The page builds the same name, see `loadLineups`."""
     return "_".join((team, *sorted(games)))
 
 
 def choices(games: list[Game]) -> Iterator[tuple[str, tuple[str, ...]]]:
-    """Every choice of matches that a coach can make for lineups: each team, with two or more of its matches on one map."""
+    """Every choice of matches that a coach can make for lineups and the report: each team, with two or more of its matches on one map."""
     sets: dict[tuple[str, str], list[str]] = {}
     for game in games:
         for team in game.team_ids:
@@ -67,6 +67,7 @@ def save(settings: Settings) -> list[str]:
             write_json(data / kind / f"{game.id}.json", getattr(library, kind)(game.id))
     for team, some in choices(games):
         write_json(data / "lineups" / f"{choice_name(team, some)}.json", library.lineups(team, some))
+        write_json(data / "playbooks" / f"{choice_name(team, some)}.json", library.playbook(team, some))
     files = [path(g.id) for g in games for path in (store.game, store.report, store.site_chances, store.win_chances)]
     files += [path(name) for name in {g.map_file for g in games} for path in (store.map, store.places, store.drawing)]
     for file in files:

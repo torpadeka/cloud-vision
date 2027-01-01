@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from cloudvision import catalog, settings
-from cloudvision.analysis import lineups, plans, signs
+from cloudvision.analysis import lineups, plans, playbook, signs
 from cloudvision.importer.build import import_map
 from cloudvision.maps.areas import Areas, find_sites, site_of
 from cloudvision.maps.file import load as load_map
@@ -116,3 +116,22 @@ def test_early_signs_of_the_report_set(havens):
     assert sign("Group up toward C", "poison-cloud") == ("C Lobby", 10, 13, 4)
     assert sign("Group up toward A", "shrouded-step") == ("A Lobby", 8, 9, 0)
     assert all(len(p["signs"]) <= 3 for g in counted["groups"] for p in g["plans"])
+
+
+def test_the_scouting_report_of_the_report_set(havens):
+    """The examples in the spec of `add-scouting-report`."""
+    matches, game_map = havens[0], load_map(Store(settings.load().data), "haven")
+    if game_map is None:
+        pytest.skip("the map of Haven is not built")
+    found = playbook.of_team(matches, FLYQUEST_RED, "haven", game_map)
+    assert {side: (len(s["rounds"]), len(s["won"]), len(s["buys"]["gun"]["rounds"])) for side, s in found["sides"].items()} == {"attack": (67, 31, 57), "defense": (76, 49, 63)}
+    attack = found["plans"]["groups"][0]
+    plan = next(p for p in attack["plans"] if p["name"] == "Group up toward C")
+    assert (len(plan["rounds"]), attack["rounds"], len(plan["won"])) == (10, 57, 4)
+    assert {p["site"]: len(p["rounds"]) for p in plan["plants"]} == {"C": 5, "A": 1} and len(plan["noPlant"]) == 4
+    assert all(len(g["players"]) == 5 for g in found["games"])
+
+    fewer = playbook.of_team(matches[1:], FLYQUEST_RED, "haven", game_map)
+    gone = {r["id"] for r in matches[0]["rounds"]}
+    assert gone and not any(i in str(fewer) for i in gone), "a game that was left out is in no number"
+    assert sum(len(s["rounds"]) for s in fewer["sides"].values()) == 143 - len(gone)

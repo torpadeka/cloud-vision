@@ -8,7 +8,17 @@ from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
-from .analysis import beaten, lineups, operator, plans, players, rules, signs, utility
+from .analysis import (
+    beaten,
+    lineups,
+    operator,
+    plans,
+    playbook,
+    players,
+    rules,
+    signs,
+    utility,
+)
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
@@ -131,13 +141,23 @@ class Library:
 
         None if that can't be counted: fewer than two matches, one that isn't imported or without this team, or different versions of a map.
         """
+        if (several := self._several(team, map_ids)) is None:
+            return None
+        matches, map_file, game_map = several
+        found = lineups.find(matches, team, game_map.place if game_map else None)
+        return found | {"plans": signs.of_team(found, matches, map_file, game_map)}
+
+    def playbook(self, team: str, map_ids: Iterable[str]) -> dict | None:
+        """What this team did over several imported matches, for the scouting report. None in the same cases as `lineups`."""
+        several = self._several(team, map_ids)
+        return None if several is None else playbook.of_team(several[0], team, *several[1:])
+
+    def _several(self, team: str, map_ids: Iterable[str]) -> tuple[list[dict], str, GameMap | None] | None:
+        """The matches of this team, and the version of the map they were all played on."""
         games = [self._catalog.games.get(i) for i in sorted(set(map_ids))]
         if len(games) < lineups.GAMES or not all(g and team in g.team_ids and self.is_ready(g.id) for g in games) or len({g.map_file for g in games}) > 1:
             return None
-        game_map = load_map(self.store, games[0].map_file)
-        matches = [read_json(self.store.game(g.id)) for g in games]
-        found = lineups.find(matches, team, game_map.place if game_map else None)
-        return found | {"plans": signs.of_team(found, matches, games[0].map_file, game_map)}
+        return [read_json(self.store.game(g.id)) for g in games], games[0].map_file, load_map(self.store, games[0].map_file)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""

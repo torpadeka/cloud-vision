@@ -1,0 +1,55 @@
+.report-body { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 12px; margin-top: 18px; }
+/* Everything below the menus and the list of games. */
+.report-body > :not(.report-setup, .lineup-games) { flex: 1 0 100%; min-width: 0; }
+.report-setup { margin: 0; }
+.report .lineup-games summary { padding: 9px 20px; }
+.report .lineup-games fieldset { right: auto; left: 0; }
+.lineup-games small { grid-column: 2 / -1; margin-top: -8px; color: var(--ink2); font-size: .88rem; }
+.to-report { align-self: center; margin-top: 20px; }
+.scout-counted { margin-top: 4px; }
+.scout-counted p { max-width: none; }
+
+/* The map and one panel, like in the mockup. */
+.lineup-board.scout-board { grid-template-columns: minmax(0, 1fr) 372px; }
+.scout-plans { display: grid; gap: 4px; margin-top: 14px; }
+.scout-plans button { display: grid; gap: 0; padding: 8px 12px; border: 0; border-radius: 14px; background: none; text-align: left; }
+.scout-plans b { font-weight: 600; }
+.scout-plans span { color: var(--ink2); }
+.scout-plans [aria-pressed="true"] { background: var(--around); box-shadow: inset 0 0 0 2px var(--ink); }
+.scout-players { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: .88rem; }
+.scout-once { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: .88rem; cursor: pointer; }
+.scout-once input { flex: none; width: 18px; height: 18px; accent-color: var(--ink); }
+.scout-notice { margin-top: 14px; }
+.scout-notice summary { cursor: pointer; }
+
+/* A group is turned around, so its number can't be read as a player. */
+.scout-board .spot.several rect { fill: var(--surface); stroke: var(--two); stroke-width: 2.5; }
+.scout-board .spot.several text { fill: var(--ink); }
+.mark-tip { position: absolute; z-index: 2; width: max-content; max-width: 220px; margin: 0; padding: 8px 12px; transform: translate(-50%, calc(-100% - 18px)); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: .88rem; list-style: none; pointer-events: none; }
+.mark-tip.below { transform: translate(-50%, 18px); }
+
+.report :is(th, td) small { display: block; color: var(--ink2); font-size: .88rem; font-weight: 400; }
+.scout-plan tbody th { width: 40%; white-space: normal; }
+.scout-plan th, .scout-plan td { vertical-align: top; }
+.scout-places { white-space: normal; }
+.report section h3 { margin: 26px 0 8px; font-size: 1.2rem; font-weight: 600; }
+.report section .plain + p { margin-top: 14px; }
+.scout-lost { margin-top: 16px; }
+.scout-more { margin-top: 14px; }
+.scout-notes { margin-top: 16px; }
+.scout-notes p { max-width: none; }
+.scout-notes p + p { margin-top: 8px; }
+.scout-end { margin-top: 40px; }
+
+@media (max-width: 1280px) { .lineup-board.scout-board { grid-template-columns: minmax(0, 1fr) 330px; } }
+@media (max-width: 700px) {
+  /* The last column is the one that matters, so the first ones make room for it. */
+  .report :is(th, td) { padding-right: 12px; white-space: normal; }
+  .scout-plan tbody th { width: 34%; }
+}
+@media (max-width: 980px) {
+  /* The list of games starts at the left edge, so it fits. */
+  .report-setup { flex: 1 0 100%; }
+  .lineup-board.scout-board { grid-template-columns: minmax(0, 1fr); }
+  .scout-board .lineup-panel { max-height: none; }
+}

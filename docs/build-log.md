@@ -300,3 +300,16 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - One of 21 things still passed, but only just. Shuffled wins let one through in about one of three runs, so the test now asks for proof that is strong enough for all 21 together.
 - To make sure that the test can find something, it was run on the first kill, which passed clearly.
 - A recount with separate code gave the same numbers.
+
+## 1 January 2027: scouting an opponent (issue #30)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- A Scouting page for any team on any map: their plans on the map and next to the same plans of the teams they faced, what followed, early signs, lineups, utility and the Operator.
+
+**What the agent's own checks found**
+- FlyQuest Red on Haven has the numbers of the prototype. A recount with separate code gave the same 137,748 facts in 352 reports on 15 maps.
+- Every number in four more reports, on Lotus, Ascent, Haven and Bind, was clicked in Chrome. All 939 links opened the right rounds.
+- Marks were supposed to stay on the map's floor, and the tests passed. But the real maps have no drawing of their own here, so on them nothing was checked. The floor now comes from the map file.
+- In 16 of 52 real reports two players had the same letter. The rule came from the replay, where a team has five players and not ten.
