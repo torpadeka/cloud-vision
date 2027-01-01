@@ -137,6 +137,15 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
             raise HTTPException(404)
         return Response(orjson.dumps(library.operator(name)), media_type="application/json", headers=FRESH)
 
+    @app.get("/data/lineups/{name}.json")
+    def read_lineups(name: str) -> Response:
+        """One team over several matches. The name holds the team's ID and those of the matches, see `demo.choice_name`."""
+        team, *games = name.split("_")
+        found = library.lineups(team, games) if all(SAFE_ID.fullmatch(part) for part in (team, *games)) else None
+        if found is None:
+            raise HTTPException(404)
+        return Response(orjson.dumps(found), media_type="application/json", headers=FRESH)
+
     @app.get("/data/minimaps/{name}.json")
     def read_minimap_place(name: str) -> dict:
         """Where Riot's image lies on the map, in centimeters on GRID's axes."""

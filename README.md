@@ -107,6 +107,14 @@ Haven follows its own rules, listed in `docs/haven-rules.md`. Other maps use the
 
 A place is where the player stood. The data records neither where utility landed nor who was flashed, and the page says so.
 
+## Lineups
+
+**Lineups** in the bar of a match shows the throws a team repeats on that map: who, which ability, from where, when and how often. It counts the open match and the team's five latest others. Choose other games at the top right, and every number changes with them. It needs at least two.
+
+Abilities are sorted by what a coach can do about them: "Prepare for these spots", "Know the common spots" or "They mix it up". Pick one to see its spots on the map and the rounds in which each was used. Click a round to watch the throw, or **Watch N rounds** to open all of them together. The exact rules are in `docs/haven-rules.md`, and they are the same for every team and map.
+
+Games that were never opened are imported first. In the demo without a server, every choice of made-up games is saved as a file.
+
 ## Operator
 
 For each team and side, this shows who started rounds with an Operator and how many of those they won, their opening duels, and what the other players had. A map shows where they stood at 10 seconds and at each Operator kill, with the number of rounds on each mark. Click a mark to open its rounds.

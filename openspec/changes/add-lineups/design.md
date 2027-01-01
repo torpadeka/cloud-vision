@@ -24,6 +24,14 @@ That test measured the distance to walls on Riot's minimap. We use our own outli
 
 **A game set is a team, a map and a list of games.** The default is the open match plus the team's five latest other games on that map. Tips and the scouting report use the same game set.
 
+**Lineups are counted in Python when the page asks** (#22). The page sends the team and the games, and the server reads the imported files. Six games take 0.03 seconds, and the largest set of 21 takes 0.2. Nothing is saved, so the counts never get old. Alternative: count in the browser, which would need the same rule in two languages, because early signs, tips and the scouting report use it too.
+
+**The demo has a file for every choice of games**, because it has no server: 44 files with 1.4 MB for four teams with four games each. The name holds the team and the games, and both searches before publishing check it.
+
+**A throw after the round was decided doesn't count**, like in the utility of a match. For the report set this changes nothing.
+
+**What the check against section 14.6 showed**: 81 lineups, 38 on defense and 43 on attack, 57 of 76 and 47 of 76, all on the first try. The six landing label counts belong to the landing estimates (#24).
+
 **Two methods must agree before a landing is shown.** Similar throws are within 2.5 m and 7 degrees, from any team. The model is a `HistGradientBoostingRegressor` with absolute error, one for the distance along the aim and one for the distance to the side. Its inputs are position, aim, aim height, and the distance along the aim to the first and second wall. Train one pair per map and ability, because walls differ. Alternatives: a physics simulation (no wall heights, no bounce rules) and one model for all maps.
 
 **Which label wins for a single throw:** confirmed, then "it hurt someone here", then an estimate from similar throws, then the ability's own label.

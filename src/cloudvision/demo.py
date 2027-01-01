@@ -6,15 +6,34 @@ Only made-up matches may go in here. Real ones, Riot's pictures and the AI setti
 from __future__ import annotations
 
 import shutil
+from collections.abc import Iterator
 from dataclasses import replace
+from itertools import combinations
 from pathlib import Path
 
+from .catalog import Game
 from .library import Library
 from .settings import Settings
 from .store import replace_folder, write_json
 
 COUNTED = ("players", "plans", "utility", "operator")
 """What the server counts when the page asks. Each is a method of the library and a folder of files."""
+
+
+def choice_name(team: str, games: tuple[str, ...]) -> str:
+    """The file with one team's lineups over these matches. The page builds the same name, see `loadLineups`."""
+    return "_".join((team, *sorted(games)))
+
+
+def choices(games: list[Game]) -> Iterator[tuple[str, tuple[str, ...]]]:
+    """Every choice of matches that a coach can make for lineups: each team, with two or more of its matches on one map."""
+    sets: dict[tuple[str, str], list[str]] = {}
+    for game in games:
+        for team in game.team_ids:
+            sets.setdefault((team, game.map_file), []).append(game.id)
+    for (team, _), ids in sets.items():
+        for number in range(2, len(ids) + 1):
+            yield from ((team, some) for some in combinations(ids, number))
 
 
 class NotSaved(Exception):
@@ -46,6 +65,8 @@ def save(settings: Settings) -> list[str]:
     for game in games:
         for kind in COUNTED:
             write_json(data / kind / f"{game.id}.json", getattr(library, kind)(game.id))
+    for team, some in choices(games):
+        write_json(data / "lineups" / f"{choice_name(team, some)}.json", library.lineups(team, some))
     files = [path(g.id) for g in games for path in (store.game, store.report, store.site_chances, store.win_chances)]
     files += [path(name) for name in {g.map_file for g in games} for path in (store.map, store.places, store.drawing)]
     for file in files:

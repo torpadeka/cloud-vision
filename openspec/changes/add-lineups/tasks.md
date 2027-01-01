@@ -1,9 +1,9 @@
 ## 1. Lineups
 
-- [ ] 1.1 Add the game set: team by ID, map, list of games, with the default of six
-- [ ] 1.2 Port the grouping rule, including the order for equal groups, with tests on made-up casts
-- [ ] 1.3 Compare with section 14.6: 81 lineups, 57 of 76 and 47 of 76
-- [ ] 1.4 Add the three "fixed or mixed up" labels and the "rough position" label
+- [x] 1.1 Add the game set: team by ID, map, list of games, with the default of six
+- [x] 1.2 Port the grouping rule, including the order for equal groups, with tests on made-up casts
+- [x] 1.3 Compare with section 14.6: 81 lineups, 57 of 76 and 47 of 76
+- [x] 1.4 Add the three "fixed or mixed up" labels and the "rough position" label
 
 ## 2. Landings
 
@@ -20,7 +20,7 @@
 
 ## 4. Pages
 
-- [ ] 4.1 Build the lineup list with filters for side, player and ability
+- [x] 4.1 Build the lineup list with filters for side, player and ability
 - [ ] 4.2 Open lineups in 3D, in the replay and with all rounds together
 - [ ] 4.3 Show early signs on the plans
 - [ ] 4.4 Extend the sample matches with repeated lineups and one early sign
@@ -29,4 +29,4 @@
 
 - [ ] 5.1 Confirm the label counts for the 81 lineups: 6, 15, 4, 25, 10 and 21
 - [ ] 5.2 Confirm two landings in a custom game, starting with the Viper smokes from C Link and C Lobby
-- [ ] 5.3 Run lineups for one team on Lotus and one on Ascent, and watch ten of them in the replay
+- [x] 5.3 Run lineups for one team on Lotus and one on Ascent, and watch ten of them in the replay

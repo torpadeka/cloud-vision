@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from './data/useApp';
+import { LineupsPage } from './lineups/LineupsPage';
 import { MatchPage } from './match/MatchPage';
 import { type Filter, NO_FILTER } from './matches/filter';
 import { MatchList } from './matches/MatchList';
@@ -17,7 +18,7 @@ export function App() {
   // Kept here, so the list looks the same after coming back from a match.
   const [chosen, setFilter] = useState<Filter | null>(null);
   const filter = chosen ?? { ...NO_FILTER, madeUp: app.state === 'ready' && !app.catalog.series.some((s) => !s.madeUp) };
-  const page = route.page === 'match' ? `match/${route.id}` : route.page;
+  const page = route.page === 'match' || route.page === 'lineups' ? `${route.page}/${route.id}` : route.page;
   const inReplay = route.page === 'match' && route.round !== null;
   useEffect(() => {
     // No short arrow form: newer browsers return a promise here, and React would call it.
@@ -48,6 +49,7 @@ export function App() {
         </Message>
       );
     if (route.page === 'match') return <MatchPage id={route.id} round={route.round} list={route.list} catalog={app.catalog} status={app.status} onImported={reload} />;
+    if (route.page === 'lineups') return <LineupsPage key={route.id} id={route.id} query={route.query} catalog={app.catalog} canImport={!!app.status} onImported={reload} />;
     if (route.page === 'rounds') return <RoundComparison key={JSON.stringify(route.ids)} ids={route.ids} catalog={app.catalog} canImport={!!app.status} />;
     return <MatchList catalog={app.catalog} status={app.status} filter={filter} onFilter={setFilter} />;
   };

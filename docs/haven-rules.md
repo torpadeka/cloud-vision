@@ -186,7 +186,7 @@ The 10 rounds of "Group up toward C" have 5 plants on C, 1 on A, and 4 without a
 
 Both teams had a full buy in 9 of the 14 lost defense rounds on A, and in 5 of the 10 on C.
 
-### Lineups (not checked)
+### Lineups (checked, except for the landing labels)
 
 - There are 81 lineups, 38 on defense and 43 on attack.
 - Viper's `toxic-screen` from B site appears in 57 of 76 defense rounds.
