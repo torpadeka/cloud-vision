@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import type { SiteChances } from '../data/types';
-import { catalog, drawing, match, played, players, serve, series } from '../testing';
+import { catalog, drawing, match, played, players, serve, series, status } from '../testing';
 import { useClock } from './clock';
 
 /** `played` plants on A after 30 seconds. */
@@ -172,11 +172,18 @@ describe('the site meter', () => {
     ['of another match', chances({ '1': [A] }, { id: 's9-1' })],
     ['cut short', { format: 1, id: 's1-1', sites: ['A', 'B'] }],
     ['without this round', chances({ '2': [A] })],
-  ])('is not there, without a word, when the file is %s', async (_, file) => {
+  ])('is not there when the file is %s', async (why, file) => {
     const { asked } = await open({ ...files([A]), 'data/site-chances/s1-1.json': file });
     expect(asked).toContain('data/site-chances/s1-1.json');
     expect(screen.queryByRole('group', { name: 'Site meter' })).toBeNull();
-    expect(screen.queryByText(/If they plant|meter/)).toBeNull();
+    expect(screen.queryByText(/If they plant/)).toBeNull();
+    const isMissing = why !== 'without this round';
+    expect(!!screen.queryByText('The site meter of this match is not on this page.'), 'plain files say so').toBe(isMissing);
+  });
+
+  it('says nothing about a missing meter on a PC, where the map may have failed its test', async () => {
+    await open({ ...files([A]), 'data/site-chances/s1-1.json': undefined, 'api/status': status() });
+    expect(screen.queryByText(/meter/)).toBeNull();
   });
 
   it("never shows one match's values in another", async () => {

@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .library import Library
 from .settings import Settings
-from .store import write_json
+from .store import replace_folder, write_json
 
 COUNTED = ("players", "plans", "utility", "operator")
 """What the server counts when the page asks. Each is a method of the library and a folder of files."""
@@ -38,9 +38,8 @@ def save(settings: Settings) -> list[str]:
     if folder.exists() and not (folder / "data" / "catalog.json").is_file():
         raise NotSaved(f"{folder} holds something else, so nothing was written there.")
     # Made next to the old one and swapped at the end, so a stopped run never leaves half a demo.
-    new, old = folder.with_name("demo-new"), folder.with_name("demo-old")
-    for left_over in (new, old):
-        shutil.rmtree(left_over, ignore_errors=True)
+    new = folder.with_name("demo-new")
+    shutil.rmtree(new, ignore_errors=True)
     shutil.copytree(settings.web, new)
 
     store, data = library.store, new / "data"
@@ -56,10 +55,7 @@ def save(settings: Settings) -> list[str]:
             shutil.copyfile(file, data / file.parent.name / file.name)
     write_json(data / "catalog.json", library.for_page())
     try:
-        if folder.exists():
-            folder.rename(old)
-        new.rename(folder)
-    except OSError as error:  # Windows keeps a folder that another program has open
+        replace_folder(new, folder)
+    except OSError as error:
         raise NotSaved(f"{folder} could not be replaced ({error.strerror}). Close the program that uses it, then try again.") from error
-    shutil.rmtree(old, ignore_errors=True)
     return [g.id for g in games]

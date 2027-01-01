@@ -55,6 +55,12 @@ From the data license and its README:
 
 **Results from a PC: map files only**. Map files hold no match content, and the team decided to publish them under the plan in #2. The site meter's file for a match names the match and the site of every plant, so it *is* match content and stays on the PC. The same goes for win chances per round. The site says that they are missing. Alternative: serve them behind the code. 4(b) lets us show results to judges, but these files would be match data on a website, which 3(a) and our own first rule forbid. It would need Cloud9's written permission.
 
+**Two commands, which also work on their own** (#52). `collect-maps` gathers the real maps in `site-maps` in the output folder: 13 maps, 17.8 MB, about 0.6 MB to download. A match loads only its own map, about 0.05 MB. `check-site FOLDER` checks the whole folder before a deploy, without GRID data. It knows every kind of file the site may have and every field a map may have, so anything new is stopped until someone allows it. It can't search for the names of real teams, because that needs the GRID list. Left out:
+- *Summit*, which comes from 3 matches. A real map needs at least 10. That limit is a guess, and the next smallest map has 18.
+- *Place names*, because the list they come from is never published. The site draws real maps without them.
+
+**The build downloads the real maps from a GitHub release**, [site-maps-1](https://github.com/torpadeka/cloud-vision/releases/tag/site-maps-1). It can't make them, because it has no GRID data. Unpack `site-maps.zip` on top of the site, then run `check-site`. Alternative: commit them, but git keeps a file in its history even after it is removed. If the organizers object, delete the release and its tag, and deploy again without the maps.
+
 **Real matches need our map drawings.** The team decided to publish its own map shapes without asking the organizers (#2). Riot's minimaps stay local. If the organizers object, remove the real map files and switch the demo to the made-up map. The access code still opens live AI for made-up matches.
 
 **One command makes the files**: `uv run cloudvision save-demo` writes the built app and the made-up matches to `demo` in the output folder. It reads the match list without the GRID folder, so no real match can be in it, and it never copies Riot's pictures or the AI settings. The server counts players, plans, utility and the Operator when a page asks, so here those counts are saved as files. A test compares each file with the server's answer.

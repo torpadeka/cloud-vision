@@ -9,9 +9,10 @@ from cloudvision.repo_check import check_file, check_staged, check_tracked
 from cloudvision.settings import PROJECT
 from cloudvision.store import Store
 
+from .test_site_files import drawing, shape
+
 FAKE_KEY = "sk-or-v1-" + "0a" * 32  # joined here, so this file itself passes the check
 MATCH = json.dumps({"format": 1, "id": "123-1", "seriesId": "123", "rounds": []}).encode()
-SHAPE = {"format": 1, "map": "haven", "games": 396, "floor": [249, None], "sites": [{"name": "A", "pos": [1, 2]}]}
 
 
 @pytest.mark.parametrize("path", [
@@ -36,10 +37,18 @@ def test_match_content_is_blocked(path, content):
 
 def test_map_files_may_hold_only_the_shape():
     path = "src/cloudvision/maps/haven.json"
-    assert check_file(path, json.dumps(SHAPE).encode()) is None
+    assert check_file(path, json.dumps(shape("haven")).encode()) is None
     for key, value in {"players": [], "t": 3.5, "seriesId": "1"}.items():
-        assert check_file(path, json.dumps(SHAPE | {"check": [{key: value}]}).encode())
+        assert check_file(path, json.dumps(shape("haven", **{key: value})).encode())
+        assert check_file(path, json.dumps(shape("haven", check=shape("haven")["check"] | {key: value})).encode())
     assert check_file(path, b"not json")
+    assert check_file(path, json.dumps(shape("summit", games=3)).encode())
+
+
+def test_drawings_of_real_maps_may_not_hold_place_names():
+    path = "web/public/data/drawings/haven.json"
+    assert check_file(path, json.dumps(drawing("haven", names=[])).encode()) is None
+    assert "place names" in check_file(path, json.dumps(drawing("haven")).encode())
 
 
 @pytest.mark.parametrize("content", [

@@ -137,6 +137,27 @@ describe('the map', () => {
     expect(asked.filter((path) => path.includes('minimap'))).toEqual([]);
   });
 
+  it('opens a match without any results from plain files, says what is missing, and asks only for its own files', async () => {
+    const old = series('s1');
+    const game = { ...old.games[0]!, map: 'abyss', mapFile: 'abyss-old' };
+    const { asked, page } = await open({
+      'data/catalog.json': catalog({ ...old, games: [game, { ...game, id: 's1-2', n: 2, map: 'bind', mapFile: 'bind' }] }),
+      'data/games/s1-1.json': match({ map: 'abyss', players, rounds: [played()] }),
+      'data/games/s1-2.json': match({ id: 's1-2', map: 'bind' }),
+      'data/drawings/abyss.json': drawing(),
+      'data/drawings/bind.json': drawing(),
+    });
+    expect(mark(page, 'ann')).toBeTruthy();
+    expect(screen.getByText('There is no picture of this map yet.')).toBeTruthy();
+    expect(screen.getByText('The site meter of this match is not on this page.')).toBeTruthy();
+    await go('#/match/s1-1');
+    expect(await screen.findByText('They were not saved with this page.'), 'rounds to watch').toBeTruthy();
+    expect(screen.getByText('The plans of this match could not be loaded.')).toBeTruthy();
+    expect(asked).toContain('data/drawings/abyss-old.json');
+    const others = asked.filter((path) => /^data\/[^/]+\//.test(path) && !/\/(s1-1|abyss-old)\.(json|png)$/.test(path));
+    expect(others).toEqual([]);
+  });
+
   it('still replays where no map was built, and says how to build it', async () => {
     const { 'data/drawings/haven.json': _, ...bare } = FILES;
     const { page } = await open({ ...bare, 'api/status': status() });

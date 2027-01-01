@@ -215,3 +215,17 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 **What the agent's own checks found**
 - A second count with separate code gave the same numbers for all 1,983 games.
 - The spots in 3D wait for the 3D view (#9).
+
+## 1 January 2027: map files for the site (issue #52)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- `collect-maps`, which gathers the real maps for the site and says how large they are, and `check-site`, which checks a whole folder before it goes online.
+- The check before a commit now uses the same rules for maps: known fields only, instead of a list of forbidden ones.
+- The replay says when the site meter is not there.
+
+**What the agent's own checks found**
+- The drawings held Riot's place names, which our own rules keep off the site. They are now left out.
+- Summit comes from 3 matches, so it stays on the PC.
+- Pictures showed a replay without player marks: a style of the economy chart also moved them. It is fixed.

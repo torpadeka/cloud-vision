@@ -7,12 +7,13 @@ library, so it stays fast.
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 import subprocess
 from collections.abc import Iterable, Set
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+
+from .maps.content import drawing_problem, map_problem
 
 DATA_ENDINGS = {
     ".zst", ".jsonl", ".ndjson", ".npz", ".npy", ".pkl", ".pickle", ".joblib", ".parquet",
@@ -27,10 +28,6 @@ GRID_KEYS = re.compile(
     rb'|seriesId|gameId|series_id|game_id)"\s*:'
 )
 GRID_TABLE = re.compile(rb"\A(?:\xef\xbb\xbf)?[^\n]*\b(?:series_id|game_id|player_id|team_id)\b[^\n]*,")
-MATCH_KEYS = {
-    "players", "player", "rounds", "round", "positions", "casts", "kills", "killer", "victim",
-    "seriesId", "gameId", "matches", "roundIds", "t", "time", "second",
-}
 KEYS = [
     ("an OpenRouter key", re.compile(rb"sk-or-v1-[0-9a-f]{32,}")),
     ("an Anthropic key", re.compile(rb"sk-ant-[A-Za-z0-9_-]{24,}")),
@@ -55,6 +52,25 @@ class Problem:
 
 def check_file(path: str, content: bytes, pictures: Set[bytes] = frozenset()) -> str | None:
     """Say why this file must not be committed, or None if it is fine. `pictures` are hashes of Riot's images."""
+    if reason := never(path, content, pictures):
+        return reason
+    p = PurePosixPath(path)
+    folders = {part.lower() for part in p.parts[:-1]}
+    if p.suffix.lower() in CODE:
+        return "it holds pasted match data" if len(GRID_KEYS.findall(content)) > PASTED else None
+    if p.suffix.lower() in {".csv", ".tsv"} and GRID_TABLE.search(content):
+        return "it is a table with GRID IDs"
+    if GRID_KEYS.search(content):
+        return "it contains match data"
+    if p.suffix.lower() == ".json":
+        found = map_problem(content) if "maps" in folders else drawing_problem(content) if "drawings" in folders else None
+        if found:
+            return f"a map file must hold only the shape, but this one has {found}"
+    return None
+
+
+def never(path: str, content: bytes, pictures: Set[bytes] = frozenset()) -> str | None:
+    """Say why this file may be neither committed nor published, whatever it is for."""
     p = PurePosixPath(path)
     folders = {part.lower() for part in p.parts[:-1]}
     endings = {s.lower() for s in p.suffixes}
@@ -71,31 +87,6 @@ def check_file(path: str, content: bytes, pictures: Set[bytes] = frozenset()) ->
     for name, pattern in KEYS:
         if pattern.search(content):
             return f"it contains {name}"
-    if p.suffix.lower() in CODE:
-        return "it holds pasted match data" if len(GRID_KEYS.findall(content)) > PASTED else None
-    if p.suffix.lower() in {".csv", ".tsv"} and GRID_TABLE.search(content):
-        return "it is a table with GRID IDs"
-    if GRID_KEYS.search(content):
-        return "it contains match data"
-    if p.suffix.lower() == ".json" and "maps" in folders and (found := _match_content(content)):
-        return f"a map file must hold only the shape, but this one has {found}"
-    return None
-
-
-def _match_content(content: bytes) -> str | None:
-    """Look for players, times or match IDs in a map file."""
-    try:
-        todo = [json.loads(content)]
-    except ValueError:
-        return "text that isn't valid JSON"
-    while todo:
-        item = todo.pop()
-        if isinstance(item, dict):
-            if bad := sorted(MATCH_KEYS & item.keys()):
-                return f'"{bad[0]}"'
-            todo += item.values()
-        elif isinstance(item, list) and item and isinstance(item[0], dict | list):
-            todo += item
     return None
 
 
@@ -109,12 +100,17 @@ def check_tracked(project: Path, *pictures: Path) -> list[Problem]:
     return _check(project, pictures, "ls-files", "-z")
 
 
+def picture_hashes(*folders: Path) -> set[bytes]:
+    """What `check_file` needs to know Riot's images under any name."""
+    return {_hash(image.read_bytes()) for folder in folders for image in folder.glob("*.png")}
+
+
 def _hash(content: bytes) -> bytes:
     return hashlib.sha256(content).digest()
 
 
 def _check(project: Path, pictures: tuple[Path, ...], *list_files: str) -> list[Problem]:
-    known = {_hash(image.read_bytes()) for folder in pictures for image in folder.glob("*.png")}
+    known = picture_hashes(*pictures)
     paths = [p.decode() for p in _git(project, *list_files).split(b"\0") if p]
     return [Problem(path, reason) for path, content in _staged_content(project, paths) if (reason := check_file(path, content, known))]
 
