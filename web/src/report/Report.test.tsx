@@ -15,13 +15,13 @@ const side = (change: Partial<PlaybookSide> = {}): PlaybookSide => ({
   utility: [{ player: 'ann', ability: 'poison-cloud', place: 'C Lobby', part: 'early', rounds: ['s1-1:1', 's2-1:1'], of: 3, t: 4 }],
   operator: { holders: [], spots: [], won: [], lost: [] }, ...change,
 });
-const nothing: PlanRounds = { rounds: [], won: [], plants: [], noPlant: [], elsewhere: [] };
+const nothing: PlanRounds = { rounds: [], won: [], plants: [], noPlant: [], siteUnknown: [], elsewhere: [] };
 const GROUP_C = {
   name: 'Group up toward C', rounds: ['s1-1:1', 's1-1:2', 's2-1:1'], won: ['s1-1:1'],
-  plants: [{ site: 'A', rounds: ['s1-1:2'], t: 55.5 }, { site: 'C', rounds: ['s1-1:1'], t: 19.2 }], noPlant: ['s2-1:1'], elsewhere: ['s1-1:2'],
+  plants: [{ site: 'A', rounds: ['s1-1:2'], t: 55.5 }, { site: 'C', rounds: ['s1-1:1'], t: 19.2 }], noPlant: ['s2-1:1'], siteUnknown: [] as string[], elsewhere: ['s1-1:2'],
   lost: [{ reason: 'opponentEliminated' as const, rounds: ['s1-1:2', 's2-1:1'] }],
   spots: [{ player: 'ann', pos: [1000, 1000] as [number, number], rounds: ['s1-1:1', 's1-1:2'] }, { player: 'dan', pos: [3000, 3000] as [number, number], rounds: ['s1-1:1', 's1-1:2'] }, { player: 'dan', pos: [500, 3000] as [number, number], rounds: ['s2-1:1'] }],
-  faced: { rounds: ['s1-1:13', 's2-1:13'], won: ['s2-1:13'], plants: [{ site: 'C', rounds: ['s1-1:13', 's2-1:13'], t: 26 }], noPlant: [], elsewhere: [] },
+  faced: { rounds: ['s1-1:13', 's2-1:13'], won: ['s2-1:13'], plants: [{ site: 'C', rounds: ['s1-1:13', 's2-1:13'], t: 26 }], noPlant: [], siteUnknown: [], elsewhere: [] },
 };
 const LEAN = { ...GROUP_C, name: 'Lean A', rounds: ['s2-1:2'], won: [], lost: [], plants: [], noPlant: ['s2-1:2'], elsewhere: null, spots: [{ player: 'ann', pos: [2000, 1000] as [number, number], rounds: ['s2-1:2'] }], faced: { ...nothing, elsewhere: null } };
 const roster = (...names: string[]) => names.map((name) => ({ id: name, name, agent: 'viper' }));
@@ -110,6 +110,16 @@ it('shows one plan next to the same plan of the teams they faced', async () => {
   expect(href('3 of 4 rounds')[0]).toBe('#/rounds?r=s1-1%3A1&r=s1-1%3A2&r=s2-1%3A1&t=10&sel=t1');
   expect(screen.getByText(/ann used Poison Cloud/).textContent).toBe('ann used Poison Cloud (C Lobby) in 4 gun rounds, and they played this plan in 3 of them. Usually as the barriers drop. In 1 of the 4 it came after 10 seconds, too late to be a warning.');
   expect(document.body.textContent).not.toMatch(/\bwill (?!do)|likely|expect|fake/i);
+});
+
+it('keeps plants without a known site apart from rounds without a plant', async () => {
+  const unknown = { ...GROUP_C, plants: [{ site: 'A', rounds: ['s1-1:2'], t: 55.5 }], siteUnknown: ['s1-1:1'] };
+  await open(undefined, files({ 'data/playbooks/1_s1-1_s2-1_s3-1.json': playbook(ALL, { plans: { why: null, groups: [{ side: 'attack', rounds: 4, facedRounds: 9, plans: [unknown] }] } }) }));
+  await map();
+  const name = 'Group up toward C';
+  expect(cells(name, /^Planted, site not recorded/)).toEqual(['1 of 3', '0 of 2']);
+  expect(cells(name, /^No plant/)).toEqual(['1 of 3', '0 of 2']);
+  expect(cells(name, /^Planted on another site than C/)).toEqual(['1 of 1 plant', '0 of 2 plants']);
 });
 
 it('marks a plan they did only once, and has nothing to compare where the others never did it', async () => {

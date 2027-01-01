@@ -97,7 +97,9 @@ def _counted(name: str, played: list[plans.Played], rounds: dict[str, dict], gam
     return {
         "rounds": [p.id for p in played], "won": [p.id for p in played if p.won],
         "plants": [{"site": site, "rounds": plants[site], "t": round(median(rounds[i]["plant"]["t"] for i in plants[site]), 1)} for site in sorted(plants)],
-        "noPlant": [p.id for p in played if p.id not in planted],
+        "noPlant": [p.id for p in played if not rounds[p.id]["plant"]],
+        # About 2% of all plants have no position.
+        "siteUnknown": [p.id for p in played if rounds[p.id]["plant"] and p.id not in planted],
         # Only these plans name a site. It can't be called a fake, because the data doesn't say what they wanted.
         "elsewhere": None if toward is None else [p.id for p in played if p.id in planted and p.id not in plants.get(toward, [])],
     }

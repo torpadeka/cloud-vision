@@ -117,7 +117,7 @@ function useOutline(mapFile: string): Spot[][] | null {
 function OnePlan({ plan, group, name, team, map, children }: { plan: Plan; group: PlaybookPlans; name: string; team: string; map: string; children: ReactNode }) {
   const sites = [...new Set([...plan.plants, ...plan.faced.plants].map((p) => p.site))].sort();
   const both = [{ of: plan as PlanRounds, total: group.rounds, who: { kind: 'team' as const, id: team }, whose: name }, { of: plan.faced, total: group.facedRounds, who: undefined, whose: 'the teams they faced' }];
-  const planted = (of: PlanRounds) => of.rounds.length - of.noPlant.length;
+  const planted = (of: PlanRounds) => of.plants.reduce((sum, p) => sum + p.rounds.length, 0);
   return (
     <section aria-labelledby="one-plan">
       <h2 id="one-plan">{plan.name}</h2>
@@ -150,6 +150,12 @@ function OnePlan({ plan, group, name, team, map, children }: { plan: Plan; group
               <th scope="row">No plant</th>
               {both.map(({ of, who, whose }) => <td key={whose}>{of.rounds.length ? <Open ids={of.noPlant} t={EARLY} who={who}>{of.noPlant.length} of {of.rounds.length}</Open> : <None />}</td>)}
             </tr>
+            {both.some(({ of }) => of.siteUnknown.length) && (
+              <tr>
+                <th scope="row">Planted, site not recorded</th>
+                {both.map(({ of, who, whose }) => <td key={whose}>{of.rounds.length ? <Open ids={of.siteUnknown} t={EARLY} who={who}>{of.siteUnknown.length} of {of.rounds.length}</Open> : <None />}</td>)}
+              </tr>
+            )}
             {plan.elsewhere && (
               <tr>
                 <th scope="row">Planted on another site than {plan.name.slice(-1)}</th>

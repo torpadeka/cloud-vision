@@ -423,6 +423,8 @@ export interface PlanRounds {
   /** `t` is the middle of the times. */
   plants: { site: string; rounds: string[]; t: number }[];
   noPlant: string[];
+  /** Planted, but the data doesn't say where. */
+  siteUnknown: string[];
   /** Planted on another site than the one they grouped up toward. Null for a plan that names no site that clearly. */
   elsewhere: string[] | null;
 }

@@ -62,6 +62,14 @@ def test_what_followed_a_plan():
     assert plan_of(found, "Group up toward B")[1]["elsewhere"] == []
 
 
+def test_a_plant_without_a_position_is_still_a_plant():
+    nowhere = one()
+    nowhere[2]["plant"] = {"t": 30.0, "player": None, "pos": None}
+    plan = plan_of(report(game(1, nowhere, one(plant="B")), game(2, one())), "Group up toward A")[1]
+    assert (plan["siteUnknown"], plan["noPlant"], plan["elsewhere"]) == (["g1-1:1"], ["g2-1:1"], ["g1-1:2"])
+    assert [p["rounds"] for p in plan["plants"]] == [["g1-1:2"]]
+
+
 def test_only_grouping_up_names_a_site_that_clearly():
     assert plan_of(report(game(1, one(MIXED, plant="B")), game(2, one(MIXED))), "Lean A")[1]["elsewhere"] is None
     assert plan_of(report(game(1, one()), game(2, one()), team="blue"), "2-3", "defense")[1]["elsewhere"] is None
@@ -77,7 +85,7 @@ def test_the_same_plan_of_the_teams_they_faced():
     group, plan = plan_of(found, "Group up toward A")
     assert (group["rounds"], group["facedRounds"]) == (1, 3)
     assert plan["rounds"] == ["g1-1:1"]
-    assert plan["faced"] == {"rounds": ["g1-1:2", "g2-1:1"], "won": ["g1-1:2"], "plants": [{"site": "B", "rounds": ["g1-1:2"], "t": 30.0}], "noPlant": ["g2-1:1"], "elsewhere": ["g1-1:2"]}
+    assert plan["faced"] == {"rounds": ["g1-1:2", "g2-1:1"], "won": ["g1-1:2"], "plants": [{"site": "B", "rounds": ["g1-1:2"], "t": 30.0}], "noPlant": ["g2-1:1"], "siteUnknown": [], "elsewhere": ["g1-1:2"]}
     assert [p["name"] for p in group["plans"]] == ["Group up toward A"], "plans that only the others used are not theirs"
 
 

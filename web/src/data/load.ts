@@ -93,7 +93,7 @@ export const loadPlaybook = (team: string, games: readonly string[]) =>
   readJson<Playbook>(`data/playbooks/${nameOfChoice(team, games)}.json`, (p) =>
     p.format === PLAYBOOK_FORMAT && p.team === team && Array.isArray(p.games) && p.games.length === games.length &&
     [p.sides?.attack, p.sides?.defense].every((s) => Array.isArray(s?.rounds) && Array.isArray(s.utility) && Array.isArray(s.operator?.holders) && !!s.buys) &&
-    Array.isArray(p.plans?.groups) && p.plans.groups.every((g) => g.plans.every((one) => !!one.faced && [one.rounds, one.plants, one.spots, one.lost].every(Array.isArray))));
+    Array.isArray(p.plans?.groups) && p.plans.groups.every((g) => g.plans.every((one) => [one.rounds, one.plants, one.spots, one.lost, one.siteUnknown, one.faced?.siteUnknown].every(Array.isArray))));
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 

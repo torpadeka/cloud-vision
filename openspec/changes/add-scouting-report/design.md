@@ -24,7 +24,7 @@ The rules are in section 14.5 of the prototype document, and the expected number
 
 **A game set starts with the six latest games.** That is the set of `add-lineups` with the latest game as the open one, so lineups, tips and the report agree. For FlyQuest Red on Haven these are the six games of the prototype.
 
-**The report doesn't repeat what other pages count.** Lineups and early signs come from the same file as the Lineups page. `/data/playbooks` adds the rest. Plants use the sites of the map file, and the time is the middle of all times, so the page says "half of them within 20 s".
+**The report doesn't repeat what other pages count.** Lineups and early signs come from the same file as the Lineups page. `/data/playbooks` adds the rest. Plants use the sites of the map file, and the time is the middle of all times, so the page says "half of them within 20 s". In 513 of 28,317 plants (1.8%) the position is missing. They have a row of their own and never count as "No plant".
 
 **Planted on another site.** For "Group up toward A" and the like, the report counts how often the plant was on another site, out of all plants after that plan, next to the same count of the teams they faced. It is not called a fake, because the data can't show what they wanted. Other plans don't name a site that clearly, so they don't have it.
 
