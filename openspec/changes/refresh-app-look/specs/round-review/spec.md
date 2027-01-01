@@ -44,7 +44,7 @@ The system SHALL show both teams on the game's official minimap, in the app's ow
 ## ADDED Requirements
 
 ### Requirement: Map pictures stay on this computer
-The system SHALL download the official minimaps into the output folder. They MUST NOT be in the repo, and the repo check SHALL fail if one is. Public builds, screenshots and videos MUST use our own drawing, and public builds MUST NOT download the pictures, until Riot agrees or a Riot license clearly covers them. Every page SHALL say that the pictures belong to Riot Games and that Riot does not endorse the project.
+The system SHALL download the official minimaps into the output folder. They MUST NOT be in the repo, and the repo check SHALL fail if one is. Public builds, screenshots and videos MUST use our own drawing, and public builds MUST NOT download the pictures, unless a Riot license clearly covers them. Every page SHALL say that the pictures belong to Riot Games and that Riot does not endorse the project.
 
 #### Scenario: Look through the repo
 - **WHEN** someone searches the repo for official map pictures

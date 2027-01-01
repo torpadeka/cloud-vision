@@ -10,7 +10,7 @@ The event is "Cloud9 x JetBrains: Sky's The Limit Hackathon **2026**", at [cloud
 - Everyone on the team meets the entry conditions.
 - Map shapes may be public. We did not ask the organizers.
 - The README has both of Riot's notices, and every page of the app has the developer one.
-- We don't contact Riot for now. Tasks 2.6 and 2.7 in `prepare-submission` stay open.
+- We don't contact Riot. Riot's minimaps stay out of everything public.
 
 ## Official Rules
 
@@ -98,5 +98,5 @@ Where we stand:
 - In the app, the first text is at the foot of every page. The replay has no foot, so there it opens with "Riot's notice".
 - The fan policy allows free community projects, but section 3 says not to use Riot's IP, maps included, in games or apps. Its notice alone doesn't give us permission.
 - The developer policies ask to register every product. The [VALORANT page](https://developer.riotgames.com/docs/valorant) asks this even of products that don't use Riot's API, if they serve players.
-- The VALORANT page lists scouting, meaning an opponent's stats before a match, among uses Riot won't approve. The hackathon asks for exactly that with GRID data. Only Riot can say whether its rule covers us (task 2.7 in `prepare-submission`).
+- The VALORANT page lists scouting, meaning an opponent's stats before a match, among uses Riot won't approve. The hackathon asks for exactly that with GRID data. We don't know whether Riot's rule covers us, and decided not to ask.
 - Riot can stop a fan project at any time.
