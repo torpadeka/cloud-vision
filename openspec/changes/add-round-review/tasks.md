@@ -24,13 +24,13 @@
 - [x] 4.3 Add the event list with jumps
 - [x] 4.4 Add player and team filters
 - [x] 4.5 Show round type, loadout and gear
-- [ ] 4.6 Add "All together" for any list of rounds
-- [ ] 4.7 Add round links that every later feature can call
+- [x] 4.6 Add "All together" for any list of rounds
+- [x] 4.7 Add round links that every later feature can call: `RoundsLink` or `toRounds(ids, { t, selected })`
 
 ## 5. Check
 
 - [x] 5.1 Compare three rounds with the prototype's replay of the same rounds
 - [x] 5.2 Watch a full match on Haven, Ascent and Icebox and confirm that dots stay inside the map. Measured twice per second instead: 99.6 to 99.9% are on the map or within 1 m of it, and the rest are on straight lines that cut a corner
-- [ ] 5.3 Measure 20 rounds together: at least 30 frames per second
+- [x] 5.3 Measure 20 rounds together: at least 30 frames per second. Measured 58 to 60 on a laptop, see `design.md`
 - [ ] 5.4 Go through the page with only the keyboard, in grayscale and with reduced motion
 - [ ] 5.5 Confirm that everything works with the sample matches and no server

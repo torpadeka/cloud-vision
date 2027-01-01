@@ -118,6 +118,9 @@ thead th { border: 0; font-size: .92rem; color: var(--ink2); font-weight: 600; }
 .winner svg { margin-right: 9px; }
 .new-half > * { border-top: 2px solid var(--ink2); }
 
+.together-links { max-width: none; margin-top: 14px; color: var(--ink2); }
+.together-links a { color: var(--ink); }
+
 /* Settings and AI text */
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; margin: 0 0 14px; }
 .facts dt { color: var(--ink2); }

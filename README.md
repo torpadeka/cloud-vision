@@ -49,6 +49,8 @@ The strip of rounds shows the score, and who won each round and how. Point at a 
 
 A dot fades when its position is more than 5 seconds old. Point at a player, on the map or in the list, to see how old it is.
 
+**All together** puts many rounds on top of each other at the same moment, to spot habits. The match page opens all rounds, or only those with one team on attack. Point at a player to bring out their round, and click to open it at that moment. **One by one** goes through the same rounds in order. Any link to a list of rounds can be reloaded and shared.
+
 **Events**, next to the map, lists every kill, plant, defuse and use of utility. Click one to go to its exact moment. A kill marks both players. Utility gets a sign where the player stood for 5 seconds: its shape is the type, the letter is the agent and the arrow is the aim. The data does not say where it landed. Abilities that are placed on a map screen or from far away, such as Omen's smokes, have no arrow, because the aim says nothing about them.
 
 The app also loads Riot's ability icons onto your computer when it starts. They show in the list, and on the map behind the player. Without them, our own signs stand alone.

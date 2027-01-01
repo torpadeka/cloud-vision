@@ -1,0 +1,19 @@
+/* Many rounds on top of each other. The rest looks like the replay of one round. */
+.together .now .go { margin-top: 14px; }
+.together .alive { margin-top: 14px; }
+.together .mark .grave { stroke: none; }
+.together .mark.dead { opacity: .55; }
+/* Pointing at a round brings it out, and the others step back. */
+.pointing .mark:not(.of-round) { opacity: .2; }
+.pointing .mark.of-round { opacity: 1; }
+.rounds a { display: block; padding: 6px 10px; border-radius: 10px; text-decoration: none; line-height: 1.3; }
+.rounds a:hover, .rounds .named { background: var(--line); }
+.rounds a:focus-visible { outline-offset: -3px; }
+.rounds .over b { color: var(--ink2); font-weight: 400; }
+.teams .no-filter { display: flex; align-items: center; gap: 8px; padding: 3px 8px; }
+
+@media (max-width: 800px) {
+  .together .now > :not(.timer) { grid-column: 2; justify-self: start; margin: 0; }
+  .together .timer { grid-row: span 4; align-self: start; }
+  .together .now .go { margin-top: 8px; }
+}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { abilityOf } from '../data/abilities';
 import type { Cast, Kill, Match, Round } from '../data/types';
 import { mapName } from '../data/words';
@@ -10,7 +10,9 @@ import { MapBack } from './MapBack';
 import { describe } from './say';
 import { toggle } from './selection';
 import type { Shown } from './state';
+import type { Shape } from './together';
 import type { FlatMap } from './useFlatMap';
+import { useSize } from './useSize';
 import { boundsOf, fit, type View } from './view';
 import { onMap } from './where';
 
@@ -30,19 +32,7 @@ interface Props {
 
 /** The map with everything that is on it at this moment. */
 export function Stage({ match, round, shown, flat, teams, letters, icons, pointed, onPoint }: Props) {
-  const box = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 800, height: 600 });
-  useLayoutEffect(() => {
-    const measure = () => {
-      const { clientWidth: width, clientHeight: height } = box.current ?? {};
-      if (width && height) setSize({ width, height });
-    };
-    measure();
-    if (!box.current || typeof ResizeObserver === 'undefined') return;
-    const watcher = new ResizeObserver(measure);
-    watcher.observe(box.current);
-    return () => watcher.disconnect();
-  }, []);
+  const { box, size } = useSize();
   const view = useMemo(() => fit(boundsOf(flat.drawing, flat.minimap?.place ?? null, match), size.width, size.height), [flat, match, size]);
 
   const { selected, select, event, show } = useClock();
@@ -148,8 +138,6 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
   }
 }
 
-type Shape = 'one' | 'two';
-
 /** The first team is round and the second is square, so nobody needs to see the colors. */
 export function Dot({ team, letter }: { team: Shape; letter: string }) {
   return (
@@ -160,7 +148,7 @@ export function Dot({ team, letter }: { team: Shape; letter: string }) {
   );
 }
 
-function Cross({ team, letter }: { team: Shape; letter: string }) {
+export function Cross({ team, letter }: { team: Shape; letter: string }) {
   return (
     <>
       {team === 'one' ? <circle className="grave" r="9.5" /> : <rect className="grave" x="-9" y="-9" width="18" height="18" rx="3.5" />}
@@ -195,7 +183,7 @@ function Shot({ kill, view, team }: { kill: Kill; view: View; team: Shape }) {
   return <path className={`shot ${team}`} d={`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`} />;
 }
 
-function Tip({ at: [x, y], view, title, state, beside = 20 }: { at: [number, number]; view: View; title: string; state: string; beside?: number }) {
+export function Tip({ at: [x, y], view, title, state, beside = 20 }: { at: [number, number]; view: View; title: string; state: string; beside?: number }) {
   // On the side of the mark where there is room.
   const left = x > view.width / 2;
   const style = { top: Math.min(Math.max(y, 34), view.height - 34), ...(left ? { right: view.width - x + beside } : { left: x + beside }) };

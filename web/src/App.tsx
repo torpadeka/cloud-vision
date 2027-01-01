@@ -3,6 +3,7 @@ import { useApp } from './data/useApp';
 import { MatchPage } from './match/MatchPage';
 import { type Filter, NO_FILTER } from './matches/filter';
 import { MatchList } from './matches/MatchList';
+import { TogetherPage } from './replay/TogetherPage';
 import { SettingsPage } from './settings/SettingsPage';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { NavBar } from './ui/NavBar';
@@ -16,7 +17,7 @@ export function App() {
   const [chosen, setFilter] = useState<Filter | null>(null);
   const filter = chosen ?? { ...NO_FILTER, madeUp: app.state === 'ready' && !app.catalog.series.some((s) => !s.madeUp) };
   const page = route.page === 'match' ? `match/${route.id}` : route.page;
-  const inReplay = route.page === 'match' && route.round !== null;
+  const inReplay = route.page === 'rounds' || (route.page === 'match' && route.round !== null);
   useEffect(() => {
     // No short arrow form: newer browsers return a promise here, and React would call it.
     window.scrollTo(0, 0);
@@ -45,7 +46,8 @@ export function App() {
           This copy of the page only shows saved files. To change or test anything, run CloudVision on your computer.
         </Message>
       );
-    if (route.page === 'match') return <MatchPage id={route.id} round={route.round} catalog={app.catalog} status={app.status} onImported={reload} />;
+    if (route.page === 'match') return <MatchPage id={route.id} round={route.round} list={route.list} catalog={app.catalog} status={app.status} onImported={reload} />;
+    if (route.page === 'rounds') return <TogetherPage key={route.list} list={route.list} catalog={app.catalog} status={app.status} onImported={reload} />;
     return <MatchList catalog={app.catalog} status={app.status} filter={filter} onFilter={setFilter} />;
   };
 

@@ -46,6 +46,21 @@ Alternative: only our own drawing, which looks unfamiliar and misses small crate
 
 **The address holds the view:** `#/match/<mapId>/round/<n>?t=21.3&sel=c12`. Back, reload and copy all work, also without a server.
 
+**A list of rounds is in the address too:** `#/rounds/<game>:1,2,7;<game>:3?t=10&sel=t12`. Any feature opens one with the round IDs that facts and reports already hold. A round that was opened from a list has the list behind it, `#/match/<game>/round/7/of/<list>?t=10`, so "next" goes to the next round of the list, and a reload or a copied link keeps it. Alternative: keep the list only in memory, which a reload would lose.
+
+**Rounds together can be from several matches,** because a habit shows across games. They must be on the same `mapFile`. Rounds on another map or version, and rounds that can't be opened, are left out, and the page says how many and why. A team that plays in every match keeps one color, also when one of its rounds is opened. If no team does, the colors stand for attackers and defenders.
+
+**They share the time since the barriers dropped,** not each round's own timer, which changes with the plant. A round leaves the map when it is decided, because where people run after that is not a habit. Utility is not shown, since 20 rounds of it would hide the players.
+
+**SVG is fast enough for the stacked dots,** so no canvas. Measured on 1 January 2027 on a laptop (Core i7-12700H) in Chrome, 1440 by 900 without a visible window, playing real Haven rounds for 6 seconds:
+
+| Rounds | Dots | Frames per second |
+| --- | --- | --- |
+| 20, ten matches | 200 | 58 to 60 in four runs, three of them with a game running next to it |
+| 60, thirty matches | 600 | 52, one run |
+
+With Chrome's processor slowed down 4 times, 20 rounds ran at 20 to 36 frames per second in six runs, depending on what else the laptop was doing. So a much slower computer can drop below 30. Drawing only the dots on a canvas is the next step if that matters.
+
 **Ability types** are `smoke`, `damage`, `flash`, `stun`, `recon`, `trap`, `wall`, `move`, `heal`, `ultimate` and `other`. They live in one JSON file in the repo. My suggestion for all 111 is in `abilities.md` in this folder, and a player on the team reviews it first. Marks use our own shapes plus the agent's letter.
 
 **Riot's ability icons** are shown as well. The team decided this on 31 December 2026, because coaches and players recognize them at once. They come from valorant-api.com like the minimaps, and Cascade, which left the game, from the VALORANT wiki. They stay in the output folder. On the map, the icon lies on the side away from the aim, so nobody takes it for a landing. Alternative: only our own shapes, which say the type but not which ability it was. They remain for new abilities and for where the icons are missing.

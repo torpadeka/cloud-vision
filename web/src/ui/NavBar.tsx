@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
+import { readList, splitId } from '../replay/roundList';
 import { type Route, TO_MATCHES, TO_SETTINGS, toMatch, toRound } from './route';
 
 /** The same bar on every page. Pages of a match are only there while a match is open. */
 export function NavBar({ route, settings }: { route: Route; /** Only with the server. */ settings: boolean }) {
-  const inReplay = route.page === 'match' && route.round !== null;
+  const inReplay = route.page === 'rounds' || (route.page === 'match' && route.round !== null);
+  // Rounds of several matches have no single summary.
+  const games = route.page === 'match' ? [route.id] : route.page === 'rounds' ? [...new Set(readList(route.list).map((id) => splitId(id).match))] : [];
+  const [match] = games;
   return (
     <nav className="top" aria-label="Pages">
       <a className="brand" href={TO_MATCHES} aria-label="CloudVision">
@@ -16,13 +20,15 @@ export function NavBar({ route, settings }: { route: Route; /** Only with the se
       <Page to={TO_MATCHES} open={route.page === 'matches'}>
         Matches
       </Page>
-      {route.page === 'match' && (
+      {match !== undefined && (
         <>
           <i />
-          <Page to={toMatch(route.id)} open={!inReplay}>
-            Summary
-          </Page>
-          <Page to={toRound(route.id, 1)} open={inReplay}>
+          {games.length === 1 && (
+            <Page to={toMatch(match)} open={!inReplay}>
+              Summary
+            </Page>
+          )}
+          <Page to={toRound(match, 1)} open={inReplay}>
             Replay
           </Page>
         </>

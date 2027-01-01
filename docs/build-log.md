@@ -89,3 +89,17 @@ What was built in each session, which JetBrains tool and which agent helped, and
 
 **Decided by a person**
 - The redesign has its own pull request, apart from the round strip and the filter.
+
+## 1 January 2027: many rounds together (issue #8)
+
+**Tools:** Claude Code (Claude Opus 5.6). The result was checked in Chrome with made-up and real matches.
+
+**Built**
+- "All together": any list of rounds from one map at the same moment, also from several matches.
+- "One by one": the same list, round after round.
+- Links that open the exact rounds behind a count. The match page uses them for all rounds, for each side and for gaps in the data.
+
+**What the agent's own checks found**
+- 20 rounds from ten matches play at 58 to 60 frames per second on a laptop. With the processor slowed down 4 times it is 20 to 36, so a much slower computer can drop below 30.
+- The first run with a slowed-down processor said 36, and later ones 20 to 27. A game was running on the same laptop, so single runs are not to be trusted.
+- A team could be blue in the list and orange in one of its rounds. It now keeps its color.

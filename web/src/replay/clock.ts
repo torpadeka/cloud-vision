@@ -15,6 +15,8 @@ const LONGEST_STEP = 0.25;
 export interface Clock {
   match: string | null;
   round: number | null;
+  /** Instead of one round, a list of them, see `readList`. */
+  list: string | null;
   /** Seconds after the barriers dropped. */
   time: number;
   from: number;
@@ -26,6 +28,8 @@ export interface Clock {
   event: string | null;
   /** Show a round, paused, at the moment the barriers drop unless told otherwise. Only the speed stays. */
   open: (match: string, round: Round, at?: At) => void;
+  /** The same for many rounds at once. The bar reaches from the earliest start to the last decision. */
+  openTogether: (list: string, rounds: Round[], at?: At) => void;
   seek: (time: number) => void;
   /** Stop at the exact moment of an event, also when it is earlier than the bar starts. */
   show: (time: number, event: string | null) => void;
@@ -37,12 +41,15 @@ export interface Clock {
   tick: (seconds: number) => void;
 }
 
+const startOf = (round: Round) => Math.min(0, Math.max(round.start, EARLIEST));
+
 /** An event can be earlier than the bar starts. From there, time goes on as usual, but not further back. */
 const within = (time: number, now: Pick<Clock, 'from' | 'to' | 'time'>) => Math.min(now.to, Math.max(Math.min(now.from, now.time), time));
 
 export const useClock = create<Clock>()((set) => ({
   match: null,
   round: null,
+  list: null,
   time: 0,
   from: 0,
   to: 0,
@@ -51,8 +58,13 @@ export const useClock = create<Clock>()((set) => ({
   selected: null,
   event: null,
   open: (match, round, { t = 0, selected = null } = {}) => {
-    const range = { from: Math.min(0, Math.max(round.start, EARLIEST)), to: Math.max(round.end, round.decided, 0) };
-    set({ match, round: round.n, ...range, time: within(t, { ...range, time: round.start }), playing: false, selected, event: null });
+    const range = { from: startOf(round), to: Math.max(round.end, round.decided, 0) };
+    set({ match, round: round.n, list: null, ...range, time: within(t, { ...range, time: round.start }), playing: false, selected, event: null });
+  },
+  openTogether: (list, rounds, { t = 0, selected = null } = {}) => {
+    const range = { from: Math.min(0, ...rounds.map(startOf)), to: Math.max(0, ...rounds.map((r) => r.decided)) };
+    const earliest = Math.min(0, ...rounds.map((r) => r.start));
+    set({ match: null, round: null, list, ...range, time: within(t, { ...range, time: earliest }), playing: false, selected, event: null });
   },
   seek: (time) => set((now) => ({ time: within(time, now) })),
   show: (time, event) => set({ time, event, playing: false }),

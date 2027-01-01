@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { EndReason, Match, Round } from '../data/types';
 import { BUY, HOW } from '../data/words';
+import { readList } from '../replay/roundList';
 import type { Selection } from '../replay/selection';
 import { Sign } from '../replay/Teams';
 import { toRound } from '../ui/route';
@@ -23,10 +24,12 @@ interface Props {
   open?: number;
   /** Stays with the coach from round to round. */
   selected?: Selection | null;
+  /** The list the open round is from. Its other rounds stay in it. */
+  list?: string | null;
 }
 
 /** The score, and who won every round and how. Sides and round types are in each round's text. */
-export function RoundStrip({ match, order, open, selected }: Props) {
+export function RoundStrip({ match, order, open, selected, list: from }: Props) {
   const teams = [...match.teams].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -44,6 +47,7 @@ export function RoundStrip({ match, order, open, selected }: Props) {
     return () => window.removeEventListener('resize', show);
   }, [open]);
 
+  const listed = new Set(from ? readList(from) : []);
   const tell = (r: Round) => {
     const winner = teams.find((t) => t.id === r.winner)?.name ?? 'Nobody';
     const side = r.teams[r.winner]?.side;
@@ -67,7 +71,7 @@ export function RoundStrip({ match, order, open, selected }: Props) {
       <ol ref={list}>
         {match.rounds.map((r) => (
           <li key={r.id} className={NEW_HALF.includes(r.n) ? 'after-switch' : undefined}>
-            <a href={toRound(match.id, r.n, { selected })} aria-current={r.n === open ? 'true' : undefined} aria-label={tell(r)} title={tell(r)}>
+            <a href={toRound(match.id, r.n, { selected, list: listed.has(r.id) ? from : null })} aria-current={r.n === open ? 'true' : undefined} aria-label={tell(r)} title={tell(r)}>
               {teams.map((t, n) => (
                 <span key={t.id} className={n ? 'two' : 'one'}>
                   {r.winner === t.id ? <Ending how={r.endReason} /> : <i />}

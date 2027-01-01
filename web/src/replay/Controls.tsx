@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { Match, Round } from '../data/types';
 import { SPEEDS, useClock } from './clock';
 import { idOf } from './events';
@@ -28,55 +28,74 @@ interface Props {
 }
 
 export function Controls({ match, round, time, teams, sites, events }: Props) {
-  const { from, to, speed, playing, play, pause, seek, show, setSpeed } = useClock();
-  const share = (t: number) => ({ '--at': to > from ? (Math.min(to, Math.max(from, t)) - from) / (to - from) : 0 }) as CSSProperties;
+  const { from, to, show } = useClock();
   const team = (player: string) => (match.players.find((p) => p.id === player)?.team === teams[0] ? 'one' : 'two');
+  const steps = { previous: previousStop(events, time) !== null, next: nextStop(events, time) !== null, go: (way: 'next' | 'previous') => jump(round, events, way) };
+  return (
+    <Playback label="Time in the round" time={time} says={timeOf(round, time)} steps={steps}>
+      {round.plant && events.some((m) => m.kind === 'plant') && (
+        // Near the end of the bar, the word goes to the left of its line.
+        <span className={`when ${round.plant.t > from + (to - from) * 0.85 ? 'before' : ''}`} style={share(round.plant.t, from, to)}>
+          Planted
+        </span>
+      )}
+      {events.map((m) => {
+        if (m.kind !== 'kill' && m.kind !== 'revive') return null;
+        const { text, more } = tell(m, match, round, sites);
+        const about = `${timeOf(round, m.t)}, ${text}${more && `: ${more}`}`;
+        const player = m.kind === 'kill' ? m.kill.victim : m.player;
+        return (
+          <button key={`${m.kind} ${m.t} ${player}`} type="button" className={`moment ${m.kind} ${team(player)}`} style={share(m.t, from, to)} aria-label={about} data-tip={about} onClick={() => show(m.t, idOf(m, round))}>
+            <svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true">
+              {m.kind === 'kill' ? <path d="M-4-4 4 4M4-4-4 4" /> : <circle r="4" />}
+            </svg>
+          </button>
+        );
+      })}
+    </Playback>
+  );
+}
+
+/** How far along the bar a time is. */
+const share = (t: number, from: number, to: number) => ({ '--at': to > from ? (Math.min(to, Math.max(from, t)) - from) / (to - from) : 0 }) as CSSProperties;
+
+interface PlaybackProps {
+  label: string;
+  time: number;
+  /** The time in words. */
+  says: string;
+  /** Buttons for the next and previous event. Many rounds together have none. */
+  steps?: { previous: boolean; next: boolean; go: (way: 'next' | 'previous') => void };
+  /** Marks on the bar. */
+  children?: ReactNode;
+}
+
+/** Play, the bar and the speeds, for one round or many. */
+export function Playback({ label, time, says, steps, children }: PlaybackProps) {
+  const { from, to, speed, playing, play, pause, seek, setSpeed } = useClock();
   return (
     <div className="controls" role="group" aria-label="Playback">
       <div className="buttons">
-        <button type="button" aria-label="Previous event" title="Previous event (Shift + Left)" disabled={previousStop(events, time) === null} onClick={() => jump(round, events, 'previous')}>
-          <Icon d="M7 5v14M18 5v14L9 12z" />
-        </button>
+        {steps && (
+          <button type="button" aria-label="Previous event" title="Previous event (Shift + Left)" disabled={!steps.previous} onClick={() => steps.go('previous')}>
+            <Icon d="M7 5v14M18 5v14L9 12z" />
+          </button>
+        )}
         <button type="button" className="play" aria-label={playing ? 'Pause' : 'Play'} title={`${playing ? 'Pause' : 'Play'} (Space)`} onClick={playing ? pause : play}>
           <Icon d={playing ? 'M8 5h3v14H8zM14 5h3v14h-3z' : 'M8 5v14l11-7z'} />
         </button>
-        <button type="button" aria-label="Next event" title="Next event (Shift + Right)" disabled={nextStop(events, time) === null} onClick={() => jump(round, events, 'next')}>
-          <Icon d="M17 5v14M6 5v14l9-7z" />
-        </button>
+        {steps && (
+          <button type="button" aria-label="Next event" title="Next event (Shift + Right)" disabled={!steps.next} onClick={() => steps.go('next')}>
+            <Icon d="M17 5v14M6 5v14l9-7z" />
+          </button>
+        )}
       </div>
-      <div className="bar" style={share(time)}>
-        <input
-          type="range"
-          aria-label="Time in the round"
-          aria-valuetext={timeOf(round, time)}
-          min={from}
-          max={to}
-          step="any"
-          value={time}
-          onChange={(e) => seek(e.target.valueAsNumber)}
-        />
-        <span className="when before start" style={share(0)}>
+      <div className="bar" style={share(time, from, to)}>
+        <input type="range" aria-label={label} aria-valuetext={says} min={from} max={to} step="any" value={time} onChange={(e) => seek(e.target.valueAsNumber)} />
+        <span className="when before start" style={share(0, from, to)}>
           Barriers drop
         </span>
-        {round.plant && events.some((m) => m.kind === 'plant') && (
-          // Near the end of the bar, the word goes to the left of its line.
-          <span className={`when ${round.plant.t > from + (to - from) * 0.85 ? 'before' : ''}`} style={share(round.plant.t)}>
-            Planted
-          </span>
-        )}
-        {events.map((m) => {
-          if (m.kind !== 'kill' && m.kind !== 'revive') return null;
-          const { text, more } = tell(m, match, round, sites);
-          const about = `${timeOf(round, m.t)}, ${text}${more && `: ${more}`}`;
-          const player = m.kind === 'kill' ? m.kill.victim : m.player;
-          return (
-            <button key={`${m.kind} ${m.t} ${player}`} type="button" className={`moment ${m.kind} ${team(player)}`} style={share(m.t)} aria-label={about} data-tip={about} onClick={() => show(m.t, idOf(m, round))}>
-              <svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true">
-                {m.kind === 'kill' ? <path d="M-4-4 4 4M4-4-4 4" /> : <circle r="4" />}
-              </svg>
-            </button>
-          );
-        })}
+        {children}
       </div>
       <div className="speeds" role="group" aria-label="Speed">
         {SPEEDS.map((s) => (
