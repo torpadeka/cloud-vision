@@ -137,6 +137,12 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
             raise HTTPException(404)
         return Response(orjson.dumps(library.operator(name)), media_type="application/json", headers=FRESH)
 
+    @app.get("/data/beaten/{name}.json")
+    def read_beaten(name: str) -> Response:
+        if not SAFE_ID.fullmatch(name) or not library.is_ready(name):
+            raise HTTPException(404)
+        return Response(orjson.dumps(library.beaten(name)), media_type="application/json", headers=FRESH)
+
     @app.get("/data/lineups/{name}.json")
     def read_lineups(name: str) -> Response:
         """One team over several matches. The name holds the team's ID and those of the matches, see `demo.choice_name`."""

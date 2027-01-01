@@ -13,6 +13,7 @@ import { letters } from './letters';
 import { type Moment, moments, type Site, tell } from './moments';
 import './replay.css';
 import { involves } from './selection';
+import { RoundPlans } from './RoundPlans';
 import { SiteMeter } from './SiteMeter';
 import { Stage } from './Stage';
 import { stateAt, type Timer } from './state';
@@ -158,6 +159,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
         ) : (
           <EventList match={match} round={round} time={time} teams={teams} sites={sites} icons={icons} selected={selected} />
         )}
+        <RoundPlans match={match} round={round} teams={teams} />
       </div>
       <Controls match={match} round={round} time={time} teams={teams} sites={sites} events={events} />
     </div>

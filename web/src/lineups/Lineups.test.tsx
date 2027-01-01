@@ -253,7 +253,7 @@ describe('early signs', () => {
       ['1', '#/rounds?r=s2-1%3A1&t=10&sel=t1'],
       ['2 of 3 times', '#/rounds?r=s1-1%3A1&r=s2-1%3A1&t=10&sel=t1'],
     ]);
-    expect(planRow('Balanced').textContent).toBe('Balanced1 of 40No early sign found');
+    expect(planRow('Balanced').textContent).toBe('BalancedHow was this beaten?1 of 40No early sign found');
   });
 
   it('show their lineup on the map, also when a filter hides it', async () => {

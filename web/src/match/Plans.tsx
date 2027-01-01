@@ -2,6 +2,7 @@ import { loadPlans } from '../data/load';
 import type { Match, PlanGroup } from '../data/types';
 import { BUY, count } from '../data/words';
 import { Sign } from '../replay/Teams';
+import { HowBeaten } from '../tips/HowBeaten';
 import { toLineups, toRound, toRounds } from '../ui/route';
 import { useCounts } from './useCounts';
 
@@ -76,7 +77,10 @@ function Group({ group, match }: { group: PlanGroup; match: Match }) {
       <tbody>
         {group.plans.map((p) => (
           <tr key={p.name}>
-            <th scope="row">{p.name}</th>
+            <th scope="row">
+              {p.name}
+              <HowBeaten game={match.id} team={group.team} side={group.side} buy={group.buy} plan={p.name} />
+            </th>
             <td>
               <a href={open(p.rounds)}>
                 {p.rounds.length} of {count(group.rounds, 'round')}
