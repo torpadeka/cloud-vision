@@ -39,6 +39,14 @@
 .scout-notes { margin-top: 16px; }
 .scout-notes p { max-width: none; }
 .scout-notes p + p { margin-top: 8px; }
+.scout-games th, .scout-games td { vertical-align: top; }
+.scout-games tbody th { min-width: 210px; white-space: normal; }
+.scout-games thead th { white-space: normal; }
+.scout-games thead span { white-space: nowrap; }
+.scout-games thead th:has(span) { width: 11%; }
+.report section p + .scroll { margin-top: 18px; }
+.scout-others { margin-top: 18px; }
+.scout-others summary { width: fit-content; margin-bottom: 10px; cursor: pointer; font-weight: 600; }
 .scout-end { margin-top: 40px; }
 
 @media (max-width: 1280px) { .lineup-board.scout-board { grid-template-columns: minmax(0, 1fr) 330px; } }
@@ -46,6 +54,7 @@
   /* The last column is the one that matters, so the first ones make room for it. */
   .report :is(th, td) { padding-right: 12px; white-space: normal; }
   .scout-plan tbody th { width: 34%; }
+  .scout-games tbody th { min-width: 140px; }
 }
 @media (max-width: 980px) {
   /* The list of games starts at the left edge, so it fits. */

@@ -371,7 +371,7 @@ export interface Lineups {
 
 export type PlanWithSigns = Omit<PlanGroup, 'plans'> & { plans: (PlanGroup['plans'][number] & { /** Three at most. */ signs: EarlySign[] })[] };
 
-export const PLAYBOOK_FORMAT = 1;
+export const PLAYBOOK_FORMAT = 2;
 
 /** What one team did over several games on one version of a map, from `/data/playbooks`. Every list of text is round IDs. */
 export interface Playbook {
@@ -381,14 +381,37 @@ export interface Playbook {
   /** Oldest first. */
   games: { id: string; /** Of this team. */ players: { id: string; name: string; agent: string }[] }[];
   sides: Record<Side, PlaybookSide>;
+  /** The marked habits first. Null with fewer than 3 games. */
+  changes: Record<Side, Habit[]> | null;
   /** Plans in gun rounds only. `why` says why there are none on this map. */
   plans: { why: string | null; groups: PlaybookPlans[] };
+}
+
+/** A lineup, or starting with the Operator, in each game of the report. See src/cloudvision/analysis/changes.py. */
+export interface Habit {
+  player: string;
+  /** Null for the Operator. */
+  agent: string | null;
+  ability: string | null;
+  /** The number of the spot in `RepeatedAbility`, from 1. Null for the Operator and for what is new. */
+  spot: number | null;
+  place: string | null;
+  t: number;
+  /** The rounds of each game, oldest game first. */
+  games: string[][];
+  /** Whether the player was in that game, on this agent. */
+  played: boolean[];
+  /** In the latest game. `close`: nobody used this lineup, but somebody did almost the same. */
+  mark: 'gone' | 'new' | 'close' | null;
+  close: string[];
 }
 
 export interface PlaybookSide {
   rounds: string[];
   won: string[];
   buys: Record<Buy, { rounds: string[]; won: string[] }>;
+  /** One row for each site, then `none` for no plant, then `unknown` if a plant has no site. `all` has the won rounds too. */
+  lost: { plant: string; rounds: string[]; bothFull: string[]; all: string[] }[];
   /** The ten that were used in the most rounds. `of` is how many rounds the player was in, `t` the middle of all times. */
   utility: { player: string; ability: string | null; place: string | null; part: UtilityRow['part']; rounds: string[]; of: number; t: number }[];
   operator: {
