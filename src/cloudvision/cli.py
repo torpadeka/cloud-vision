@@ -65,6 +65,10 @@ def _parser() -> argparse.ArgumentParser:
     chance.add_argument("--workers", type=int, help="how many processes to run at the same time")
     chance.set_defaults(run=_win_chance)
 
+    general = commands.add_parser("find-rules", help="test on all imported matches whether anything beats a plan for every team")
+    general.add_argument("--workers", type=int, help="how many processes to run at the same time")
+    general.set_defaults(run=_find_rules)
+
     commands.add_parser("map-pictures", help="draw all built maps on one page, to look for mistakes").set_defaults(run=_map_pictures)
 
     made_up = commands.add_parser("samples", help="create the made-up matches")
@@ -305,6 +309,45 @@ def _chance_line(result: dict) -> str:
         f"While the round was open {test['openError']:.3f}, counting {test['openCounting']:.3f}. "
         + (f"Steps of 10 points are off by {max(steps):.1f} at most." if steps else "Too few moments to test steps of 10 points.")
     )
+
+
+def _find_rules(args) -> int:
+    from concurrent.futures import ProcessPoolExecutor
+
+    from . import catalog
+    from .analysis import rules
+    from .importer.build import FORMAT as GAME_FORMAT
+    from .importer.bulk import clock, worker_count
+    from .store import Store, write_json
+
+    settings = settings_module.load()
+    store, began = Store(settings.data), time.perf_counter()
+    found = catalog.read((settings.grid, False))
+    imported = store.games(GAME_FORMAT)
+    ready = [g for g in found.usable() if g.id in imported]
+    if not ready:
+        print("No match is imported yet. Run: uv run cloudvision import --all", file=sys.stderr)
+        return 1
+    with ProcessPoolExecutor(worker_count(args.workers)) as pool:
+        result = rules.run(ready, {s.id: s.date for s in found.series}, store, pool)
+    write_json(store.rule_test("real"), result)
+    for why in result["off"].values():
+        print(why)
+    for side in result["sides"]:
+        print(f"\nAgainst plans on {side['side']}: {side['rounds']:,} rounds on {side['maps']} maps, {side['newer']:,} of them newer. Chance alone lets {side['byChance']:.2f} rules through.")
+        print(f"  {'':10}{'with it':>16}{'without':>16}{'older':>8}{'newer':>8}  95% range      same money")
+        for one in side["actions"]:
+            plain, money = one["all"], one["likeMoney"]
+            shares = "".join(f"{lost / max(1, rounds):>7.1%} of {rounds:>5}" for lost, rounds in (one["with"], one["without"]))
+            print(f"  {one['id']:10}{shares}{100 * plain['older']:+8.1f}{100 * plain['newer']:+8.1f}  {_range(plain)}  {100 * money['older']:+.1f}, {100 * money['newer']:+.1f} {_range(money)}{'  PASSED on ' + ', '.join(one['holdsOn']) if one['passed'] else ''}")
+    teams = result["teams"]
+    print(f"\nOne team and one plan, {teams['groups']} groups of about {teams['usual']} rounds: {teams['findings']} findings, and {teams['byChance']:.0f} with wins shuffled. {teams['held']} of {teams['older']} from older games pointed the same way in newer ones.")
+    print(f"Done in {clock(time.perf_counter() - began)}.")
+    return 0
+
+
+def _range(one: dict) -> str:
+    return "{:+.1f} to {:+.1f}".format(*(100 * n for n in one["range"]))
 
 
 def _map_pictures(args) -> int:

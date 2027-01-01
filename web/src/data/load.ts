@@ -76,7 +76,7 @@ export const loadOperator = (id: string) =>
 
 export const loadBeaten = (id: string) =>
   readJson<Beaten>(`data/beaten/${encodeURIComponent(id)}.json`, (b) =>
-    b.format === BEATEN_FORMAT && b.id === id && Array.isArray(b.tips) && b.tips.every((t) => [t.here, t.elsewhere, t.did, t.ended, t.watch].every(Array.isArray)));
+    b.format === BEATEN_FORMAT && b.id === id && Array.isArray(b.tips) && b.tips.every((t) => [t.here, t.elsewhere, t.did, t.ended, t.rules, t.watch].every(Array.isArray)));
 
 /** One team over at least two games. Fails with `missing` if one of them is not imported yet. The server and the demo use the same name. */
 export const loadLineups = (team: string, games: readonly string[]) =>

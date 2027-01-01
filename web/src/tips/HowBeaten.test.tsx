@@ -13,11 +13,12 @@ const tip = (change: Partial<PlanTip> = {}): PlanTip => ({
     { id: 'recon-A', text: 'Recon used near A in the first 20 seconds', beaten: 5, worked: 2, same: false, rounds: ['s1-1:3', 's2-1:4'] },
     { id: 'operator', text: 'One of them started with an Operator', beaten: 4, worked: 4, same: true, rounds: [] },
   ],
+  rules: [], noRule: null,
   ended: [{ id: 'planted', text: 'The spike was planted', beaten: 1, worked: 8, same: false, rounds: ['s1-1:3'] }],
   watch: [{ round: 's2-1:4', date: '2026-01-05', teams }, { round: 's1-1:3', date: '2026-01-02', teams }],
   ...change,
 });
-const file = (...tips: PlanTip[]): Beaten => ({ format: 1, id: 's1-1', why: null, tips });
+const file = (...tips: PlanTip[]): Beaten => ({ format: 2, id: 's1-1', why: null, tips });
 
 afterEach(() => {
   cleanup();
@@ -46,7 +47,7 @@ it('lists the rounds of this match first, and opens every round at 10 seconds', 
     ['Round 4', '#/match/s2-1/round/4?t=10&r=s2-1%3A4&r=s1-1%3A3'],
     ['Round 3', '#/match/s1-1/round/3?t=10&r=s2-1%3A4&r=s1-1%3A3'],
   ]);
-  expect(box.textContent).toContain('5 Jan 2026, Red against Blue');
+  expect(box.textContent).toContain('Round 4 on 5 Jan 2026, Red against Blue');
   expect(box.textContent).toContain('Red: Jett, KAY/O');
 });
 
@@ -96,6 +97,17 @@ it('explains why there is no tip', async () => {
   expect((await ask(file())).textContent).toContain("The team didn't use this plan");
   cleanup();
   expect((await ask(null)).textContent).toContain('The rounds could not be loaded.');
+});
+
+it('shows a general rule, or that none was found', async () => {
+  const rule = 'With two or more defenders near the site at 10 seconds, defense won 52% of rounds, against 47% with fewer (9,664 rounds).';
+  const box = await ask(file(tip({ rules: [rule] })));
+  expect(within(box).getByRole('heading', { name: 'Over all teams' }).nextElementSibling?.textContent).toBe(rule);
+  expect(box.textContent).toContain('It is an average and no promise.');
+  cleanup();
+  const none = await ask(file(tip({ noRule: 'We tested 11 things. None of them held up as a general rule.' })));
+  expect(within(none).queryByRole('heading', { name: 'Over all teams' })).toBeNull();
+  expect(none.textContent).toContain('None of them held up as a general rule.');
 });
 
 it('closes with its button, beside it, and when a link leads away', async () => {

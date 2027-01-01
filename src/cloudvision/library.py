@@ -8,7 +8,7 @@ from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
-from .analysis import beaten, lineups, operator, plans, players, signs, utility
+from .analysis import beaten, lineups, operator, plans, players, rules, signs, utility
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
@@ -113,7 +113,10 @@ class Library:
             here = [g for g in usual if g in ready]
             missing[team] = len(usual) - len(here)
             own[team] = [one for g in here for one in self._seen_in(g, game_map) if one.team == team]
-        return beaten.of_match(match, game.map_file, game_map, own, missing, lambda: (one for g in ready for one in self._seen_in(g, game_map)))
+        found = beaten.of_match(match, game.map_file, game_map, own, missing, lambda: (one for g in ready for one in self._seen_in(g, game_map)))
+        # Made-up matches say nothing about the real game, and the other way round.
+        tested = read_json(self.store.rule_test("real")) if not game.made_up and self.store.has_rule_test("real", rules.FORMAT) else None
+        return rules.add(found, tested, game.map_file, game_map.areas.names)
 
     def _seen_in(self, game: Game, game_map: GameMap) -> list[beaten.Seen]:
         """The plans of one game with what the other team did. Kept until the game or its map is made again."""

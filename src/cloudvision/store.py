@@ -58,6 +58,10 @@ class Store:
         """How well the win chance did, for real or for made-up matches."""
         return self._path("win-tests", name)
 
+    def rule_test(self, name: str) -> Path:
+        """Which general rules held up, over all real matches. Only counts, nothing of a single match."""
+        return self._path("rule-tests", name)
+
     @property
     def map_pictures(self) -> Path:
         """One page with a picture of every map, for a player to look over."""
@@ -118,6 +122,10 @@ class Store:
     def has_win_chances(self, map_id: str, file_format: int) -> bool:
         """True if this game has round swings in the current file format, or a note that they are off."""
         return _starts_with_format(self.win_chances(map_id), file_format)
+
+    def has_rule_test(self, name: str, file_format: int) -> bool:
+        """True if the general rules were tested in the current file format."""
+        return _starts_with_format(self.rule_test(name), file_format)
 
     def games(self, file_format: int) -> set[str]:
         """IDs of all maps that can be opened right away."""

@@ -16,13 +16,13 @@ from ..abilities import ABILITIES
 from ..maps.areas import Areas
 from ..maps.file import GameMap
 from ..maps.positions import EARLY
-from ..timeline import where
+from ..timeline import death, where
 from . import plans
 from .operator import OPERATOR
 from .players import enemy_kills
 from .utility import EARLY as FIRST_SECONDS
 
-FORMAT = 1
+FORMAT = 2
 ROUNDS, GAMES = 6, 2
 """Facts need this many beaten rounds, from this many games."""
 WATCH = 4
@@ -64,6 +64,11 @@ class Seen:
     """When the other team got the first kill of the round, or None if it didn't."""
     planted: bool
     reason: str
+    enemy_buy: str
+    richer: int
+    """How much more the other team's loadout was worth."""
+    even: bool
+    """All ten players were alive at 20 seconds."""
 
 
 def read_match(match: dict, map_file: str, areas: Areas) -> list[Seen]:
@@ -85,6 +90,8 @@ def read_match(match: dict, map_file: str, areas: Areas) -> list[Seen]:
             operator=any(OPERATOR in rnd["gear"].get(p, {"items": ()})["items"] for p in enemies),
             first_kill=kills[0]["t"] if kills and team_of[kills[0]["killer"]] == other else None,
             planted=bool(rnd["plant"]), reason=rnd["endReason"],
+            enemy_buy=rnd["teams"][other]["buy"], richer=rnd["teams"][other]["loadout"] - rnd["teams"][played.team]["loadout"],
+            even=len(rnd["positions"]) == 10 and all(death(rnd, p, FIRST_SECONDS) is None for p in rnd["positions"]),
         ))
     return found
 
@@ -178,8 +185,13 @@ def site_of_plan(plan: str, sites: list[str]) -> str | None:
 
 def _did(beaten: list[Seen], worked: list[Seen], sites: list[str]) -> list[dict]:
     """What the other team did, the most frequent first. Not the largest difference: that mostly picks chance."""
-    they = "defenders" if beaten[0].side == "attack" else "attackers"
-    site = site_of_plan(beaten[0].plan, sites)
+    return _facts(things(beaten[0].side, beaten[0].plan, sites), beaten, worked)[:SHOWN]
+
+
+def things(side: str, plan: str, sites: list[str]) -> list[tuple[str, str, Callable[[Seen], bool]]]:
+    """Everything that is counted about the other team, as ID, sentence and test."""
+    they = "defenders" if side == "attack" else "attackers"
+    site = site_of_plan(plan, sites)
     asked = []
     for s in [site] if site else sites:
         for least in (2, 3) if site else (3,):
@@ -187,7 +199,7 @@ def _did(beaten: list[Seen], worked: list[Seen], sites: list[str]) -> list[dict]
         asked += [(f"{kind}-{s}", f"{name} used near {s} in the first 20 seconds", lambda one, key=(kind, s): key in one.did) for kind, name in TYPES.items()]
         asked.append((f"setup-{s}", f"Utility used near {s} before the barriers dropped", lambda one, key=("setup", s): key in one.did))
     asked.append(("operator", "One of them started with an Operator", lambda one: one.operator))
-    return _facts(asked, beaten, worked)[:SHOWN]
+    return asked
 
 
 def _ended(beaten: list[Seen], worked: list[Seen]) -> list[dict]:

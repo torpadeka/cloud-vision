@@ -7,9 +7,9 @@
 
 ## 2. General rules
 
-- [ ] 2.1 Rerun the test on older and newer games for every map with tested areas
-- [ ] 2.2 Rerun the shuffle test on those maps and update the numbers in `design.md`
-- [ ] 2.3 Save the rules that pass, with their counts and maps
+- [x] 2.1 Rerun the test on older and newer games for every map with tested areas
+- [x] 2.2 Rerun the shuffle test on those maps and update the numbers in `design.md`
+- [x] 2.3 Save the rules that pass, with their counts and maps
 
 ## 3. Tip text
 

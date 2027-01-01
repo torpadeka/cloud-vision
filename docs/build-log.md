@@ -286,3 +286,17 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - The first picture in Chrome showed half a panel, because another part of the page already used the same style name. All tests had passed.
 - In the replay the new box first ran under the time bar, and on a small laptop it hid players. It now starts folded there.
 - A last read found a sentence that contradicted itself: "Only 10 beaten rounds, a count needs at least 6". This team and the others are never added up, and now the panel says so.
+
+## 1 January 2027: general rules (issue #28)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- A test over all matches that looks for things that help against a plan for every team, and a place in the panel for those that pass.
+
+**What the agent's own checks found**
+- Nothing passed. The one rule from the first test, two or more defenders near the site, can't be told from chance in newer matches. The design and the spec promised it, so both were corrected.
+- An Operator on defense looked like a rule at first. Among rounds with similar money, nothing was left of it.
+- One of 21 things still passed, but only just. Shuffled wins let one through in about one of three runs, so the test now asks for proof that is strong enough for all 21 together.
+- To make sure that the test can find something, it was run on the first kill, which passed clearly.
+- A recount with separate code gave the same numbers.

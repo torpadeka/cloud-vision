@@ -70,12 +70,16 @@ A tip MUST NOT say or hint that something works, wins more or is the best answer
 - **THEN** the line is removed
 
 #### Scenario: Tested general rule
-- **WHEN** the plan leans toward one site on a map where the rule holds
-- **THEN** the tip may say "With two or more defenders near the site, defense won 52% of rounds, against 47% with fewer (9,664 rounds)"
+- **WHEN** a rule passed every step of the test, and holds on this map
+- **THEN** the tip shows it with both shares and the number of rounds, in a sentence made by code
 
 #### Scenario: Rule doesn't hold on this map
-- **WHEN** the map is Ascent
+- **WHEN** a rule passed, but points the other way on this map or has too few rounds there
 - **THEN** that rule is not shown
+
+#### Scenario: Nothing held up
+- **WHEN** the test ran and no rule passed
+- **THEN** the tip says how many things were tested in how many rounds, and that none held up
 
 ### Requirement: Works without AI
 The tip SHALL show the same facts, counts and rounds when AI is off.
