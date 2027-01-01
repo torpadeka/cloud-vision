@@ -1,5 +1,5 @@
 import {
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
   type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
 } from './types';
 
@@ -73,6 +73,10 @@ export const loadUtility = (id: string) =>
 export const loadOperator = (id: string) =>
   readJson<OperatorProfile>(`data/operator/${encodeURIComponent(id)}.json`, (o) =>
     o.format === OPERATOR_FORMAT && o.id === id && Array.isArray(o.sides) && o.sides.every((s) => [s.holders, s.early, s.kills, s.won, s.lost].every(Array.isArray)));
+
+export const loadBeaten = (id: string) =>
+  readJson<Beaten>(`data/beaten/${encodeURIComponent(id)}.json`, (b) =>
+    b.format === BEATEN_FORMAT && b.id === id && Array.isArray(b.tips) && b.tips.every((t) => [t.here, t.elsewhere, t.did, t.ended, t.watch].every(Array.isArray)));
 
 /** One team over at least two games. Fails with `missing` if one of them is not imported yet. The server and the demo use the same name. */
 export const loadLineups = (team: string, games: readonly string[]) =>

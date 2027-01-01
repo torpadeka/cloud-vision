@@ -211,7 +211,7 @@ function Board({ lineups, game, madeUp, all, asked, shape, onChange }: BoardProp
         )}
       </div>
       <PlanSigns
-        lineups={lineups} side={side} map={game.map} nameOf={nameOf}
+        lineups={lineups} game={game.id} ownChoice={!!asked.games} side={side} map={game.map} nameOf={nameOf}
         onShow={(ability, spot) => {
           // The filters could hide it.
           onChange({ side, player: undefined, ability: undefined, open: keyOf(ability), spot });

@@ -2,11 +2,16 @@ import { abilityOf } from '../data/abilities';
 import type { EarlySign, Lineups, RepeatedAbility, Side } from '../data/types';
 import { count } from '../data/words';
 import { EARLY, explain } from '../match/Plans';
+import { HowBeaten } from '../tips/HowBeaten';
 import { toRounds } from '../ui/route';
 import { placeOf, whenOf } from './words';
 
 interface Props {
   lineups: Lineups;
+  /** The open game. */
+  game: string;
+  /** Other games than the usual ones are chosen. */
+  ownChoice: boolean;
   side: Side;
   map: string;
   nameOf: (player: string) => string;
@@ -15,7 +20,7 @@ interface Props {
 }
 
 /** What the team did in gun rounds of the chosen games, and which lineups often came with it. */
-export function PlanSigns({ lineups, side, map, nameOf, onShow }: Props) {
+export function PlanSigns({ lineups, game, ownChoice, side, map, nameOf, onShow }: Props) {
   const { why, sites, groups } = lineups.plans;
   const group = groups.find((g) => g.side === side);
   const open = (ids: string[]) => toRounds(ids, EARLY, { kind: 'team', id: lineups.team });
@@ -39,7 +44,10 @@ export function PlanSigns({ lineups, side, map, nameOf, onShow }: Props) {
               <tbody>
                 {group.plans.map((plan) => (
                   <tr key={plan.name}>
-                    <th scope="row">{plan.name}</th>
+                    <th scope="row">
+                      {plan.name}
+                      <HowBeaten game={game} team={lineups.team} side={side} buy="gun" plan={plan.name} ownChoice={ownChoice} />
+                    </th>
                     <td><a href={open(plan.rounds)}>{plan.rounds.length} of {group.rounds}</a></td>
                     <td>{plan.won.length ? <a href={open(plan.won)}>{plan.won.length}</a> : 0}</td>
                     <td>{plan.signs.length ? <ul>{plan.signs.map(row)}</ul> : <span className="hint">No early sign found</span>}</td>

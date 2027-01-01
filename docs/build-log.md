@@ -272,3 +272,16 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - In 4 of those 13 rounds the smoke came after the plan was already read. The rule doesn't look at that, so the page says it next to the count.
 - A second count with separate code gave the same plans and signs for seven teams on six maps.
 - A click on a sign scrolled the map under the bar, and on a phone out of view. The first check in Chrome missed it, because it clicked from the top of the page.
+
+## 1 January 2027: how a plan was beaten (issue #27)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- A panel for every named plan: the rounds in which it was beaten, what the other team did in them, how they ended, and which to watch. It opens from the summary, the Lineups page and the replay.
+
+**What the agent's own checks found**
+- A second count with separate code gave the same source, counts and rounds for all 385 plans of ten Haven matches. 24 more on Lotus and Ascent were checked round by round.
+- Reading the sentences showed two that said too much. "Usually 13 s into the round" was only a median, and "set up near A" sounded as if we knew where the utility landed.
+- The first picture in Chrome showed half a panel, because another part of the page already used the same style name. All tests had passed.
+- In the replay the new box first ran under the time bar, and on a small laptop it hid players. It now starts folded there.

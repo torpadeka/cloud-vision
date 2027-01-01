@@ -117,6 +117,14 @@ Below the map, **Plans and their early signs** shows what the team did in gun ro
 
 Games that were never opened are imported first. In the demo without a server, every choice of made-up games is saved as a file.
 
+## How a plan was beaten
+
+Every named plan has the button **How was this beaten?**: in the summary of a match, next to the early signs on the Lineups page, and in the replay under the players. It lists the rounds in which the plan was beaten, this match first, and up to four to watch. They open at 10 seconds.
+
+Below that is what the other team did in those rounds, and apart from it how the rounds ended. Every line has two counts: when the plan was beaten, and when it worked. They need at least 6 beaten rounds from 2 games. If the team has too few, they come from other teams with the same plan on that map, and the panel says so. If those are too few as well, there is no clear answer, only the rounds.
+
+The panel doesn't say why a round was won, and it never promises that something works. We tested that, and past rounds can't tell. The numbers are in `openspec/changes/add-counter-tips/design.md`. The first look on a map with many imported games can take 15 seconds.
+
 ## Operator
 
 For each team and side, this shows who started rounds with an Operator and how many of those they won, their opening duels, and what the other players had. A map shows where they stood at 10 seconds and at each Operator kill, with the number of rounds on each mark. Click a mark to open its rounds.

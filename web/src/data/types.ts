@@ -274,6 +274,50 @@ export interface PlanGroup {
   plans: { name: string; rounds: string[]; won: string[] }[];
 }
 
+/** How plans were beaten. See src/cloudvision/analysis/beaten.py. */
+export const BEATEN_FORMAT = 1;
+
+export interface Beaten {
+  format: number;
+  id: string;
+  /** Why there are no plans, in a sentence for the page. */
+  why: string | null;
+  /** One for every plan of both teams, over the open match and their five latest others on this map. */
+  tips: PlanTip[];
+}
+
+export interface PlanTip {
+  team: string;
+  side: Side;
+  buy: Buy;
+  plan: string;
+  /** How many of the team's games are not imported yet. */
+  missing: number;
+  /** IDs of this team's beaten rounds: in this match, and in its other games, newest first. */
+  here: string[];
+  elsewhere: string[];
+  /** Where the facts come from, or null if there are too few rounds anywhere. The numbers below count these rounds. */
+  source: 'team' | 'others' | null;
+  beaten: number;
+  games: number;
+  worked: number;
+  did: BeatenFact[];
+  ended: BeatenFact[];
+  /** Without a source, every round that was found. */
+  watch: { round: string; date: string; teams: { id: string; name: string; agents: string[] }[] }[];
+}
+
+export interface BeatenFact {
+  id: string;
+  text: string;
+  /** Rounds in which it happened when the plan was beaten, and when it worked. */
+  beaten: number;
+  worked: number;
+  same: boolean;
+  /** Empty if there are too many to open together. */
+  rounds: string[];
+}
+
 /** Which utility each player used, from where and when. See src/cloudvision/analysis/utility.py. */
 export const UTILITY_FORMAT = 1;
 

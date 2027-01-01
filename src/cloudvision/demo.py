@@ -16,7 +16,7 @@ from .library import Library
 from .settings import Settings
 from .store import replace_folder, write_json
 
-COUNTED = ("players", "plans", "utility", "operator")
+COUNTED = ("players", "plans", "utility", "operator", "beaten")
 """What the server counts when the page asks. Each is a method of the library and a folder of files."""
 
 
