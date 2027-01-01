@@ -17,6 +17,7 @@ from .analysis import (
     players,
     rules,
     signs,
+    similar,
     utility,
 )
 from .analysis.site_meter import FORMAT as SITE_FORMAT
@@ -52,6 +53,8 @@ class Library:
         self._lock = threading.Lock()
         self._seen: dict[str, tuple[tuple[float, float], list[beaten.Seen]]] = {}
         self._seeing = threading.Lock()
+        self._indexes: dict[str, tuple[float, similar.Index]] = {}
+        self._indexing = threading.Lock()
         self._sampling: threading.Thread | None = None
         self._pool = ThreadPoolExecutor(2, thread_name_prefix="import")
         self._ready = self.store.games(FORMAT)
@@ -104,6 +107,23 @@ class Library:
         game_map = load_map(self.store, file_of(match["map"], match["date"]))
         return operator.profile(match, game_map.place if game_map else None)
 
+    def similar(self, map_id: str) -> dict:
+        """Rounds of other teams that started like each gun round of this imported match. Counted when asked."""
+        match = read_json(self.store.game(map_id))
+        map_file = file_of(match["map"], match["date"])
+        return similar.of_match(match, map_file, self._index(map_file))
+
+    def _index(self, map_file: str) -> similar.Index | None:
+        """The setups of one map file. Kept until the file is made again."""
+        with self._indexing:
+            if not self.store.has_similar_index(map_file, similar.FORMAT):
+                return None
+            path = self.store.similar_index(map_file)
+            made = path.stat().st_mtime
+            if map_file not in self._indexes or self._indexes[map_file][0] != made:
+                self._indexes[map_file] = made, similar.Index.of(read_json(path))
+            return self._indexes[map_file][1]
+
     def beaten(self, map_id: str) -> dict:
         """How the plans of both teams of this imported match were beaten. Counted when asked.
 
@@ -151,6 +171,13 @@ class Library:
         """What this team did over several imported matches, for the scouting report. None in the same cases as `lineups`."""
         several = self._several(team, map_ids)
         return None if several is None else playbook.of_team(several[0], team, *several[1:])
+
+    def similar_plans(self, team: str, map_ids: Iterable[str]) -> dict | None:
+        """Similar rounds for each plan of this team, for the scouting report. None in the same cases as `lineups`."""
+        if (several := self._several(team, map_ids)) is None:
+            return None
+        matches, map_file, game_map = several
+        return similar.of_plans(matches, team, map_file, game_map, self._index(map_file))
 
     def _several(self, team: str, map_ids: Iterable[str]) -> tuple[list[dict], str, GameMap | None] | None:
         """The matches of this team, and the version of the map they were all played on."""

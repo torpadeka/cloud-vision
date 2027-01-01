@@ -50,6 +50,10 @@ class Store:
         """How well the site meter did on one map file."""
         return self._path("site-tests", name)
 
+    def similar_index(self, name: str) -> Path:
+        """Where teams stood in the gun rounds on one map file, and the test of similar rounds. It holds match content, so it is never published."""
+        return self._path("similar-index", name)
+
     def win_chances(self, map_id: str) -> Path:
         """Round swings and key rounds of one game."""
         return self._path("win-chances", map_id)
@@ -118,6 +122,10 @@ class Store:
     def has_site_test(self, name: str, file_format: int) -> bool:
         """True if the site meter was tested on this map file in the current file format."""
         return _starts_with_format(self.site_test(name), file_format)
+
+    def has_similar_index(self, name: str, file_format: int) -> bool:
+        """True if this map file has its setups for similar rounds in the current file format."""
+        return _starts_with_format(self.similar_index(name), file_format)
 
     def has_win_chances(self, map_id: str, file_format: int) -> bool:
         """True if this game has round swings in the current file format, or a note that they are off."""
