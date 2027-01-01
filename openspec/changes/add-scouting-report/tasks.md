@@ -11,9 +11,9 @@
 
 ## 3. Similar rounds
 
-- [ ] 3.1 Build the index per map and the search, with tests on made-up setups
-- [ ] 3.2 Run the test per map and switch the page on or off
-- [ ] 3.3 Build the page with 4 lost and 2 won rounds and the totals
+- [x] 3.1 Build the index per map and the search, with tests on made-up setups
+- [x] 3.2 Run the test per map and switch the page on or off
+- [x] 3.3 Build the page with 4 lost and 2 won rounds and the totals
 
 ## 4. Player plan
 

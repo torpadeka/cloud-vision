@@ -314,3 +314,17 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Marks were supposed to stay on the map's floor, and the tests passed. But the real maps have no drawing of their own here, so on them nothing was checked. The floor now comes from the map file.
 - A last read before merging found that plants without a recorded position, 1.8% of all, were counted as "No plant". The recount had made the same mistake, so it had agreed.
 - In 16 of 52 real reports two players had the same letter. The rule came from the replay, where a team has five players and not ten.
+
+## 1 January 2027: similar rounds of other teams (issue #32)
+
+**Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet 5.6 for the first version of the code).
+
+**Built**
+- A panel with the closest rounds of other teams, for a plan in the scouting report and for a gun round in the replay. A command tests each map first.
+
+**What the agent's own checks found**
+- On Haven the 15 closest rounds agree on the site in 59.5% of 4,926 rounds, against 43.1%. Separate code gave the same numbers on 13 maps.
+- A recount that tries all 120 ways to pair the players, on six maps, agreed in 14,179 facts. At first 108 were different, because it didn't round positions to whole centimeters as the app does.
+- Abyss passes the test by one round. Leaving out only the same match, as the prototype did, would switch it off.
+- The first answer of a newly started server took 0.1 seconds, and the slowest of all 0.3.
+- Pictures showed that the button's text took two lines in the replay and pushed players out of view. It is shorter there now.

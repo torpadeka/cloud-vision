@@ -38,7 +38,30 @@ The rules are in section 14.5 of the prototype document, and the expected number
 
 It needs at least 3 games. The habits are repeated lineups and starting with the Operator. The page says that one game can't show if it's a new plan or a one-off.
 
-**Similar rounds** follow section 14.5: gun rounds, last known positions at 10 seconds, best pairing of the five players with `linear_sum_assignment`, 40 m limit per player, and a quick filter to 1,500 rounds. Build the index once per map and keep it in memory. Alternative: comparing average positions, which mixes up different setups.
+**Similar rounds** follow section 14.5: gun rounds, last known positions at 10 seconds, best pairing of the five players with `linear_sum_assignment`, 40 m limit per player, and a quick filter to 1,500 rounds. `cloudvision similar-rounds` saves the setups of a map in one file, together with its test, and the server keeps that file in memory. Reading all games when a coach asks would also work, but the first answer would depend on how fast the disk is. The price is that the command has to run again after an import. Alternative: comparing average positions, which mixes up different setups.
+
+**The test searches like the app does.** It leaves out every game of the team it asks about, and counts a round only if at least 15 others are left. All real maps with enough games pass:
+
+| Map | Rounds | 15 closest agree | Always the same site |
+|---|---|---|---|
+| Haven | 4,926 | 59.5% | 43.1% |
+| Lotus | 4,149 | 56.1% | 40.3% |
+| Split | 2,551 | 70.0% | 52.6% |
+| Pearl | 2,101 | 68.4% | 52.1% |
+| Ascent | 1,978 | 67.4% | 52.3% |
+| Sunset | 1,653 | 68.3% | 54.2% |
+| Bind | 1,397 | 68.9% | 58.4% |
+| Icebox | 1,333 | 71.3% | 54.3% |
+| Fracture | 1,068 | 74.8% | 52.9% |
+| Corrode | 992 | 66.0% | 51.9% |
+| Breeze | 860 | 73.1% | 55.6% |
+| Abyss, older version | 471 | 73.9% | 59.7% |
+| Abyss | 205 | 62.9% | 52.7% |
+| Summit | 25 | off, too few rounds | |
+
+Abyss passes by a single round. With the prototype's way of testing it would be at 61.5% and off. Bind is close too. A few more matches can switch either of them off, and the page then says why.
+
+**Similar rounds are a panel, not a page.** It opens from a plan in the report and from a gun round in the replay, like "How was this beaten?". Bind has no plans, so there it opens only from the replay.
 
 **The player plan is code first, AI second.** Code writes complete lines from the facts. The AI draft replaces them only if the coach asks and the checks pass. The coach's own text is saved on this PC, never sent to the AI and never overwritten.
 

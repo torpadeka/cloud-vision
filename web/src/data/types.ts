@@ -666,3 +666,57 @@ export interface AiTest {
   /** US dollars. */
   cost: number | null;
 }
+
+/** Rounds in which other teams stood in nearly the same places. See data/similar and data/similar-plans. */
+export const SIMILAR_FORMAT = 1;
+
+export interface Similar {
+  /** The round the others are compared to. */
+  from: string;
+  /** How many of the closest rounds were counted, how many of them were lost, and by how many teams they were played. */
+  closest: number;
+  closestLost: number;
+  teams: number;
+  /** All gun rounds that were searched: this side and map, without the games of the team itself. */
+  usual: { rounds: number; lost: number };
+  /** The closest ones. */
+  lost: NearRound[];
+  won: NearRound[];
+}
+
+export interface NearRound {
+  round: string;
+  /** Meters per player, on average. */
+  apart: number;
+  date: string;
+  /** The team that stood like this first, then the one they played. */
+  teams: { id: string; name: string; agents: string[] }[];
+}
+
+/** How well close rounds agreed on the plant site, in attack rounds. */
+export interface SimilarTest {
+  rounds: number;
+  agree: number;
+  /** The most common plant site, and in how many rounds it was used. */
+  site: string;
+  base: number;
+}
+
+interface SimilarFile {
+  format: number;
+  /** Why this is off, in a sentence for the page. */
+  why: string | null;
+  test: SimilarTest | null;
+}
+
+export interface MatchSimilar extends SimilarFile {
+  id: string;
+  /** One per team and gun round in which all five players were seen. */
+  rounds: (Similar & { team: string; side: Side })[];
+}
+
+export interface PlanSimilar extends SimilarFile {
+  team: string;
+  games: string[];
+  plans: (Similar & { side: Side; plan: string })[];
+}

@@ -1,5 +1,5 @@
 import {
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type Playbook, PLAYBOOK_FORMAT, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type MatchSimilar, type Places, type PlanSimilar, type Playbook, PLAYBOOK_FORMAT, SIMILAR_FORMAT, type Similar, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
   type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
 } from './types';
 
@@ -191,3 +191,13 @@ async function ask(path: string, method: 'GET' | 'POST'): Promise<Job> {
   }
   return { state: 'failed', progress: 0, problem: GONE };
 }
+
+const hasRounds = (all: Similar[]) => Array.isArray(all) && all.every((s) => [s.lost, s.won].every(Array.isArray));
+
+export const loadSimilar = (id: string) =>
+  readJson<MatchSimilar>(`data/similar/${encodeURIComponent(id)}.json`, (s) => s.format === SIMILAR_FORMAT && s.id === id && hasRounds(s.rounds));
+
+/** Over the same games as the lineups and the scouting report. */
+export const loadSimilarPlans = (team: string, games: readonly string[]) =>
+  readJson<PlanSimilar>(`data/similar-plans/${nameOfChoice(team, games)}.json`, (s) =>
+    s.format === SIMILAR_FORMAT && s.team === team && Array.isArray(s.games) && s.games.length === games.length && hasRounds(s.plans));
