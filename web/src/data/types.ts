@@ -287,6 +287,8 @@ export interface Beaten {
 }
 
 export interface PlanTip {
+  /** Older exports only have the evidence tables. */
+  brief?: CounterBrief | null;
   team: string;
   side: Side;
   buy: Buy;
@@ -320,6 +322,13 @@ export interface BeatenFact {
   same: boolean;
   /** Empty if there are too many to open together. */
   rounds: string[];
+}
+
+export interface CounterBrief {
+  key: string;
+  canWrite: boolean;
+  problem: string | null;
+  lines: (AiLine & { kind: 'Spot it' | 'When it was beaten' | 'Watch' | 'Test in practice' })[];
 }
 
 /** Which utility each player used, from where and when. See src/cloudvision/analysis/utility.py. */

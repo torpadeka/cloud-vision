@@ -8,6 +8,7 @@ from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
+from .abilities import ABILITIES
 from .analysis import (
     beaten,
     lineups,
@@ -117,13 +118,24 @@ class Library:
         alike = [g for g in self._catalog.usable(game.map, game.made_up) if g.map_file == game.map_file]
         ready = [g for g in alike if self.is_ready(g.id)]
         dates = {s.id: s.date for s in self._catalog.series}
-        own, missing = {}, {}
+        own, missing, imported = {}, {}, {}
         for team in game.team_ids:
             usual = usual_games(alike, team, game, dates)
             here = [g for g in usual if g in ready]
+            imported[team] = here
             missing[team] = len(usual) - len(here)
             own[team] = [one for g in here for one in self._seen_in(g, game_map) if one.team == team]
         found = beaten.of_match(match, game.map_file, game_map, own, missing, lambda: (one for g in ready for one in self._seen_in(g, game_map)))
+        for team, games in imported.items():
+            eligible = [t for t in found["tips"] if t["team"] == team and t["source"] and t["buy"] == "gun"]
+            if not eligible or len(games) < lineups.GAMES:
+                continue
+            repeated = lineups.find([read_json(self.store.game(g.id)) for g in games], team, None)
+            plan_of = {one.id: one.plan for one in own[team] if one.buy == "gun"}
+            for tip in eligible:
+                cues = signs.find(repeated, tip["side"], tip["plan"], plan_of)
+                # A late throw could describe the plan only in hindsight.
+                tip["sign"] = next((s for s in cues if not s["late"] and s["ability"] in ABILITIES), None)
         # Made-up matches say nothing about the real game, and the other way round.
         tested = read_json(self.store.rule_test("real")) if not game.made_up and self.store.has_rule_test("real", rules.FORMAT) else None
         return rules.add(found, tested, game.map_file, game_map.areas.names)

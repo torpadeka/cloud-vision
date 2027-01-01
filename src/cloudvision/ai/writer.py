@@ -3,18 +3,19 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 
 from pydantic import BaseModel
 
 from ..store import Store, read_json, write_json
-from .ask import Answer, NoText, Transport, ask
+from .ask import INSTRUCTIONS, Answer, NoText, Transport, ask
 from .check import check
 from .facts import MADE_UP, Fact, Line, Text, fingerprint, own_sentences
 from .service import Off, Service
 
 FORMAT = 1
+Check = Callable[[str, Sequence[str], Sequence[Fact]], str | None]
 MAX_LINES = 6
 ALL_REMOVED = "The checks removed every line this model wrote."
 NO_LINES = "The model wrote no lines."
@@ -50,7 +51,7 @@ class Writer:
             return own_sentences(facts, service.problem or "AI text is off.")
         return self._saved(name, facts) or own_sentences(facts)
 
-    def write(self, name: str, facts: Sequence[Fact]) -> Text:
+    def write(self, name: str, facts: Sequence[Fact], *, instructions: str = INSTRUCTIONS, validate: Check = check) -> Text:
         """Ask again and save the checked lines. A failure keeps the text saved before."""
         if not facts:
             return Text(())
@@ -60,13 +61,13 @@ class Writer:
         problem = None  # of the chosen model, not of the fallback
         for candidate in service.in_turn:
             try:
-                answer = ask(candidate, facts, MAX_LINES, self.transport)
+                answer = ask(candidate, facts, MAX_LINES, self.transport, instructions=instructions)
             except NoText as failed:
                 problem = problem or failed.problem
                 if failed.another_may_help:
                     continue
                 break
-            lines, _ = _checked(answer, facts)
+            lines, _ = _checked(answer, facts, validate)
             if lines:
                 return self._save(name, facts, answer, lines)
             problem = problem or (ALL_REMOVED if answer.lines else NO_LINES)
@@ -115,9 +116,9 @@ class Writer:
         return Text(saved.lines)
 
 
-def _checked(answer: Answer, facts: Sequence[Fact]) -> tuple[tuple[Line, ...], int]:
+def _checked(answer: Answer, facts: Sequence[Fact], validate: Check = check) -> tuple[tuple[Line, ...], int]:
     """The lines that pass, at most MAX_LINES, and how many were removed."""
     rounds = {f.id: f.rounds for f in facts}
-    passed = [(text.strip(), tuple(dict.fromkeys(cites))) for text, cites in answer.lines if check(text, cites, facts) is None]
+    passed = [(text.strip(), tuple(dict.fromkeys(cites))) for text, cites in answer.lines if validate(text, cites, facts) is None]
     lines = tuple(Line(text, cites, tuple(dict.fromkeys(r for c in cites for r in rounds[c])), answer.model) for text, cites in passed[:MAX_LINES])
     return lines, len(answer.lines) - len(passed)

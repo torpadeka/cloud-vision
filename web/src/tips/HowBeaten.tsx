@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { loadBeaten } from '../data/load';
-import type { Beaten, BeatenFact, Buy, PlanTip, Side } from '../data/types';
+import { loadBeaten, writeTip } from '../data/load';
+import type { Beaten, BeatenFact, Buy, CounterBrief, PlanTip, Side } from '../data/types';
 import { agentName, count, day } from '../data/words';
 import { EARLY } from '../match/Plans';
 import { useCounts } from '../match/useCounts';
@@ -75,7 +75,7 @@ function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined;
   return (
     <>
       <Own tip={tip} asked={asked} />
-      {tip.source ? <Facts tip={tip} /> : (
+      {tip.source ? <Facts tip={tip} game={asked.game} /> : (
         <section>
           <h3>No clear answer</h3>
           <p>{tooFew(tip)}</p>
@@ -102,7 +102,7 @@ function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined;
           </ul>
         </section>
       )}
-      <p className="beaten-note">Ideas to test in practice, not proven counters.</p>
+      {!tip.brief && <PracticeNote />}
       <p className="hint">
         "Near A" is the part of the map that belongs to A, and where a player stood, not where anything landed. A difference between the two counts is often chance, so it is no reason why a round was won.
         {MIXED.has(tip.plan) && ` "${tip.plan}" is a mix of different setups, so the rounds tell more than the counts.`}
@@ -148,7 +148,52 @@ function Own({ tip, asked }: { tip: PlanTip; asked: Asked }) {
   );
 }
 
-function Facts({ tip }: { tip: PlanTip }) {
+function PracticeNote() {
+  return <p className="beaten-note">Ideas to test in practice, not proven counters.</p>;
+}
+
+function ShortTip({ game, initial }: { game: string; initial: CounterBrief }) {
+  const [brief, setBrief] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const written = brief.lines.some((line) => line.model);
+  async function write() {
+    setBusy(true);
+    const result = await writeTip(game, initial.key);
+    setBrief('lines' in result ? result : { ...brief, problem: result.problem });
+    setBusy(false);
+  }
+  return (
+    <section className="counter-tip" aria-label="Counter tip" aria-busy={busy}>
+      {brief.lines.map(({ kind, text, model, rounds }, i) => (
+        <div key={i}>
+          {brief.lines[i - 1]?.kind !== kind && <h3>{kind}</h3>}
+          <p>{text}</p>
+          <small>
+            {rounds.map((id, index) => {
+              const { game: match, n } = split(id);
+              return (
+                <span key={id}>
+                  {index > 0 && ' · '}
+                  <a href={toRoundAt(id, rounds)}>Round {n} ({match})</a>
+                </span>
+              );
+            })}
+            {model && ` · Written by AI (${model})`}
+          </small>
+        </div>
+      ))}
+      <PracticeNote />
+      {brief.problem && <p className="hint" role="status">{brief.problem}</p>}
+      {brief.canWrite && (
+        <button className="link" type="button" disabled={busy} onClick={write}>
+          {busy ? 'Writing…' : written ? 'Write again' : 'Write with AI'}
+        </button>
+      )}
+    </section>
+  );
+}
+
+function Facts({ tip, game }: { tip: PlanTip; game: string }) {
   const they = tip.side === 'attack' ? 'defenders' : 'attackers';
   const from = `${count(tip.beaten, 'round')} in ${count(tip.games, 'game')}`;
   return (
@@ -156,6 +201,7 @@ function Facts({ tip }: { tip: PlanTip }) {
       <p>
         {tip.source === 'team' ? `The counts are from ${from.replace(/games?$/, 'of their games')}.` : `This team has too few beaten rounds, so the counts are from other teams with the same plan on this map: ${from}.`}
       </p>
+      {tip.brief && <ShortTip key={tip.brief.key} game={game} initial={tip.brief} />}
       <Counts title={`What the ${they} did`} facts={tip.did} tip={tip} />
       <Counts title="How it ended" facts={tip.ended} tip={tip} />
     </>

@@ -314,3 +314,16 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Marks were supposed to stay on the map's floor, and the tests passed. But the real maps have no drawing of their own here, so on them nothing was checked. The floor now comes from the map file.
 - A last read before merging found that plants without a recorded position, 1.8% of all, were counted as "No plant". The recount had made the same mistake, so it had agreed.
 - In 16 of 52 real reports two players had the same letter. The rule came from the replay, where a team has five players and not ten.
+
+## 1 January 2027: counter tips (issue #29)
+
+**Tools:** Codex, Chrome and a simulated AI service.
+
+**Built**
+- The panel gives a coach a cue, compares what happened in losses and wins, and links each drill to the rounds it copies. The AI can change the opening words. The app owns the facts and links.
+
+**What the checks found**
+- The checks rejected 25 deliberately bad answers. A second valid line for the same fact could replace the first. The first now stays.
+- On Foundry, 132 tips contained 264 drills. A separate check of all 528 drill links found the matching action by the winning team in each round.
+- In Chrome the links stayed the same after writing, and a practice link opened the replay at 10 seconds.
+- The earlier Haven, Lotus and Ascent review under #27 covered the evidence. Checking the new wording on those maps and collecting player feedback on five sample tips are still open.
