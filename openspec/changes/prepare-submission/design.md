@@ -1,3 +1,5 @@
+> The team agreed on the plan for the site on 1 January 2027 (#46).
+
 ## Context
 
 From the hackathon text:
@@ -16,21 +18,56 @@ From the data license and its README:
 - A judge understands the app in two minutes without installing anything.
 - A judge with the GRID data can run the full app from the README.
 - Everything is submitted one day early.
+- The team, the judges and the organizers can open real matches on the site with an access code.
 
 **Non-Goals:**
-- Hosting real matches or a public server.
+- Hosting match files, or anything made from a single real match.
+- Running our Python server online.
+- Opening real matches to everyone, or to coaches outside the team.
 
 ## Decisions
 
-**The demo is static files on GitHub Pages,** built from the same app in read-only mode. Alternative: hosting the Python server, which would need licensed data and an API key online.
+**The site is static files on Vercel**, built from the same app in read-only mode. Two small functions come later: one checks the access code, one asks for AI text. Alternative: GitHub Pages. It can host the same files, but it can't keep a secret, so it has no access code and no live AI. It stays the backup for the made-up matches.
+
+| | Everyone | With the access code | On localhost |
+| --- | --- | --- | --- |
+| Made-up matches | yes | yes | yes |
+| AI text | prepared ahead of time | also live, for made-up and real matches | live, with the user's own key |
+| Real matches | no | yes, until judging ends | yes, until judging ends |
+
+**Who gets the code**: the team, the judges and the organizers. The data license lets us share the data inside the team (4a) and show the project to judges and organizers (4b). It gives no right to show it to other coaches. Judges get it in Devpost's testing instructions, where the rules ask for login details. The code is never in the repo, the page, the video or the public Devpost text.
+
+**The browser loads real matches straight from Cloud9's data repo**, at a fixed commit, and imports them there. The license asks for this: projects "should otherwise load the Data from this repository rather than bundle it". Our site never receives, stores or passes on a match file. Alternative: import on a PC and host the results behind the code. That uploads match data, which 3(a) forbids.
+
+**The code is a fence, not a safe, for real matches.** The importer is open source and Cloud9's repo is public, so someone skilled could do the same without us. The code makes sure that *our site* shows real matches only to people who may see them. For live AI it is a real lock, because the function checks it before it uses the key.
+
+**When real matches and live AI are allowed**:
+- Real matches: only with the code, only until judging ends, and only after the made-up demo is online and the map files are available.
+- Live AI: a main reason for the code. It works for made-up matches too, even if the real maps are unavailable. Only with the code, a fixed model and instructions, a request limit, and a hard spending cap on the key: $10 in total for now, on an OpenRouter key used only for the site. The function gets counted facts, never match files, and neither stores nor logs them.
+- Each has its own switch. Real matches also have an end date, 3 February 2027 at 15:00 PT (4 February, 06:00 WIB), when judging ends. They switch off even if everyone forgets.
+- A changed setting reaches Vercel only with the next deployment, and older deployments keep the old values. So Standard Protection stays on, which closes the older addresses, and every change of a code or switch is followed by a new deployment.
+
+**What the site doesn't have, and why**:
+- *No FastAPI server.* Online it would have to hold match files, which we may not upload. The browser can do the import itself. The function for AI text may reuse the Python code in `ai/`, but it is one function, not the app's server.
+- *No database.* Nothing needs to be shared between visitors. Imported matches stay in the visitor's browser, and prepared AI text is a file. Vercel's firewall counts requests.
+- *No user accounts.* Everyone with access may see the same things, so one code is enough. Accounts would also make us store personal data.
+- *No Next.js.* The React page already runs as plain files, here and on localhost. Next.js would mean a rewrite for pages that need no server.
+
+**Results from a PC: map files only**. Map files hold no match content, and the team decided to publish them under the plan in #2. The site meter's file for a match names the match and the site of every plant, so it *is* match content and stays on the PC. The same goes for win chances per round. The site says that they are missing. Alternative: serve them behind the code. 4(b) lets us show results to judges, but these files would be match data on a website, which 3(a) and our own first rule forbid. It would need Cloud9's written permission.
+
+**Real matches need our map drawings.** The team decided to publish its own map shapes without asking the organizers (#2). Riot's minimaps stay local. If the organizers object, remove the real map files and switch the demo to the made-up map. The access code still opens live AI for made-up matches.
+
+**GitHub Actions builds, checks and then deploys** with `vercel deploy --prebuilt`. The search for match data and keys runs on the exact files that go online, and a hit stops the deployment. Alternative: let Vercel build from the repo. Its docs don't mention uv, and the files would be checked on a different machine than ours. The Vercel project belongs to `torpadeka`, who also owns the repo. The free Hobby plan allows personal and non-commercial use only.
+
+**If the import in the browser fails**, for one visitor or for all, the made-up matches still work and a message says what happened. Judges see real matches in the video, and can run the desktop app from the README. We never fall back to hosting match files. There is no earlier cutoff: work on the site goes on until we submit, and what doesn't work then is left out of the entry.
 
 **The demo's made-up matches are played on Haven.** The generator can use any finished map file, so judges see a map they know. If the organizers say no to public map shapes, the demo uses the made-up map.
 
-**The public demo stays with made-up matches.** The browser can import GRID directly from Cloud9, but a fresh browser would have to start Python and download about 12 MiB of runtime before opening a real match. The desktop app and the submission video are the real-match paths. See the browser import experiment below.
+**Without the code, the demo has only made-up matches.** The browser can import GRID directly from Cloud9, but a fresh browser would have to start Python and download about 12 MiB of runtime before opening a real match. The desktop app and the submission video are the real-match paths. See the browser import experiment below. This is for everyone without the access code. With it, Python starts only when someone opens a real match, so nobody else waits for it.
 
-**AI text in the demo is prepared on our PC** from the made-up matches, saved with them and marked as written by AI. No key is online.
+**AI text for the made-up matches is prepared on our PC,** saved with them and marked as written by AI. Showing it needs no key. The key for live AI is a secret setting on Vercel and never reaches the browser.
 
-**The video shows the app with real matches.** The data README says that screenshots and charts may be public. The video never shows raw files, folders or keys. The demo site stays with made-up matches.
+**The video shows the app with real matches.** The data README says that screenshots and charts may be public. The video never shows raw files, folders or keys. The demo site shows real matches only with the access code.
 
 **Our code gets the MIT license.** The team agreed on 1 January 2027. It is short and widely known. The README says that it doesn't cover match data, map shapes built from it or game names.
 
@@ -38,7 +75,7 @@ From the data license and its README:
 
 **`prototype/` and `.github/modernize/` stay out of the public repo.** The first has licensed data, the second has nothing to do with the app.
 
-**If time runs short,** drop the landing estimates in `add-lineups` first (#24), then `add-scouting-report`.
+**If time runs short,** drop the landing estimates in `add-lineups` first (#24), then `add-scouting-report`. The site meter (#34) is important and already built, so it stays. On the site, the demo with made-up matches (#35, #36) is never dropped. Then come the access code (#49) with live AI (#51), then real matches (#50) with the map files (#52).
 
 ## Browser import experiment
 
@@ -63,11 +100,31 @@ The import times exclude setup, fetching and hashing. WebAssembly heap capacity 
 
 To reproduce, run `uv run python -m http.server 8786 --bind 127.0.0.1` from the project root and open [the test page](http://127.0.0.1:8786/experiments/browser-import/). Enter a series ID and map number separated by a hyphen. In a second terminal, run `uv run python experiments/browser-import/benchmark.py <map-id>` and compare the SHA-256 values. The five measurements sampled the first, quarter, middle, three-quarter and last rows of the pinned VALORANT catalog after keeping finished matches from valid sessions with ability files. On the desktop, the benchmark uses a temporary folder. In the browser, files live in the worker.
 
+**Second run, 1 January 2027,** to test Safari's engine and the largest files. Six maps, among them maps from the three largest match files and the two largest imported maps. Headless Chrome 159, Firefox 159 and WebKit 27.2 on a MacBook with an M4 Pro and 24 GB. All 18 imports matched desktop Python on the same Mac.
+
+| Browser | First start | GRID fetch time | Import |
+| --- | ---: | ---: | ---: |
+| Chrome | 1.19 s | 0.01–0.23 s | 0.23–1.89 s |
+| Firefox | 1.62 s | 0.01–1.25 s | 0.29–2.29 s |
+| WebKit | 1.17 s | 0.06–0.32 s | 0.22–2.03 s |
+
+The largest download was 4.17 MiB, and the WebAssembly heap reached 104 MiB. With the connection slowed to about 10 Mbit/s, a fresh Chrome opened the largest match in 10.8 s and the next one in 1.8 s.
+
+**What this means for the plan:**
+- Cloud9's files can be read from any site: GitHub's raw file server answers with `access-control-allow-origin: *`.
+- The browser can build the match list. The `ability_supplement` column in `series.csv` is empty for the one series without ability data, so no folder listing is needed.
+- GitHub may limit how fast one address can download. Opening a match takes four files, or two once the list is saved. Nobody has hit a limit in our tests.
+- Only the import was tested. Pyodide 0.29.4 has older versions of NumPy, SciPy and scikit-learn than `pyproject.toml` asks for, so features that need them must be tested again. Phones were not tested.
+- The made-up matches and everything they need were built in 24 s on the same Mac, without GRID data.
+
 ## Risks / Trade-offs
 
 - [Data slipped into an old commit] → Check the whole history before the repo goes public. If something is found, start a clean history. Deleting the file is not enough.
 - [The app runs only on our PC] → Follow the README on another PC, starting from an empty folder.
 - [Upload problems on the last evening] → Submit on 11 January and use the last day for fixes only.
+- [The code leaks] → Change it and deploy again, which locks everyone who used the old one. The spending cap limits what live AI can cost.
+- [Cloud9's repo or Pyodide's download address can't be reached] → The made-up matches need neither.
+- [The site takes time from the features judges look at] → The made-up demo goes online first, and the drop order above.
 - [Judges think the demo is all there is] → The first screen says that it uses made-up matches and links to the video with real ones.
 
 ## Open Questions
