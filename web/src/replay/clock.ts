@@ -26,7 +26,8 @@ export interface Clock {
   event: string | null;
   /** Show a round, paused, at the moment the barriers drop unless told otherwise. Only the speed stays. */
   open: (match: string, round: Round, at?: At) => void;
-  compare: (from: number, to: number, time: number) => void;
+  /** Many rounds at once. Like one round, the bar skips a long wait before the barriers drop. */
+  compare: (from: number, to: number, time: number, selected: Selection | null) => void;
   seek: (time: number) => void;
   /** Stop at the exact moment of an event, also when it is earlier than the bar starts. */
   show: (time: number, event: string | null) => void;
@@ -55,8 +56,8 @@ export const useClock = create<Clock>()((set) => ({
     const range = { from: Math.min(0, Math.max(round.start, EARLIEST)), to: Math.max(round.end, round.decided, 0) };
     set({ match, round: round.n, ...range, time: within(t, { ...range, time: round.start }), playing: false, selected, event: null });
   },
-  compare: (from, to, time) =>
-    set({ match: null, round: null, from, to, time: Math.min(to, Math.max(from, time)), playing: false, selected: null, event: null }),
+  compare: (from, to, time, selected) =>
+    set({ match: null, round: null, from: Math.max(from, EARLIEST), to, time: Math.min(to, Math.max(from, time)), playing: false, selected, event: null }),
   seek: (time) => set((now) => ({ time: within(time, now) })),
   show: (time, event) => set({ time, event, playing: false }),
   // At the end, it starts again from the moment the barriers drop.

@@ -5,6 +5,7 @@ import { toRound } from '../ui/route';
 import { useClock } from './clock';
 import { letters } from './letters';
 import { MapBack } from './MapBack';
+import { covers } from './selection';
 import { OLD } from './state';
 import { useCamera } from './useCamera';
 import { useStageBox } from './useStageBox';
@@ -13,12 +14,13 @@ import { boundsOf, visible } from './view';
 import { where } from './where';
 import { ZoomButtons } from './ZoomButtons';
 
-export function ComparisonStage({ flat, entries }: { flat: FlatMap; entries: { match: Match; round: Round }[] }) {
+export function ComparisonStage({ flat, entries, list }: { flat: FlatMap; entries: { match: Match; round: Round }[]; /** The whole list, see `writeList`. */ list: string }) {
   const { box, size } = useStageBox();
   const match = entries[0]!.match;
   const bounds = useMemo(() => boundsOf(flat.drawing, flat.minimap?.place ?? null, match), [flat, match]);
   const { view, dragging, handlers, zoomIn, zoomOut, whole } = useCamera(box, bounds, size);
   const time = useClock((state) => state.time);
+  const selected = useClock((state) => state.selected);
   const rounds = useMemo(() => entries.map(({ match, round }) => ({ match, round, labels: letters(match.players) })), [entries]);
   return (
     <div ref={box} className={`stage comparison-stage${view.zoom > 1 ? ' close' : ''}${dragging ? ' dragging' : ''}`} role="group" aria-label={`Map of ${mapName(match.map)}`} tabIndex={0} {...handlers}>
@@ -26,12 +28,12 @@ export function ComparisonStage({ flat, entries }: { flat: FlatMap; entries: { m
       <svg className="marks comparison-marks" width={view.width} height={view.height} aria-label="Round positions">
         {rounds.map(({ match, round, labels }) => {
           if (time < round.start || time > round.end) return null;
-          const href = toRound(match.id, round.n, { t: time });
+          const href = toRound(match.id, round.n, { t: time, selected, list });
           return (
             <g key={round.id}>
               {match.players.map((player) => {
                 const side = round.teams[player.team]?.side;
-                if (!side) return null;
+                if (!side || !covers(selected, player)) return null;
                 const position = where(round, player.id, time);
                 if (position.kind === 'none') return null;
                 const at = view.at(position.pos);

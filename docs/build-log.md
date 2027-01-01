@@ -125,3 +125,17 @@ What was built in each session, which JetBrains tool and which agent helped, and
 - An All together overlay and One round preview with one timer and the same map position rule as the replay.
 - A link generator for counts, a summary link, and round links that open at the shared time.
 - A benchmark of 20 rounds on Haven, Ascent and Icebox. The full-map views kept all 200 markers in frame and each browser run was above 30 updates per second.
+
+## 1 January 2027: go through a list of rounds (after issue #8)
+
+**Tools:** Claude Code (Claude Opus 5.6). Checked in Chrome with real matches.
+
+Two of us had built issue #8 at the same time. The team kept the version above, and this adds what only the other one had.
+
+**Built**
+- Next and previous go through the list a round was opened from, also across matches.
+- A choice of one team or player for all rounds of a comparison.
+- Links to the rounds where one team attacks.
+
+**What the agent's own checks found**
+- One match that is missing on a computer stopped the whole list from opening. Now the other rounds are shown, with a count of what is missing.
