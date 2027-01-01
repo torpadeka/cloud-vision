@@ -139,10 +139,12 @@ describe('a round that was opened from a list', () => {
   it('goes on to the next round of the list at the same moment, across matches, and back to all of them', async () => {
     open(toRound('s1-1', 1, { t: 10, list: LIST }));
     expect(await screen.findByText('Round 1, 1 of 2 in the list', {}, { timeout: 4000 })).toBeTruthy();
+    // The links take the time of the clock, which is set right after the first drawing.
+    await waitFor(() => expect(screen.getByRole('timer').textContent).toBe('1:30'));
     expect(link('Previous round')).toBeNull();
     await go(link('Next round')!);
     expect(await screen.findByText('Round 4, 2 of 2 in the list', {}, { timeout: 4000 })).toBeTruthy();
-    expect(screen.getByRole('timer').textContent).toBe('1:30');
+    await waitFor(() => expect(screen.getByRole('timer').textContent).toBe('1:30'));
     expect(link('Next round')).toBeNull();
     expect(link('Back to the 2 rounds together')).toBe(at);
   });
