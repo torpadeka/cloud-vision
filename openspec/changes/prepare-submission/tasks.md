@@ -8,7 +8,7 @@
 
 ## 2. Repo
 
-- [ ] 2.1 Agree on the license and add `LICENSE`
+- [x] 2.1 Agree on the license and add `LICENSE`
 - [ ] 2.2 Write `check-submission`, including the search through the git history
 - [ ] 2.3 Write the README: what it is, screenshots, quick start, GRID data steps, optional AI setup, limits, credits
 - [ ] 2.4 Write `docs/method.md`: import, maps, plans, landings, tips and all test results

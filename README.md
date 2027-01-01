@@ -94,3 +94,9 @@ The match data is licensed and stays outside this folder. Every commit runs `uv 
 Match data is provided by GRID. Minimaps and ability icons belong to Riot Games, are loaded on your own computer and are not part of this repo.
 
 CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+
+CloudVision was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
+
+## License
+
+The code is under the [MIT License](LICENSE). The license doesn't cover match data, map shapes built from it, the names and artwork of Riot Games, or the Mona Sans font, which has [its own license](web/src/fonts/LICENSE.txt).

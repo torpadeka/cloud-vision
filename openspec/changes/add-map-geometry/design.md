@@ -135,5 +135,5 @@ Alternative: simplify the measured shape itself, which would move players and th
 
 ## Open Questions
 
-- Do the organizers agree that map shapes may be public? The license text points to yes.
+- Do the organizers agree that map shapes may be public? The license text points to yes. **Not asked:** on 1 January 2027 we decided to go ahead without asking, because other websites use these maps too. So there is no permission from the organizers to point to. If they object, the demo goes back to the made-up map. The license text and a ready question are in `docs/rules-check.md`.
 - Who on the team knows the maps well enough to look over all 12?
