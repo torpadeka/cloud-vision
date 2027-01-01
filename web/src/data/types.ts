@@ -186,6 +186,43 @@ export interface Places {
   squares: number[];
 }
 
+/** How the win chance moved in one match. See src/cloudvision/analysis/win_chance.py. */
+export const WIN_CHANCES_FORMAT = 1;
+
+export interface WinChances {
+  format: number;
+  id: string;
+  /** False where it failed its test. Then there are no rounds in here. */
+  on: boolean;
+  /** Rounds of other series that it learned from. */
+  learned: number;
+  /** For each 10 points, such as 70 to 80%: how often attackers won in unseen matches. */
+  steps: { from: number; moments: number; said: number; won: number }[];
+  /** By round number. All chances are the attackers', from 0 to 1. */
+  rounds: Record<string, RoundSwing>;
+  /** The largest swing first. */
+  keyRounds: KeyRound[];
+}
+
+/** `start`, all steps and `notCredited` add up to `end`. */
+export interface RoundSwing {
+  start: number;
+  end: number;
+  steps: { t: number; kind: 'kill' | 'plant' | 'defuse'; player: string | null; victim: string | null; before: number; after: number }[];
+  notCredited: number;
+}
+
+export interface KeyRound {
+  id: string;
+  n: number;
+  t: number;
+  why: 'swing' | 'comeback';
+  /** Who won it. */
+  team: string;
+  swing: number;
+  text: string;
+}
+
 /** Our own flat drawing of a map. See src/cloudvision/maps/flat.py. */
 export const DRAWING_FORMAT = 1;
 

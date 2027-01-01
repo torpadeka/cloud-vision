@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
 from .analysis.site_meter import FORMAT as SITE_FORMAT
+from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
 from .importer.build import FORMAT, ImportFailed, import_map
 from .maps import minimaps
@@ -34,6 +35,7 @@ class Library:
         self.samples = sample.Progress()
         self._jobs: dict[str, Job] = {}
         self._lock = threading.Lock()
+        self._sampling: threading.Thread | None = None
         self._pool = ThreadPoolExecutor(2, thread_name_prefix="import")
         self._ready = self.store.games(FORMAT)
         self._catalog = self._read_catalog()
@@ -55,6 +57,9 @@ class Library:
 
     def has_site_chances(self, map_id: str) -> bool:
         return self.store.has_site_chances(map_id, SITE_FORMAT)
+
+    def has_win_chances(self, map_id: str) -> bool:
+        return self.store.has_win_chances(map_id, WIN_FORMAT)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""
@@ -99,7 +104,21 @@ class Library:
             self._ready |= self.store.games(FORMAT)
             self.samples.finish()
 
-        threading.Thread(target=run, name="samples", daemon=True).start()
+        self._sampling = threading.Thread(target=run, name="samples", daemon=True)
+        self._sampling.start()
+
+    def find_sample_key_rounds(self) -> None:
+        """Work out the key rounds of the made-up matches once those are there. Runs in the background."""
+
+        def run() -> None:
+            if self._sampling:
+                self._sampling.join()
+            try:
+                sample.find_key_rounds(self.settings.samples, self.store)
+            except (OSError, BrokenExecutor) as error:  # the app works without them, and the page says that they are missing
+                print(f"The key rounds of the made-up matches could not be worked out: {error}")
+
+        threading.Thread(target=run, name="sample-key-rounds", daemon=True).start()
 
     def get_minimaps(self) -> None:
         """Fetch Riot's minimaps that are missing, for real matches only. Without them the replay uses our own drawing."""
