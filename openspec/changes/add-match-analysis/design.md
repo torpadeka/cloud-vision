@@ -38,6 +38,17 @@ The prototype counts plans for one team over six games and has no numbers for si
 
 **Plans follow section 14.5 on Haven, and the same idea elsewhere.** On other maps the attack plans are "Group up toward S" (4 or 5 players in S), "Lean S" (3) and "Spread out". Defense plans are the players per site, like "2-1-2" or "3-2", plus those in between. Alternative: automatic clustering, which gives groups without a name a coach would use.
 
+- All ten counts of the six FlyQuest Red games match. In all 1,983 games, every one of the 75,906 team rounds on a map with plans got one.
+- A defender less than 5 m closer on foot to one site than to the next is in between, like "2-2, 1 between".
+- If one of the five players has no known place, the round has no plan and isn't counted. That never happened.
+- Bind (68.8% against 59.0%, it needs 10 points more) and Summit (too few rounds) have no plans, and the page says why.
+
+**Plans are counted when the page asks,** like the player numbers. That takes at most 15 milliseconds for one match. Round IDs hold the match, so the scouting report can count several matches with the same code. Versions of a map stay apart.
+
+**One match shows few repeats.** Of a team's plans on one side in gun rounds, 68% came up only once or twice. In 1,503 of 7,366 cases that was true for all of them. So gun rounds come first, pistol rounds and low buys are folded away, and no plan is called a habit.
+
+**The made-up map is tested on the 40 practice matches it was not built from.** Its 8 listed matches gave only 20 rounds for the area test, and 30 are needed. On the practice matches, the areas pointed to the right site in 88% of 172 rounds. Always naming the same site would be right in 55%. Alternative: lower the limit for made-up matches, which would make the test worth less.
+
 **One win-chance model.** `HistGradientBoostingClassifier` with `max_iter=160`, `learning_rate=0.06`, `max_leaf_nodes=16`, `min_samples_leaf=80`, `l2_regularization=2`. The inputs are players alive on both sides, spike planted, time since the plant, time since the barriers dropped, and both loadout values. One more player alive can never lower a team's chance, so a kill never counts against the killer's team. That costs no accuracy. Alternative: a table by players alive, which was measurably worse.
 
 **It also learns from the clock, every 5 seconds.** Swing needs the chance right before an event, when time has passed since the last one. Learning only from events, the model gave dead attackers 72% when 40 to 45 seconds had passed since the plant, and they won 47%. With the clock it says 52%, and it does equally well on events. The moment right before an event is never learned from, because it is only there because of what came next.

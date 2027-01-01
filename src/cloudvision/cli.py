@@ -140,6 +140,7 @@ def _build_map(args) -> int:
     from .importer.bulk import clock, import_many, worker_count
     from .maps import places
     from .maps.build import build_maps
+    from .sample import make
     from .store import Store
 
     settings = settings_module.load()
@@ -174,8 +175,10 @@ def _build_map(args) -> int:
         if folder == settings.grid and not places.download(store):
             print("  The public list of place names could not be loaded, so places are called \"near A\".")
         import_many(games, folder, store, imported, workers=args.workers)
+        practice = make.practice(folder) if games[0].made_up else None
         with ProcessPoolExecutor(worker_count(args.workers)) as pool:
-            build_maps([g for g in games if g.id not in failed], folder, store, pool, built)
+            unseen = make.practice_rounds(practice, pool) if practice else None
+            build_maps([g for g in games if g.id not in failed], folder, store, pool, built, unseen)
     print(f"Done in {clock(time.perf_counter() - began)}.")
     return 1 if failed else 0
 

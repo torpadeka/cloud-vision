@@ -249,6 +249,31 @@ export interface PlayerCount {
   clutches: (At & { against: number; won: boolean })[];
 }
 
+/** What both teams did early in each round of one match. See src/cloudvision/analysis/plans.py. */
+export const PLANS_FORMAT = 1;
+
+export interface TeamPlans {
+  format: number;
+  id: string;
+  /** Why there are no plans, in a sentence for the page. */
+  why: string | null;
+  /** In the order of a defense such as 3-2. */
+  sites: string[];
+  /** One per team, side and round type that came up. */
+  groups: PlanGroup[];
+}
+
+export interface PlanGroup {
+  mapFile: string;
+  team: string;
+  side: Side;
+  buy: Buy;
+  /** All rounds the plans below are counted out of. */
+  rounds: number;
+  /** The most used one first, with the IDs of its rounds. */
+  plans: { name: string; rounds: string[]; won: string[] }[];
+}
+
 /** Our own flat drawing of a map. See src/cloudvision/maps/flat.py. */
 export const DRAWING_FORMAT = 1;
 

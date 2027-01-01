@@ -78,6 +78,18 @@ def collect(games: Iterable[Game], source: Path, store: Store, pool: Executor) -
     return Positions(games, np.concatenate(casts), np.concatenate(seen), rounds)
 
 
+def only_rounds(games: Iterable[Game], store: Store, pool: Executor) -> list[Round]:
+    """Just the rounds of these imported games, without the exact positions that shape a map."""
+    return [r for found in pool.map(_read_rounds, [store.game(g.id) for g in games], chunksize=4) for r in found]
+
+
+def _read_rounds(path: Path) -> list[Round]:
+    """Runs in another process, so it must stay a top-level function."""
+    match = read_json(path)
+    team = {p["id"]: p["team"] for p in match["players"]}
+    return [_round(r, team) for r in match["rounds"]]
+
+
 def _read(game: Game, source: Path, root: Path) -> tuple[np.ndarray, np.ndarray, list[Round]]:
     """Runs in another process, so it must stay a top-level function."""
     match = read_json(Store(root).game(game.id))

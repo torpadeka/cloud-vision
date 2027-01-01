@@ -80,6 +80,14 @@ def test_player_numbers_of_an_imported_match(client):
     assert (counts["id"], counts["hasSwing"], len(counts["players"])) == ("77-1", False, 10)
 
 
+def test_plans_of_an_imported_match_say_why_they_are_missing(client):
+    assert client.get("/data/plans/77-1.json").status_code == 404
+    client.post("/api/games/77-1/import")
+    wait_for(client, "77-1")
+    found = client.get("/data/plans/77-1.json").json()
+    assert found["id"] == "77-1" and found["groups"] == [] and found["why"].startswith("Plans need the map of")
+
+
 def test_win_chances_in_an_older_format_count_as_missing(client):
     path = client.app.state.library.store.win_chances("77-1")
     for content, status in (({"format": 0, "id": "77-1"}, 404), ({"format": WIN_FORMAT, "id": "77-1"}, 200)):
