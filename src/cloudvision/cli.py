@@ -72,6 +72,12 @@ def _parser() -> argparse.ArgumentParser:
     made_up.set_defaults(run=_samples)
 
     commands.add_parser("save-demo", help="save the app with the made-up matches as plain files, for a web server without Python").set_defaults(run=_save_demo, again=False)
+
+    commands.add_parser("collect-maps", help="collect the real maps for the public site, and say how large they are").set_defaults(run=_collect_maps)
+
+    publish = commands.add_parser("check-site", help="stop a folder with match data, Riot's pictures or keys from being published")
+    publish.add_argument("folder", type=Path, help="the folder that is about to go online")
+    publish.set_defaults(run=_check_site)
     return parser
 
 
@@ -338,6 +344,43 @@ def _save_demo(args) -> int:
         return 1
     print(f"{len(matches)} made-up matches and the app are in {demo.folder_of(settings)}")
     return 0
+
+
+def _collect_maps(args) -> int:
+    from . import site_files
+    from .store import Store
+
+    try:
+        done = site_files.collect(Store(settings_module.load().data))
+    except site_files.NotCollected as error:
+        print(f"{error}\nNothing was saved.", file=sys.stderr)
+        return 1
+    for name, size in done.maps.items():
+        print(f"  {name}: {_megabytes(size)}")
+    for name, why in done.left_out.items():
+        print(f"  {name} stays on this computer: {why}")
+    print(f"{len(done.maps)} real maps in {done.total.files} files, {_megabytes(done.total)}. A match loads only its own map.")
+    print(f"They are in {done.folder}. To take them off the site, publish it without this folder.")
+    return 0
+
+
+def _megabytes(size) -> str:
+    return f"{size.plain / 1e6:.1f} MB, about {size.packed / 1e6:.2f} MB to download"
+
+
+def _check_site(args) -> int:
+    from . import site_files
+    from .store import Store
+
+    data = settings_module.load().data
+    problems = site_files.check(args.folder, data / Store.MINIMAPS, data / Store.ABILITY_ICONS)
+    if not problems:
+        print(f"{args.folder} can be published.")
+        return 0
+    print("Stopped. These files must not be published:\n")
+    for p in problems:
+        print(f"  {p.path}\n      {p.reason}")
+    return 1
 
 
 def _wanted(args, found) -> list:

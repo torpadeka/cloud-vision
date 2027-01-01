@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import threading
 import time
 from pathlib import Path
@@ -153,6 +154,16 @@ def write_json(path: Path, value: Any, private: bool = False) -> None:
                 time.sleep(wait)
     finally:
         half.unlink(missing_ok=True)
+
+
+def replace_folder(new: Path, folder: Path) -> None:
+    """Swap a finished folder in, so a stopped run never leaves half of it. On Windows, this fails while another program has it open."""
+    old = folder.with_name(f"{folder.name}-old")
+    shutil.rmtree(old, ignore_errors=True)
+    if folder.exists():
+        folder.rename(old)
+    new.rename(folder)
+    shutil.rmtree(old, ignore_errors=True)
 
 
 def remove_halves(root: Path) -> None:

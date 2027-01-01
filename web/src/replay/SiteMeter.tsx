@@ -1,17 +1,16 @@
 import type { Round, SiteChances } from '../data/types';
 import { type Pointed, type Reading, readableAt, STEP, STEPS } from './readable';
 import './siteMeter.css';
-import { useSiteChances } from './useSiteChances';
 
 interface Props {
-  matchId: string;
+  /** See `useSiteChances`. */
+  chances: SiteChances | null | undefined;
   round: Round;
   time: number;
 }
 
 /** Which site the attackers' positions point to, if they plant. */
-export function SiteMeter({ matchId, round, time }: Props) {
-  const chances = useSiteChances(matchId);
+export function SiteMeter({ chances, round, time }: Props) {
   const reading = chances && readableAt(chances, round, time);
   if (!chances || !reading) return null;
   const live = reading.kind === 'unsure' || reading.kind === 'named' ? reading : null;

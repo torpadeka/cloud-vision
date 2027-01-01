@@ -35,6 +35,8 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
 | `uv run cloudvision save-demo` | Saves the app with the made-up matches as plain files, for a web server without Python |
+| `uv run cloudvision collect-maps` | Collects the real maps for the public site and says how large they are |
+| `uv run cloudvision check-site FOLDER` | Stops a folder with match data, Riot's pictures or keys before it goes online |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
 
 ## Replay
@@ -128,6 +130,16 @@ npm --prefix web test
 ```
 
 They need no match data. Checks against real matches are skipped if the data is not there.
+
+## Files for the public site
+
+Only maps go from a PC to the site. `uv run cloudvision collect-maps` puts the real maps in `site-maps` in the output folder, laid out like the site, so its content goes on top of what `save-demo` made. The command uploads and commits nothing. A map from fewer than 10 matches stays out, such as Summit. Place names stay out too, because they come from a public list of Riot's names. Without them, the map shows only its sites.
+
+Win chances, site meter values and everything else made from one real match stay on the PC, and so do trained models. A match without them still opens, and its page says what is missing.
+
+Run `uv run cloudvision check-site FOLDER` on the finished folder before every deploy. It needs no match data, names each file that must not go online, and then ends with an error. It doesn't know the names of real teams, so that search is a separate step.
+
+The current maps are in the [site-maps-1 release](https://github.com/torpadeka/cloud-vision/releases/tag/site-maps-1), for builds that have no match data. To take the real maps off the site, delete that release and publish the site without them. The made-up matches have their own map.
 
 ## Never commit match data
 
