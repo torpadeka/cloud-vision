@@ -54,6 +54,12 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
   useEffect(() => reveal(places), [places, reveal]);
   const [over, setOver] = useState<Cast | null>(null);
   const casts = shown.casts.filter((c) => c.pos && onMap([c.pos[0], c.pos[1]]));
+  // A finger that starts a drag on a mark did not ask for its card.
+  useEffect(() => {
+    if (!dragging) return;
+    setOver(null);
+    onPoint(null);
+  }, [dragging, onPoint]);
   // A sign that disappears under the pointer never says that the pointer left.
   if (over && !casts.includes(over)) setOver(null);
   const card = casts.find((c) => c === over) ?? (pointed ? undefined : casts.find((c) => c.id === event));
