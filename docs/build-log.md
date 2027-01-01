@@ -314,3 +314,17 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Marks were supposed to stay on the map's floor, and the tests passed. But the real maps have no drawing of their own here, so on them nothing was checked. The floor now comes from the map file.
 - A last read before merging found that plants without a recorded position, 1.8% of all, were counted as "No plant". The recount had made the same mistake, so it had agreed.
 - In 16 of 52 real reports two players had the same letter. The rule came from the replay, where a team has five players and not ten.
+
+## 1 January 2027: a one-page player plan (issue #33)
+
+**Tools:** Claude Code (Claude Opus 5.6, Claude Sonnet 5.6).
+
+**Built**
+- A page for the players in the scouting report, with lines made by code, an AI draft for each part, the coach's own plan, copying and printing on one A4 page.
+
+**What the agent's own checks found**
+- The plan of FlyQuest Red on Haven was printed from Chrome to one A4 page, with and without an AI draft. All 12 links opened as many rounds as their line says.
+- The AI was a stand-in on the same PC that invented a number and cut off its answers. The number was removed, the cut-off draft was not used, and no request held the coach's text. No real model has written a draft yet.
+- The existing check let two true numbers of one fact swap places. The plan now makes the AI repeat such phrases word for word.
+- A picture showed a link and the AI mark without a space between them. All tests had passed.
+- No player has read the printed page yet.

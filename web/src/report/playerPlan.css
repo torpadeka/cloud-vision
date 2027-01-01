@@ -1,0 +1,37 @@
+.player-plan { margin-top: 28px; }
+.player-plan section { margin-top: 36px; }
+.plan-actions { align-items: center; margin-top: 16px; }
+.player-plan .go:disabled { opacity: .6; cursor: not-allowed; }
+.plan-off { margin-top: 14px; }
+.player-plan .note .actions { margin-top: 10px; }
+.player-plan section > .actions { margin-top: 12px; }
+.plan-lines { overflow-wrap: anywhere; }
+.plan-lines b { font-weight: 600; }
+.plain.plan-lines small { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.our-plan { display: grid; gap: 6px; max-width: 80ch; margin-top: 20px; }
+.our-plan label { font-weight: 600; }
+.our-plan textarea { width: 100%; padding: 10px 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; resize: vertical; }
+.our-plan textarea:disabled { background: var(--band); }
+
+/* The printed page: black on white in every theme, and every size follows the one font size that makes it fit. */
+.plan-sheet { position: fixed; top: 0; left: -10000px; visibility: hidden; width: 186mm; height: 271mm; overflow: hidden; background: #fff; color: #000; font: 12pt/1.35 var(--body); overflow-wrap: anywhere; }
+.plan-sheet[data-long] { height: auto; overflow: visible; }
+.plan-sheet p { max-width: none; }
+.plan-sheet h1 { font-size: 2em; letter-spacing: -.02em; }
+.plan-sheet h2 { font-size: 1.35em; margin-bottom: .35em; padding-bottom: .15em; border-bottom: 1.5pt solid #000; }
+.plan-sheet h3 { font-size: 1em; }
+.plan-sheet section { margin-top: 1.1em; }
+.plan-sheet ul { margin: 0; padding-left: 1.2em; }
+.plan-sheet li { margin-top: .2em; }
+.plan-sheet .sheet-kind, .plan-sheet .sheet-mark { font-weight: 700; }
+.sheet-ours { margin-top: .6em; padding: .4em .7em; border: 1.5pt solid #000; }
+.sheet-ours p { white-space: pre-wrap; }
+.plan-sheet footer { margin-top: 1.2em; padding-top: .4em; border-top: 1px solid #000; color: #000; font-size: .7em; }
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  :root:has(> body > .plan-sheet) { color-scheme: light; }
+  :root:has(> body > .plan-sheet), body:has(> .plan-sheet) { background: #fff; }
+  body:has(> .plan-sheet) > :not(.plan-sheet) { display: none; }
+  .plan-sheet { position: static; visibility: visible; }
+}

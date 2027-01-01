@@ -1,6 +1,6 @@
 import {
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type Playbook, PLAYBOOK_FORMAT, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
-  type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlanDraft, type PlanDrafts, type PlanLine, type Playbook, PLAYBOOK_FORMAT, PLAYER_PLAN_FORMAT, type PlayerPlanFile, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
+  type Report, type Side, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
 } from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
@@ -78,7 +78,7 @@ export const loadBeaten = (id: string) =>
   readJson<Beaten>(`data/beaten/${encodeURIComponent(id)}.json`, (b) =>
     b.format === BEATEN_FORMAT && b.id === id && Array.isArray(b.tips) && b.tips.every((t) => [t.here, t.elsewhere, t.did, t.ended, t.rules, t.watch].every(Array.isArray)));
 
-const nameOfChoice = (team: string, games: readonly string[]) => [team, ...[...games].sort()].map(encodeURIComponent).join('_');
+export const nameOfChoice = (team: string, games: readonly string[]) => [team, ...[...games].sort()].map(encodeURIComponent).join('_');
 
 /** One team over at least two games. Fails with `missing` if one of them is not imported yet. The server and the demo use the same name. */
 export const loadLineups = (team: string, games: readonly string[]) =>
@@ -94,6 +94,41 @@ export const loadPlaybook = (team: string, games: readonly string[]) =>
     p.format === PLAYBOOK_FORMAT && p.team === team && Array.isArray(p.games) && p.games.length === games.length &&
     [p.sides?.attack, p.sides?.defense].every((s) => Array.isArray(s?.rounds) && Array.isArray(s.utility) && Array.isArray(s.operator?.holders) && !!s.buys) &&
     Array.isArray(p.plans?.groups) && p.plans.groups.every((g) => g.plans.every((one) => [one.rounds, one.plants, one.spots, one.lost, one.siteUnknown, one.faced?.siteUnknown].every(Array.isArray))));
+
+const areLines = (lines: PlanLine[]) =>
+  Array.isArray(lines) && lines.every((l) => typeof l.label === 'string' && typeof l.text === 'string' && Array.isArray(l.rounds) && Number.isFinite(l.t));
+
+const isDraft = (d: PlanDraft | null) => d === null || (typeof d?.key === 'string' && typeof d.accepted === 'boolean' && areLines(d.lines));
+
+/** The lines made by code for one team, over the same games as its playbook. */
+export const loadPlayerPlan = (team: string, games: readonly string[]) =>
+  readJson<PlayerPlanFile>(`data/player-plans/${nameOfChoice(team, games)}.json`, (p) =>
+    p.format === PLAYER_PLAN_FORMAT && p.team === team && typeof p.name === 'string' && Array.isArray(p.games) && p.games.length === games.length &&
+    areLines(p.sides?.attack) && areLines(p.sides.defense));
+
+const draftsPath = (name: string) => `api/ai/player-plans/${name}`;
+
+/** Never sends anything to the AI. `name` is from `nameOfChoice`. */
+export const loadPlanDrafts = (name: string) =>
+  readJson<PlanDrafts>(draftsPath(name), (p) => typeof p.on === 'boolean' && isDraft(p.drafts?.attack) && isDraft(p.drafts.defense));
+
+const ourPlanPath = (team: string, mapFile: string, side: Side) => `api/our-plans/${encodeURIComponent(team)}/${encodeURIComponent(mapFile)}/${side}`;
+
+/** The coach's own text. Empty if nothing was saved. */
+export const loadOurPlan = (team: string, mapFile: string, side: Side) =>
+  readJson<{ text: string }>(ourPlanPath(team, mapFile, side), (p) => typeof p.text === 'string');
+
+/** Null if it was saved, otherwise why not. It finishes even if the page is closed. */
+export async function saveOurPlan(team: string, mapFile: string, side: Side, text: string): Promise<string | null> {
+  try {
+    const answer = await fetch(ourPlanPath(team, mapFile, side), { method: 'PUT', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+    const value = await answer.json().catch(() => null);
+    if (answer.ok && typeof value?.text === 'string') return null;
+    return typeof value?.problem === 'string' ? value.problem : 'CloudVision could not save this. Restart it, then try again.';
+  } catch {
+    return GONE;
+  }
+}
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 
@@ -168,6 +203,16 @@ export async function testAi(draft: AiDraft): Promise<TestRun> {
   const test = await askAi<AiTest>('api/ai/test', 'POST', (t) => Array.isArray(t.text?.lines), draft);
   return 'text' in test ? { test } : test;
 }
+
+/** Ask the AI for a draft. */
+export const writePlanDraft = (name: string, side: Side) =>
+  askAi<{ draft: PlanDraft | null; problem: string | null }>(`${draftsPath(name)}/${side}`, 'POST', (a) => isDraft(a.draft));
+
+export const acceptPlanDraft = (name: string, side: Side, key: string) =>
+  askAi<{ draft: PlanDraft }>(`${draftsPath(name)}/${side}/${encodeURIComponent(key)}`, 'PUT', (a) => !!a.draft && isDraft(a.draft));
+
+/** Back to the lines made by code. */
+export const dropPlanDraft = (name: string, side: Side) => askAi<{ draft: null }>(`${draftsPath(name)}/${side}`, 'DELETE', (a) => a.draft === null);
 
 const importPath = (id: string) => `api/games/${encodeURIComponent(id)}/import`;
 

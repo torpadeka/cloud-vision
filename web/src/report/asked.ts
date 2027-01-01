@@ -9,6 +9,8 @@ export interface Asked {
   map?: string;
   side?: Side;
   plan?: string;
+  /** The page for the players instead of the report. */
+  view?: 'plan';
   /** IDs of the chosen games. Without them, the six latest ones. */
   games?: string[];
 }
@@ -18,7 +20,7 @@ export function readAsked(query: string): Asked {
   const text = (name: string) => from.get(name) || undefined;
   const side = text('side');
   const games = from.getAll('g');
-  return { team: text('team'), map: text('map'), side: side === 'attack' || side === 'defense' ? side : undefined, plan: text('plan'), games: games.length ? games : undefined };
+  return { team: text('team'), map: text('map'), side: side === 'attack' || side === 'defense' ? side : undefined, plan: text('plan'), view: text('view') === 'plan' ? 'plan' : undefined, games: games.length ? games : undefined };
 }
 
 export function writeAsked({ games = [], ...rest }: Asked): string {
