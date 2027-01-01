@@ -9,19 +9,18 @@
 - [ ] 1.7 Turn on Standard Protection, and check that the address of an older deployment asks for a login
 - [ ] 1.8 Check the access code in a function, with one firewall rule that limits tries (#49)
 - [ ] 1.9 Add live AI with its limits and a $10 spending cap (#51)
-- [ ] 1.10 Open real matches in the browser, with the end date, the switch and the backup message (#50). Needs the organizers' yes to public map shapes (#2)
-- [ ] 1.11 Put the map files online if the organizers allow it, and nothing made from a single real match (#52)
+- [ ] 1.10 Open real matches in the browser, with the end date, the switch and the backup message (#50). Needs the map files from #52
+- [ ] 1.11 Publish only map files without match content and remove them if the organizers object (#2, #52)
 - [ ] 1.12 Just before submitting, leave out whatever of 1.8 to 1.11 doesn't work
 
 ## 2. Repo
 
-- [ ] 2.1 Agree on the license and add `LICENSE`
+- [x] 2.1 Agree on the license and add `LICENSE`
 - [ ] 2.2 Write `check-submission`, including the search through the git history
 - [ ] 2.3 Write the README: what it is, screenshots, quick start, GRID data steps, optional AI setup, limits, credits
 - [ ] 2.4 Write `docs/method.md`: import, maps, plans, landings, tips and all test results
 - [ ] 2.5 Check `.idea` for personal paths and settings, then commit the shared part
-- [ ] 2.6 Check Riot's current text for fan projects, ask Riot if the official minimaps may be in the public demo and the video, and add the notice it asks for. Without a clear yes from Riot, both use our own drawing
-- [ ] 2.7 Riot's VALORANT page asks to register every product that serves players, and lists "scouting" among uses it won't approve. Ask whether that also covers GRID data from pro matches
+- [x] 2.6 Check Riot's current text for fan projects and add the notices it asks for. The public demo and the video use our own drawing, not the official minimaps
 
 ## 3. Try it as a stranger
 

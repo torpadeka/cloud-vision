@@ -113,6 +113,15 @@ The system SHALL show many rounds at the same moment on one map, for any list of
 - **WHEN** a coach opens ten rounds together and stops at 10 s
 - **THEN** all players from those rounds are shown, and clicking a dot opens its round
 
+#### Scenario: Compare matches on the same map
+- **WHEN** the rounds come from different matches on the same version of a map
+- **THEN** they share the clock and each dot opens the match and round it came from
+- **AND** the coach can preview any one round from the list at that same time
+
+#### Scenario: Match with a different map version
+- **WHEN** the link includes rounds played on different versions of a map
+- **THEN** the page explains that the rounds must be from the same version
+
 #### Scenario: Speed
 - **WHEN** 20 rounds are shown together on a normal laptop
 - **THEN** playback stays at 30 frames per second or more
@@ -127,6 +136,22 @@ Any count shown in the app MUST be able to open the exact rounds behind it, and 
 #### Scenario: Reload
 - **WHEN** the page is reloaded
 - **THEN** the same round and time are shown
+
+#### Scenario: Copy a comparison link
+- **WHEN** a coach copies the address of a comparison and opens it again
+- **THEN** the same round list opens at the saved time
+
+#### Scenario: Go through the list
+- **WHEN** a coach opens a round from a list and goes to the next round
+- **THEN** the next round of that list opens at the same moment, also from another match, until the list ends
+
+#### Scenario: One player in many rounds
+- **WHEN** the coach chooses a player or a team in a comparison
+- **THEN** only they are shown in all rounds, and a round opened from there keeps the choice
+
+#### Scenario: Round that can't be opened
+- **WHEN** a list has rounds that can't be opened on this computer
+- **THEN** the others are shown, the page says how many are missing, and going through the list skips them
 
 ### Requirement: Usable without color and motion
 Teams MUST differ in shape as well as color, every player MUST have a letter, and nothing SHALL play by itself when the computer asks for reduced motion.

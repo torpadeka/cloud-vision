@@ -3,19 +3,23 @@
 from __future__ import annotations
 
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
+from .analysis import operator, plans, players, utility
 from .analysis.site_meter import FORMAT as SITE_FORMAT
+from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
 from .importer.build import FORMAT, ImportFailed, import_map
 from .maps import minimaps
 from .maps.file import FORMAT as MAP_FORMAT
+from .maps.file import load as load_map
 from .maps.flat import FORMAT as DRAWING_FORMAT
+from .maps.versions import file_of
 from .sample import make as sample
 from .settings import Settings
-from .store import Store
+from .store import Store, read_json
 
 
 @dataclass
@@ -34,6 +38,7 @@ class Library:
         self.samples = sample.Progress()
         self._jobs: dict[str, Job] = {}
         self._lock = threading.Lock()
+        self._sampling: threading.Thread | None = None
         self._pool = ThreadPoolExecutor(2, thread_name_prefix="import")
         self._ready = self.store.games(FORMAT)
         self._catalog = self._read_catalog()
@@ -55,6 +60,32 @@ class Library:
 
     def has_site_chances(self, map_id: str) -> bool:
         return self.store.has_site_chances(map_id, SITE_FORMAT)
+
+    def has_win_chances(self, map_id: str) -> bool:
+        return self.store.has_win_chances(map_id, WIN_FORMAT)
+
+    def players(self, map_id: str) -> dict:
+        """What each player did in this imported match. Counted when asked, so it never gets old."""
+        chances = read_json(self.store.win_chances(map_id)) if self.has_win_chances(map_id) else None
+        return players.count(read_json(self.store.game(map_id)), chances)
+
+    def plans(self, map_id: str) -> dict:
+        """What both teams did early in each round of this imported match. Counted when asked, so a newly built map counts at once."""
+        match = read_json(self.store.game(map_id))
+        map_file = file_of(match["map"], match["date"])
+        return plans.of_match(match, map_file, load_map(self.store, map_file))
+
+    def utility(self, map_id: str) -> dict:
+        """Which utility each player of this imported match used, from where and when. Counted when asked."""
+        match = read_json(self.store.game(map_id))
+        game_map = load_map(self.store, file_of(match["map"], match["date"]))
+        return utility.count(match, game_map.place if game_map else None)
+
+    def operator(self, map_id: str) -> dict:
+        """Who held the Operator in this imported match, where, and how it went. Counted when asked."""
+        match = read_json(self.store.game(map_id))
+        game_map = load_map(self.store, file_of(match["map"], match["date"]))
+        return operator.profile(match, game_map.place if game_map else None)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""
@@ -99,7 +130,21 @@ class Library:
             self._ready |= self.store.games(FORMAT)
             self.samples.finish()
 
-        threading.Thread(target=run, name="samples", daemon=True).start()
+        self._sampling = threading.Thread(target=run, name="samples", daemon=True)
+        self._sampling.start()
+
+    def find_sample_key_rounds(self) -> None:
+        """Work out the key rounds of the made-up matches once those are there. Runs in the background."""
+
+        def run() -> None:
+            if self._sampling:
+                self._sampling.join()
+            try:
+                sample.find_key_rounds(self.settings.samples, self.store)
+            except (OSError, BrokenExecutor) as error:  # the app works without them, and the page says that they are missing
+                print(f"The key rounds of the made-up matches could not be worked out: {error}")
+
+        threading.Thread(target=run, name="sample-key-rounds", daemon=True).start()
 
     def get_minimaps(self) -> None:
         """Fetch Riot's minimaps that are missing, for real matches only. Without them the replay uses our own drawing."""

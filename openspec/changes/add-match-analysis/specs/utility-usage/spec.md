@@ -11,6 +11,10 @@ The system SHALL count utility per team, player, ability, area and part of the r
 - **WHEN** the coach clicks a row
 - **THEN** its throws open on the heatmap, in the replay or in 3D
 
+#### Scenario: A place without a name
+- **WHEN** the map is not built, or the data has no position for a throw
+- **THEN** the row says that the place is unknown
+
 ### Requirement: Utility damage
 The system SHALL show damage dealt by abilities per player, apart from weapon damage.
 

@@ -18,6 +18,10 @@ The system SHALL show the Operator player's position at 10 s and at each Operato
 - **WHEN** a coach opens the holding spots
 - **THEN** each spot shows its number of rounds and opens them
 
+#### Scenario: Picked up during the round
+- **WHEN** a player picks up an Operator and kills with it
+- **THEN** the kill is among the Operator kills, but the round doesn't count as started with one
+
 ### Requirement: Opening duels with the Operator
 The system SHALL count opening duels won and lost by the Operator player, and what killed them.
 

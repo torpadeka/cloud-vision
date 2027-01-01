@@ -42,8 +42,8 @@ From the data license and its README:
 **The code is a fence, not a safe, for real matches.** The importer is open source and Cloud9's repo is public, so someone skilled could do the same without us. The code makes sure that *our site* shows real matches only to people who may see them. For live AI it is a real lock, because the function checks it before it uses the key.
 
 **When real matches and live AI are allowed**:
-- Real matches: only with the code, only until judging ends, and only after the made-up demo is online and the organizers allowed public map shapes.
-- Live AI: a main reason for the code. It works for made-up matches too, so it doesn't wait for the map permission. Only with the code, a fixed model and instructions, a request limit, and a hard spending cap on the key: $10 in total for now, on an OpenRouter key used only for the site. The function gets counted facts, never match files, and neither stores nor logs them.
+- Real matches: only with the code, only until judging ends, and only after the made-up demo is online and the map files are available.
+- Live AI: a main reason for the code. It works for made-up matches too, even if the real maps are unavailable. Only with the code, a fixed model and instructions, a request limit, and a hard spending cap on the key: $10 in total for now, on an OpenRouter key used only for the site. The function gets counted facts, never match files, and neither stores nor logs them.
 - Each has its own switch. Real matches also have an end date, 3 February 2027 at 15:00 PT (4 February, 06:00 WIB), when judging ends. They switch off even if everyone forgets.
 - A changed setting reaches Vercel only with the next deployment, and older deployments keep the old values. So Standard Protection stays on, which closes the older addresses, and every change of a code or switch is followed by a new deployment.
 
@@ -53,9 +53,9 @@ From the data license and its README:
 - *No user accounts.* Everyone with access may see the same things, so one code is enough. Accounts would also make us store personal data.
 - *No Next.js.* The React page already runs as plain files, here and on localhost. Next.js would mean a rewrite for pages that need no server.
 
-**Results from a PC: map files only**. Map files hold no match content, and go online only if the organizers allow public map shapes. The site meter's file for a match names the match and the site of every plant, so it *is* match content and stays on the PC. The same goes for win chances per round. The site says that they are missing. Alternative: serve them behind the code. 4(b) lets us show results to judges, but these files would be match data on a website, which 3(a) and our own first rule forbid. It would need Cloud9's written permission.
+**Results from a PC: map files only**. Map files hold no match content, and the team decided to publish them under the plan in #2. The site meter's file for a match names the match and the site of every plant, so it *is* match content and stays on the PC. The same goes for win chances per round. The site says that they are missing. Alternative: serve them behind the code. 4(b) lets us show results to judges, but these files would be match data on a website, which 3(a) and our own first rule forbid. It would need Cloud9's written permission.
 
-**Real matches on the site need the map permission**. Riot's minimaps can't be on the site without Riot's yes, and our own drawing of a real map waits for the organizers' answer (#2). Without either, the replay would show players on an empty page. So without that answer, the site has only made-up matches, and the code opens only live AI.
+**Real matches need our map drawings.** The team decided to publish its own map shapes without asking the organizers (#2). Riot's minimaps stay local. If the organizers object, remove the real map files and switch the demo to the made-up map. The access code still opens live AI for made-up matches.
 
 **GitHub Actions builds, checks and then deploys** with `vercel deploy --prebuilt`. The search for match data and keys runs on the exact files that go online, and a hit stops the deployment. Alternative: let Vercel build from the repo. Its docs don't mention uv, and the files would be checked on a different machine than ours. The Vercel project belongs to `torpadeka`, who also owns the repo. The free Hobby plan allows personal and non-commercial use only.
 
@@ -69,7 +69,7 @@ From the data license and its README:
 
 **The video shows the app with real matches.** The data README says that screenshots and charts may be public. The video never shows raw files, folders or keys. The demo site shows real matches only with the access code.
 
-**Our code gets the MIT license,** if the team agrees. It is short and widely known. The README says that it doesn't cover match data or game names.
+**Our code gets the MIT license.** The team agreed on 1 January 2027. It is short and widely known. The README says that it doesn't cover match data, map shapes built from it or game names.
 
 **Proof of JetBrains tools:** the shared part of `.idea`, the run configurations in `.run/`, HTTP request files for the local server, and `docs/build-log.md` with what was done where.
 
@@ -129,6 +129,4 @@ The largest download was 4.17 MiB, and the WebAssembly heap reached 104 MiB. Wit
 
 ## Open Questions
 
-- Is the MIT license fine for everyone on the team?
-- Do the organizers agree that map shapes may be public? The license text points to yes. Ask once before publishing.
-- Team size and country limits are in the Official Rules tab. Has someone checked them?
+- None. On 1 January 2027 we decided to publish map shapes without asking the organizers, and confirmed that everyone on the team meets the entry conditions. See `docs/rules-check.md`.

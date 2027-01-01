@@ -27,6 +27,12 @@ export function NavBar({ route, settings }: { route: Route; /** Only with the se
           </Page>
         </>
       )}
+      {route.page === 'rounds' && (
+        <>
+          <i />
+          <span aria-current="page">Compare rounds</span>
+        </>
+      )}
       {settings && (
         <>
           <i />

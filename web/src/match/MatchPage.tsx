@@ -1,27 +1,35 @@
 import type { Catalog, Game, Match, Report, Series, Status } from '../data/types';
 import { useMatch } from '../data/useMatch';
-import { day, mapName } from '../data/words';
+import { count, day, mapName } from '../data/words';
 import { Replay } from '../replay/Replay';
 import { Sign } from '../replay/Teams';
 import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
-import { TO_MATCHES, toMatch, toRound } from '../ui/route';
+import { TO_MATCHES, toMatch, toRound, toRounds } from '../ui/route';
+import { comesSoon, KeyRounds } from './KeyRounds';
 import { MapTabs } from './MapTabs';
+import { Operator } from './Operator';
+import { Plans } from './Plans';
+import { Players } from './Players';
 import { RoundStrip } from './RoundStrip';
 import { RoundTable } from './RoundTable';
+import { UtilityUse } from './UtilityUse';
+import { useWinChances } from './useWinChances';
 
 interface Props {
   id: string;
   /** The round to show in the replay, or null for the page of the match. */
   round: number | null;
+  /** The rounds it was opened with, see `readList`, or empty. */
+  list: string;
   catalog: Catalog;
   status: Status | null;
   onImported: () => void;
 }
 
-export function MatchPage({ id, round, catalog, status, onImported }: Props) {
+export function MatchPage({ id, round, list, catalog, status, onImported }: Props) {
   const series = catalog.series.find((s) => s.games.some((g) => g.id === id));
   const game = series?.games.find((g) => g.id === id);
-  if (series && game) return <Opened key={id} series={series} game={game} round={round} canImport={!!status} onImported={onImported} />;
+  if (series && game) return <Opened key={id} series={series} game={game} round={round} list={list} canImport={!!status} onImported={onImported} />;
   return (
     <Message title="This match is not in the list" action={<a className="go" href={TO_MATCHES}>Show all matches</a>}>
       The link may be old, or its match data is missing on this computer.
@@ -36,7 +44,7 @@ function result({ teams }: Series, { score }: Game): string {
   return score[0] > score[1] ? `${one} beat ${two}` : `${two} beat ${one}`;
 }
 
-function Opened({ series, game, round, canImport, onImported }: { series: Series; game: Game; round: number | null; canImport: boolean; onImported: () => void }) {
+function Opened({ series, game, round, list, canImport, onImported }: { series: Series; game: Game; round: number | null; list: string; canImport: boolean; onImported: () => void }) {
   const { state, importAgain } = useMatch(game.id, canImport && !game.whyNot, onImported);
   const name = `${series.teams.map((t) => t.name).join(' vs ')} on ${mapName(game.map)}`;
   const again = canImport && (
@@ -47,7 +55,7 @@ function Opened({ series, game, round, canImport, onImported }: { series: Series
   const order = series.teams.map((t) => t.id);
   // In the replay, the other map opens in the replay too.
   const tabs = series.games.length > 1 && <MapTabs series={series} open={game.id} canImport={canImport} to={round === null ? toMatch : (id) => toRound(id, 1)} />;
-  if (state.step === 'ready' && round !== null) return <Replay match={state.match} mapFile={game.mapFile} n={round} order={order} canBuild={canImport} tabs={tabs} />;
+  if (state.step === 'ready' && round !== null) return <Replay match={state.match} mapFile={game.mapFile} n={round} order={order} canBuild={canImport} tabs={tabs} list={list} />;
   const [one, two] = series.teams;
   return (
     <>
@@ -91,12 +99,13 @@ function Opened({ series, game, round, canImport, onImported }: { series: Series
           {game.whyNot ?? 'This page only holds the matches that were saved with it.'}
         </Message>
       )}
-      {state.step === 'ready' && <Review match={state.match} report={state.report} order={order} />}
+      {state.step === 'ready' && <Review match={state.match} mapFile={game.mapFile} report={state.report} order={order} hasServer={canImport} />}
     </>
   );
 }
 
-function Review({ match, report, order }: { match: Match; report: Report | null; order: string[] }) {
+function Review({ match, mapFile, report, order, hasServer }: { match: Match; mapFile: string; report: Report | null; order: string[]; hasServer: boolean }) {
+  const chances = useWinChances(match.id, comesSoon(match, hasServer));
   return (
     <>
       <section>
@@ -106,12 +115,32 @@ function Review({ match, report, order }: { match: Match; report: Report | null;
             Watch the rounds
           </a>
         </div>
+        {match.rounds.length > 1 && (
+          <p>
+            <a href={toRounds(match.rounds.map((round) => round.id))}>Open {count(match.rounds.length, 'round')} together</a>
+            {order.map((team) => {
+              // A team plays differently on each side, so habits show better on one of them.
+              const attacks = match.rounds.filter((r) => r.teams[team]?.side === 'attack');
+              if (!attacks.length) return null;
+              return (
+                <span key={team}>
+                  , <a href={toRounds(attacks.map((r) => r.id))}>{attacks.length} with {match.teams.find((t) => t.id === team)?.name} on attack</a>
+                </span>
+              );
+            })}
+          </p>
+        )}
         <RoundStrip match={match} order={order} />
         <details>
           <summary>Sides, round types and times</summary>
           <RoundTable match={match} order={order} />
         </details>
       </section>
+      <KeyRounds match={match} order={order} chances={chances} hasServer={hasServer} />
+      <Players match={match} order={order} chances={chances} />
+      <Operator match={match} mapFile={mapFile} order={order} />
+      <Plans match={match} order={order} />
+      <UtilityUse match={match} order={order} />
       {report && <Missing report={report} />}
     </>
   );
