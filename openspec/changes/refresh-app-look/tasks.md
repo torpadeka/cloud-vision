@@ -24,7 +24,7 @@
 - [ ] 3.1 Lay out the map, side panel and playback bar for 1440, 1280 and phone widths
 - [ ] 3.2 Build the lifelines and the slim bar, with tests that no name covers a cross in any made-up round, that revives are shown on both bars, and that both can be read with the keyboard only
 - [ ] 3.3 Build the Events and Players tabs, with "Show utility" and the loadout bar
-- [ ] 3.4 Show Scouting on the flat map, with a test that no mark leaves the floor, covers another or moves more than 4 m, and that a crowd without room becomes a group
+- [x] 3.4 Show Scouting on the flat map, with a test that no mark leaves the floor, covers another or moves more than 4 m, and that a crowd without room becomes a group
 
 ## 4. Check
 

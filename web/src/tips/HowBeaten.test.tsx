@@ -25,7 +25,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function ask(found: Beaten | null, more: { plan?: string; ownChoice?: boolean; onOpen?: () => void } = {}) {
+async function ask(found: Beaten | null, more: { plan?: string; ownChoice?: boolean; latest?: boolean; onOpen?: () => void } = {}) {
   const { answer, asked } = serve(found ? { 'data/beaten/s1-1.json': found } : {});
   vi.stubGlobal('fetch', vi.fn(answer));
   render(<HowBeaten game="s1-1" team="1" side="attack" buy="gun" plan="Group up toward A" {...more} />);
@@ -132,4 +132,11 @@ it('keeps its keys away from the replay behind it', async () => {
   fireEvent.keyDown(within(box).getByRole('button', { name: 'Close' }), { key: 'ArrowRight' });
   expect(replay).not.toHaveBeenCalled();
   window.removeEventListener('keydown', replay);
+});
+
+it('speaks of their latest games where no match is open', async () => {
+  const text = (await ask(file(tip()), { latest: true, ownChoice: true })).textContent;
+  expect(text).toContain('This counts their latest games on this map, six at most, not the games chosen on this page.');
+  expect(text).toMatch(/eaten in the latest game/);
+  expect(text).not.toMatch(/open match|this match/);
 });

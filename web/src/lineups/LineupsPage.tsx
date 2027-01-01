@@ -7,7 +7,8 @@ import { letters } from '../replay/letters';
 import { RIOT_NOTICE } from '../replay/MapBack';
 import { useFlatMap } from '../replay/useFlatMap';
 import { Choice, MadeUpLabel, Message, ProgressBar } from '../ui/parts';
-import { replaceAddress, TO_MATCHES, toLineups, toMatch, toRound, toRounds } from '../ui/route';
+import { replaceAddress, TO_MATCHES, toLineups, toMatch, toRound, toRounds, toScouting } from '../ui/route';
+import { writeAsked as writeReport } from '../report/asked';
 import { type Asked, gamesOf, type Played, readAsked, usualGames, writeAsked } from './asked';
 import { LineupMap } from './LineupMap';
 import { PlanSigns } from './PlanSigns';
@@ -59,6 +60,7 @@ function Opened({ series, game, query, catalog, canImport, onImported }: Omit<Pr
           {/* Another team has other players and games. Only the side stays. */}
           <Choice label="Team" options={series.teams.map((t) => ({ value: t.id, label: t.name }))} value={team.id} onChange={(id) => replaceAddress(toLineups(game.id, writeAsked({ team: id, side: asked.side })))} />
           {series.games.length > 1 && <MapTabs series={series} open={game.id} canImport={canImport} to={(id) => toLineups(id, writeAsked({ team: team.id, side: asked.side }))} />}
+          <a className="to-report" href={toScouting(writeReport({ team: team.id, map: game.mapFile, side: asked.side, games: chosen.length >= 2 ? chosen.map((played) => played.game.id) : undefined }))}>Scouting report of these games</a>
         </div>
       </header>
 
@@ -103,7 +105,17 @@ function scoreOf({ series, game }: Played, team: string): string {
   return (series.teams[0]?.id === team ? game.score : [...game.score].reverse()).join(':');
 }
 
-function Games({ all, chosen, usual, team, onChoose }: { all: Played[]; chosen: Played[]; usual: string[]; team: string; onChoose: (games: string[] | undefined) => void }) {
+interface GamesProps {
+  all: Played[];
+  chosen: Played[];
+  usual: string[];
+  team: string;
+  /** Who played for the team, by game ID. Only known for games that were read. */
+  players?: Record<string, string>;
+  onChoose: (games: string[] | undefined) => void;
+}
+
+export function Games({ all, chosen, usual, team, players = {}, onChoose }: GamesProps) {
   const ids = chosen.map(({ game }) => game.id);
   const toggle = (id: string) => {
     // The address needs at least one game, because none means the usual ones.
@@ -118,7 +130,8 @@ function Games({ all, chosen, usual, team, onChoose }: { all: Played[]; chosen: 
         {all.map((played) => (
           <label key={played.game.id}>
             <input type="checkbox" checked={ids.includes(played.game.id)} disabled={ids.length === 1 && ids.includes(played.game.id)} onChange={() => toggle(played.game.id)} />
-            <span>{day(played.series.date)}, {rival(played, team)}</span> <b>{scoreOf(played, team)}</b>
+            <span>{day(played.series.date)}, {rival(played, team)}</span> <b>{scoreOf(played, team)}</b>{' '}
+            {players[played.game.id] && <small>{players[played.game.id]}</small>}
           </label>
         ))}
         <p className="hint">Every count on this page uses only these games.</p>
@@ -249,7 +262,7 @@ function Filter({ label, every, value, options, onChange }: { label: string; eve
   );
 }
 
-const splitRound = (id: string) => {
+export const splitRound = (id: string) => {
   const at = id.lastIndexOf(':');
   return { game: id.slice(0, at), n: Number(id.slice(at + 1)) };
 };

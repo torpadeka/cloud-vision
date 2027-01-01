@@ -371,6 +371,70 @@ export interface Lineups {
 
 export type PlanWithSigns = Omit<PlanGroup, 'plans'> & { plans: (PlanGroup['plans'][number] & { /** Three at most. */ signs: EarlySign[] })[] };
 
+export const PLAYBOOK_FORMAT = 1;
+
+/** What one team did over several games on one version of a map, from `/data/playbooks`. Every list of text is round IDs. */
+export interface Playbook {
+  format: number;
+  team: string;
+  hasPlaces: boolean;
+  /** Oldest first. */
+  games: { id: string; /** Of this team. */ players: { id: string; name: string; agent: string }[] }[];
+  sides: Record<Side, PlaybookSide>;
+  /** Plans in gun rounds only. `why` says why there are none on this map. */
+  plans: { why: string | null; groups: PlaybookPlans[] };
+}
+
+export interface PlaybookSide {
+  rounds: string[];
+  won: string[];
+  buys: Record<Buy, { rounds: string[]; won: string[] }>;
+  /** The ten that were used in the most rounds. `of` is how many rounds the player was in, `t` the middle of all times. */
+  utility: { player: string; ability: string | null; place: string | null; part: UtilityRow['part']; rounds: string[]; of: number; t: number }[];
+  operator: {
+    holders: { player: string; rounds: string[]; won: string[] }[];
+    /** At 10 seconds. */
+    spots: { player: string; place: string | null; rounds: string[] }[];
+    /** Opening duels of the Operator player. */
+    won: { round: string; t: number; player: string }[];
+    lost: { round: string; t: number; player: string }[];
+  };
+}
+
+export interface PlaybookPlans {
+  side: Side;
+  rounds: number;
+  /** Gun rounds on this side of the teams they faced, in the same games. */
+  facedRounds: number;
+  /** The one used most comes first. */
+  plans: (PlanRounds & {
+    name: string;
+    lost: { reason: EndReason; rounds: string[] }[];
+    /** Where each player stood at 10 seconds, the spot with the most rounds first. */
+    spots: PlaybookSpot[];
+    /** The same plan of the teams they faced. */
+    faced: PlanRounds;
+  })[];
+}
+
+export interface PlanRounds {
+  rounds: string[];
+  won: string[];
+  /** `t` is the middle of the times. */
+  plants: { site: string; rounds: string[]; t: number }[];
+  noPlant: string[];
+  /** Planted, but the data doesn't say where. */
+  siteUnknown: string[];
+  /** Planted on another site than the one they grouped up toward. Null for a plan that names no site that clearly. */
+  elsewhere: string[] | null;
+}
+
+export interface PlaybookSpot {
+  player: string;
+  pos: Spot;
+  rounds: string[];
+}
+
 /** A lineup that the same plan often followed. See src/cloudvision/analysis/signs.py. */
 export interface EarlySign {
   player: string;

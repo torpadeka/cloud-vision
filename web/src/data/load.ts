@@ -1,5 +1,5 @@
 import {
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type Playbook, PLAYBOOK_FORMAT, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
   type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
 } from './types';
 
@@ -78,13 +78,22 @@ export const loadBeaten = (id: string) =>
   readJson<Beaten>(`data/beaten/${encodeURIComponent(id)}.json`, (b) =>
     b.format === BEATEN_FORMAT && b.id === id && Array.isArray(b.tips) && b.tips.every((t) => [t.here, t.elsewhere, t.did, t.ended, t.rules, t.watch].every(Array.isArray)));
 
+const nameOfChoice = (team: string, games: readonly string[]) => [team, ...[...games].sort()].map(encodeURIComponent).join('_');
+
 /** One team over at least two games. Fails with `missing` if one of them is not imported yet. The server and the demo use the same name. */
 export const loadLineups = (team: string, games: readonly string[]) =>
-  readJson<Lineups>(`data/lineups/${[team, ...[...games].sort()].map(encodeURIComponent).join('_')}.json`, (l) =>
+  readJson<Lineups>(`data/lineups/${nameOfChoice(team, games)}.json`, (l) =>
     l.format === LINEUPS_FORMAT && l.team === team && Array.isArray(l.games) && l.games.length === games.length && !!l.players &&
     Array.isArray(l.rounds?.attack) && Array.isArray(l.rounds.defense) && Array.isArray(l.abilities) &&
     l.abilities.every((a) => [a.used, a.repeated, a.spots].every(Array.isArray) && a.spots.every((s) => Array.isArray(s.throws) && s.throws.length > 0)) &&
     Array.isArray(l.plans?.groups) && l.plans.groups.every((g) => g.plans.every((p) => Array.isArray(p.signs))));
+
+/** The scouting report of one team, over the same games as its lineups. */
+export const loadPlaybook = (team: string, games: readonly string[]) =>
+  readJson<Playbook>(`data/playbooks/${nameOfChoice(team, games)}.json`, (p) =>
+    p.format === PLAYBOOK_FORMAT && p.team === team && Array.isArray(p.games) && p.games.length === games.length &&
+    [p.sides?.attack, p.sides?.defense].every((s) => Array.isArray(s?.rounds) && Array.isArray(s.utility) && Array.isArray(s.operator?.holders) && !!s.buys) &&
+    Array.isArray(p.plans?.groups) && p.plans.groups.every((g) => g.plans.every((one) => [one.rounds, one.plants, one.spots, one.lost, one.siteUnknown, one.faced?.siteUnknown].every(Array.isArray))));
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 

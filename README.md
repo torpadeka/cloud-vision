@@ -118,9 +118,20 @@ Below the map, **Plans and their early signs** shows what the team did in gun ro
 
 Games that were never opened are imported first. In the demo without a server, every choice of made-up games is saved as a file.
 
+## Scouting an opponent
+
+**Scouting** in the bar builds a report about any team on any map, from their six latest games there. Choose other games next to the map, and every number changes with them. The list shows the date, the opponent and the score of each game, and who played once it was read. The report is in the address, so a link opens the same one again.
+
+- **Plans:** the map shows where the players stood 10 seconds into the gun rounds of a plan. Below it is how often they did it and won, where and when the spike was planted, how they lost, and the early signs. Next to every count is the same plan of the teams they faced in these games, so you can see what is special about this team.
+- **Everything else:** rounds by type, the most repeated lineups, the most used utility, and the Operator. Maps without plans have these too, and the page says why the plans are missing.
+
+On the map, a letter is a player and the number behind it is how many rounds they were there. Marks in a crowd are moved by up to 4 m so that all of them can be read, and if that isn't enough they become one mark with the number of players.
+
+A report says what a team did in these games, never what it will do. What changed in the latest game, the lost rounds, similar rounds of other teams and the one-page player plan are not in it yet.
+
 ## How a plan was beaten
 
-Every named plan has the button **How was this beaten?**: in the summary of a match, next to the early signs on the Lineups page, and in the replay under the players. It lists the rounds in which the plan was beaten, this match first, and up to four to watch. They open at 10 seconds.
+Every named plan has the button **How was this beaten?**: in the summary of a match, next to the early signs on the Lineups page, in a scouting report, and in the replay under the players. It lists the rounds in which the plan was beaten, this match first, and up to four to watch. They open at 10 seconds.
 
 Below that is what the other team did in those rounds, and apart from it how the rounds ended. Every line has two counts: when the plan was beaten, and when it worked. They need at least 6 beaten rounds from 2 games. If the team has too few, they come from other teams with the same plan on that map, and the panel says so. If those are too few as well, there is no clear answer, only the rounds.
 

@@ -15,7 +15,7 @@ const SIDES = [
   { side: 'attack', title: 'On attack' },
   { side: 'defense', title: 'On defense' },
 ] as const;
-const PART: Record<UtilityRow['part'], string> = {
+export const PART: Record<UtilityRow['part'], string> = {
   before: 'before the round',
   early: 'in the first 20 seconds',
   later: 'after 20 seconds',
