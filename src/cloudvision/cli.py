@@ -70,6 +70,8 @@ def _parser() -> argparse.ArgumentParser:
     made_up = commands.add_parser("samples", help="create the made-up matches")
     made_up.add_argument("--again", action="store_true", help="also if they are already there")
     made_up.set_defaults(run=_samples)
+
+    commands.add_parser("save-demo", help="save the app with the made-up matches as plain files, for a web server without Python").set_defaults(run=_save_demo, again=False)
     return parser
 
 
@@ -321,6 +323,21 @@ def _samples(args) -> int:
         make.find_key_rounds(settings.samples, Store(settings.data), args.again)
     print(progress.problem or f"The made-up matches are ready ({time.perf_counter() - began:.0f} s).")
     return 1 if progress.problem else 0
+
+
+def _save_demo(args) -> int:
+    from . import demo
+
+    if _samples(args):
+        return 1
+    settings = settings_module.load()
+    try:
+        matches = demo.save(settings)
+    except demo.NotSaved as error:
+        print(f"{error} Nothing was saved.", file=sys.stderr)
+        return 1
+    print(f"{len(matches)} made-up matches and the app are in {demo.folder_of(settings)}")
+    return 0
 
 
 def _wanted(args, found) -> list:

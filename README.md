@@ -34,6 +34,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision win-chance` | Tests the win chance on all imported matches and saves their rounds to watch |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
+| `uv run cloudvision save-demo` | Saves the app with the made-up matches as plain files, for a web server without Python |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
 
 ## Replay
@@ -71,6 +72,10 @@ On attack rounds, the replay shows which site the attackers' positions point to,
 
 Run `uv run cloudvision site-meter --all` once after `build-map`, and again after adding matches. It takes about a minute. The meter shows only on maps where it beats counting the players near each site, on matches it never learned from. The made-up matches have it from the start.
 
+## Match summary
+
+The page of a match has, in this order: the score with how many rounds ahead each team was, the rounds to watch, the players and the Operator, the economy, what each team kept doing, the most used utility, and what the data is missing. Counts open their rounds or throws. A part that is off says why.
+
 ## Rounds to watch
 
 The page of a match lists the rounds to watch first: the three with the biggest swing in the chance to win, and every round won from under 20%. Each has one line on what happened and opens at that moment.
@@ -82,6 +87,10 @@ Run `uv run cloudvision win-chance` once after importing matches, and again afte
 Below the rounds to watch, a table shows what each player did: round swing, opening duels won and lost, trades, and clutches with their result. Click a column to sort by it, and a number to open its rounds with only that player brought out. A clutch opens at the moment the player was alone.
 
 The numbers describe one match and are never added up to a rating. Round swing needs the win chance from above. The others are there for every imported match.
+
+## Economy
+
+One line per team shows its loadout in every round. Switch to the money left, or to both added up. From a loadout of 10,000, a round counts as a gun round. Point at a round for both teams' numbers, or click it to watch it. Below, a table shows who won when both had a gun round, when only one did, and when both bought low.
 
 ## Plans
 

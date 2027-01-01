@@ -49,6 +49,9 @@ class Library:
     def for_page(self) -> dict:
         return self._catalog.for_page(self._ready)
 
+    def usable_samples(self) -> list[Game]:
+        return self._catalog.usable(made_up=True)
+
     def is_ready(self, map_id: str) -> bool:
         return self.store.has_game(map_id, FORMAT)
 

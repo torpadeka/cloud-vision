@@ -22,8 +22,19 @@
 .ending.bombExploded { fill: currentColor; stroke-width: 1; }
 .ending.bombDefused { stroke-width: 2.8; }
 main > section .strip { width: 100%; padding: 14px 20px; border: 0; border-radius: 18px; background: var(--band); }
+main > section p + .strip { margin-top: 14px; }
 main > section .strip li { flex: 1 1 auto; }
 main > section .strip li a { max-width: none; }
+.with-lead a { grid-template-rows: 156px 26px 26px 18px; }
+.with-lead .rows small { display: block; height: 156px; padding-top: 18px; color: var(--ink2); font-size: .88rem; line-height: 1.35; }
+.strip a > .lead { display: block; align-self: stretch; justify-self: stretch; padding: 20px 0; }
+.lead > span { position: relative; display: block; width: 100%; height: 100%; }
+.lead i { position: absolute; left: 0; width: 100%; height: 1px; border-radius: 0; background: var(--ink2); }
+.lead b { position: absolute; left: 1px; right: 1px; background: currentColor; }
+.lead em { position: absolute; left: 50%; transform: translateX(-50%); color: var(--ink); font-style: normal; font-weight: 600; line-height: 20px; }
+.lead .above { bottom: 100%; }
+.lead .below { top: 100%; }
+.round-table small { display: block; color: var(--ink2); font-size: .88rem; }
 .strip + details { margin-top: 18px; }
 .strip + details summary { width: fit-content; margin-bottom: 10px; cursor: pointer; font-weight: 600; }
 @media (max-width: 800px) {

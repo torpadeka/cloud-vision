@@ -5,6 +5,7 @@ import { Replay } from '../replay/Replay';
 import { Sign } from '../replay/Teams';
 import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
 import { TO_MATCHES, toMatch, toRound, toRounds } from '../ui/route';
+import { Economy } from './Economy';
 import { comesSoon, KeyRounds } from './KeyRounds';
 import { MapTabs } from './MapTabs';
 import { Operator } from './Operator';
@@ -130,7 +131,7 @@ function Review({ match, mapFile, report, order, hasServer }: { match: Match; ma
             })}
           </p>
         )}
-        <RoundStrip match={match} order={order} />
+        <RoundStrip match={match} order={order} lead />
         <details>
           <summary>Sides, round types and times</summary>
           <RoundTable match={match} order={order} />
@@ -139,14 +140,15 @@ function Review({ match, mapFile, report, order, hasServer }: { match: Match; ma
       <KeyRounds match={match} order={order} chances={chances} hasServer={hasServer} />
       <Players match={match} order={order} chances={chances} />
       <Operator match={match} mapFile={mapFile} order={order} />
+      <Economy match={match} order={order} />
       <Plans match={match} order={order} />
       <UtilityUse match={match} order={order} />
-      {report && <Missing report={report} />}
+      {report && <Missing match={match} report={report} />}
     </>
   );
 }
 
-function Missing({ report }: { report: Report }) {
+function Missing({ match, report }: { match: Match; report: Report }) {
   return (
     <section>
       <h2>What the data is missing</h2>
@@ -155,7 +157,19 @@ function Missing({ report }: { report: Report }) {
           {report.gaps.map((g) => (
             <li key={g.text}>
               {g.text}
-              {!!g.rounds.length && <span className="hint"> {g.rounds.length === 1 ? 'Round' : 'Rounds'} {g.rounds.join(', ')}.</span>}
+              {!!g.rounds.length && (
+                <span className="hint">
+                  {' '}
+                  {g.rounds.length === 1 ? 'Round' : 'Rounds'}{' '}
+                  {g.rounds.map((n, i) => (
+                    <span key={n}>
+                      {!!i && ', '}
+                      <a href={toRound(match.id, n)}>{n}</a>
+                    </span>
+                  ))}
+                  .
+                </span>
+              )}
             </li>
           ))}
         </ul>

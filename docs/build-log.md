@@ -190,6 +190,20 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - All 1,327,275 uses of utility before the rounds were decided are counted, and so is all ability damage.
 - Most rows came up in only one or two rounds, so the page shows the first five.
 
+## 1 January 2027: the match summary (issue #20)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- How many rounds ahead each team was, above the round signs, and the economy of both teams.
+- Links on the rounds with missing data.
+- `uv run cloudvision save-demo`, which saves the app with the made-up matches as plain files.
+
+**What the agent's own checks found**
+- Opened every link on the page of one real and one made-up match in Chrome, 1,829 in total. Each one led to the right rounds and time.
+- All 8 made-up matches read the same from plain files as from the app.
+- Pictures showed two mistakes that the tests missed: the bars had no width in new versions of Chrome, and the chart's drawing covered its links. Both are fixed.
+
 ## 1 January 2027: the Operator (issue #17, without 3D)
 
 **Tools:** Claude Code (Claude Opus 5.6). Counted on all 1,983 imported games.

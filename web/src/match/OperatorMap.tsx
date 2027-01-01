@@ -67,6 +67,7 @@ export function OperatorMap({ match, mapFile, order, sides, hasPlaces }: Props) 
       )}
       <p className="hint">
         The number on a mark is its rounds. Nearby positions in one {hasPlaces ? 'named place' : 'part of the map'} share a mark.
+        {!hasPlaces && ' Places have no names until the map is built.'}
         {moment === 'kills' && ' Kills with an Operator that was picked up during the round count too.'}
       </p>
       {flat?.minimap && (
