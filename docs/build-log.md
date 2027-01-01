@@ -164,3 +164,15 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 **What the agent's own checks found**
 - In 274 cases a dead player's own fire killed their killer within 5 seconds. That is no trade, because no teammate did it.
 - 2,062 kills happened after their round was decided. They count for nothing.
+
+## 1 January 2027: what each team kept doing (issue #13)
+
+**Tools:** Claude Code (Claude Opus 5.6). Counted on all 1,983 imported games.
+
+**Built**
+- The plan of both teams in every round, with how often they used it and won. Every count opens its rounds.
+- All ten Haven counts of the six FlyQuest Red games match the prototype, now as a test.
+
+**What the agent's own checks found**
+- The made-up map had no plans, because its 8 matches are too few for the area test. It is now tested on 40 other made-up matches, with the same limits as real maps.
+- In a single match, 68% of a team's plans come up only once or twice. The page marks them.

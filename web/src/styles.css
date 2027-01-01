@@ -138,6 +138,17 @@ thead th { border: 0; font-size: .92rem; color: var(--ink2); font-weight: 600; }
 .players .clutches { min-width: 230px; white-space: normal; }
 .players .clutches small a { display: inline-block; margin-right: 12px; }
 
+/* Plans */
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 48px; margin-bottom: 34px; }
+.plans > * { min-width: 0; }
+.plans h3 { grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; font-size: 1.2rem; font-weight: 600; }
+.plans h4 { margin: 0 0 6px; font-weight: 600; }
+.plans th, .plans td { vertical-align: top; white-space: normal; }
+.plans tbody th { width: 46%; font-weight: 400; }
+.plans td small { display: block; color: var(--ink2); font-size: .88rem; }
+.plans details { margin-top: 10px; }
+.plans summary { cursor: pointer; }
+
 /* Settings and AI text */
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; margin: 0 0 14px; }
 .facts dt { color: var(--ink2); }
@@ -170,6 +181,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .plain small { display: block; color: var(--ink2); font-size: .88rem; }
 
 @media (max-width: 780px) {
+  .plans { grid-template-columns: minmax(0, 1fr); }
   #root { padding: 16px 16px 40px; }
   .top { margin-bottom: 26px; }
   .ai { grid-template-columns: minmax(0, 1fr); }

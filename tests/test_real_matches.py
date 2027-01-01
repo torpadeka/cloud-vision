@@ -5,11 +5,13 @@ The expected numbers were counted by hand and by a separate script for the proto
 
 from collections import Counter
 
+import numpy as np
 import pytest
 
 from cloudvision import catalog, settings
+from cloudvision.analysis import plans
 from cloudvision.importer.build import import_map
-from cloudvision.maps.areas import find_sites, site_of
+from cloudvision.maps.areas import Areas, find_sites, site_of
 from cloudvision.maps.positions import _round
 from cloudvision.store import Store, read_json
 
@@ -55,6 +57,19 @@ def test_lost_rounds_by_plant_site(havens, side, lost):
     sites = find_sites("haven", rounds)
     assert [s.name for s in sites] == ["A", "B", "C"]
     assert Counter(site_of(sites, r.plant) for r in rounds if r.teams[side] == FLYQUEST_RED and r.winner != FLYQUEST_RED) == lost
+
+
+@pytest.mark.parametrize(("side", "expected"), [
+    ("attack", {"Group up toward A": (19, 11), "Spread out": (17, 9), "Group up toward C": (10, 4), "Lean C": (6, 2), "Lean A": (5, 2)}),
+    ("defense", {"Balanced": (17, 10), "One floating": (14, 12), "Other shapes": (14, 10), "Heavy C": (10, 5), "Heavy A": (8, 6)}),
+])
+def test_plans_in_gun_rounds(havens, side, expected):
+    # Haven's areas are drawn by hand, so they need no map file.
+    areas = Areas("haven", [], (0, 0), np.zeros((0, 1, 1)), np.zeros((1, 1)))
+    counted = plans.count(one for m in havens[0] for one in plans.read_match(m, "haven", areas))
+    [group] = [g for g in counted if (g["team"], g["side"], g["buy"]) == (FLYQUEST_RED, side, "gun")]
+    assert {p["name"]: (len(p["rounds"]), len(p["won"])) for p in group["plans"]} == expected
+    assert group["rounds"] == sum(n for n, _ in expected.values())
 
 
 def test_every_round_can_be_replayed(havens):

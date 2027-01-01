@@ -1,8 +1,8 @@
 ## 1. Plans
 
-- [ ] 1.1 Name plans on Haven with the rules from section 14.5, with a test for every rule
-- [ ] 1.2 Name plans on other maps from the learned areas
-- [ ] 1.3 Count plans per side and round type, and compare with section 14.6
+- [x] 1.1 Name plans on Haven with the rules from section 14.5, with a test for every rule
+- [x] 1.2 Name plans on other maps from the learned areas
+- [x] 1.3 Count plans per side and round type, and compare with section 14.6
 
 ## 2. Utility
 
@@ -47,7 +47,7 @@
 
 ## 8. Check
 
-- [ ] 8.1 Confirm all ten Haven plan counts match section 14.6
+- [x] 8.1 Confirm all ten Haven plan counts match section 14.6
 - [x] 8.2 Confirm the win-chance check passes on every map with at least 50 games
 - [ ] 8.3 Click every number on one match page and confirm it opens the right rounds
 - [ ] 8.4 Turn off AI and confirm the page is complete

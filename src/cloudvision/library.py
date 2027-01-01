@@ -7,14 +7,16 @@ from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
-from .analysis import players
+from .analysis import plans, players
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
 from .importer.build import FORMAT, ImportFailed, import_map
 from .maps import minimaps
 from .maps.file import FORMAT as MAP_FORMAT
+from .maps.file import load as load_map
 from .maps.flat import FORMAT as DRAWING_FORMAT
+from .maps.versions import file_of
 from .sample import make as sample
 from .settings import Settings
 from .store import Store, read_json
@@ -66,6 +68,12 @@ class Library:
         """What each player did in this imported match. Counted when asked, so it never gets old."""
         chances = read_json(self.store.win_chances(map_id)) if self.has_win_chances(map_id) else None
         return players.count(read_json(self.store.game(map_id)), chances)
+
+    def plans(self, map_id: str) -> dict:
+        """What both teams did early in each round of this imported match. Counted when asked, so a newly built map counts at once."""
+        match = read_json(self.store.game(map_id))
+        map_file = file_of(match["map"], match["date"])
+        return plans.of_match(match, map_file, load_map(self.store, map_file))
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""

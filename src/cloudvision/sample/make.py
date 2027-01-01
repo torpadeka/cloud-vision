@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import Executor, ProcessPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from itertools import combinations
@@ -18,6 +18,7 @@ from ..importer.bulk import import_many
 from ..maps.build import build_maps
 from ..maps.file import FORMAT as MAP_FORMAT
 from ..maps.flat import FORMAT as DRAWING_FORMAT
+from ..maps.positions import Round, only_rounds
 from ..store import Store, read_json, write_json
 from .arena import foundry
 from .extra import play_extra
@@ -30,7 +31,7 @@ MADE_UP = "made-up"
 """The name of the win chance's test on made-up matches."""
 FIRST_DAY = datetime(2026, 11, 20, 17, 0, tzinfo=UTC)
 PRACTICE = 40
-"""Matches only the site meter sees. Eight are too few to test it. Fixed ahead: don't change it to get a result."""
+"""Matches that only test the map's areas and the site meter. Eight are too few for that. Fixed ahead: don't change it to get a result."""
 
 
 @dataclass(frozen=True)
@@ -92,12 +93,11 @@ def make(folder: Path, store: Store, progress: Progress, again: bool = False) ->
         games = _import_all(folder, store, progress, 0.45, again=not fresh)
         name = foundry().name
         build = not fresh or not store.has_map(name, MAP_FORMAT) or not store.has_drawing(name, DRAWING_FORMAT)
-        if build:
-            with ProcessPoolExecutor(min(_workers(), len(todo))) as pool:
-                build_maps(games, folder, store, pool, lambda name, check: None)
         if build or not site_meter.is_done(games, store):
             extra = practice(folder, again)
             with ProcessPoolExecutor(_workers()) as pool:
+                if build:
+                    build_maps(games, folder, store, pool, lambda name, check: None, practice_rounds(extra, pool))
                 site_meter.run(games, store, pool, _workers(), extra)
         stamp.write_text(version)
     except OSError as error:
@@ -137,6 +137,12 @@ def practice(folder: Path, again: bool = False) -> tuple[Store, list[Game]]:
     games = _import_all(own, store, Progress(), 0, again=not fresh)
     stamp.write_text(version)
     return store, games
+
+
+def practice_rounds(extra: tuple[Store, list[Game]], pool: Executor) -> list[Round]:
+    """Rounds the made-up map was not built from, to test its areas."""
+    store, games = extra
+    return only_rounds(games, store, pool)
 
 
 def _write(todo: list[Fixture], folder: Path, progress: Progress, share: float) -> None:

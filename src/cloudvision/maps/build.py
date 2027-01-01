@@ -14,7 +14,7 @@ from . import check, flat, places
 from .areas import Areas, Ground, find_sites, learn
 from .file import pack
 from .places import Place
-from .positions import Positions, collect
+from .positions import Positions, Round, collect
 from .shape import Shape, build
 from .versions import map_of
 
@@ -22,20 +22,23 @@ Done = Callable[[str, dict], None]
 """Gets the name of the map file and its test results, plus `movedAfter`: the last day before an area changed."""
 
 
-def build_maps(games: Iterable[Game], source: Path, store: Store, pool: Executor, done: Done) -> None:
-    """Build every map, in every version, that these games were played on. The games must be imported already."""
+def build_maps(games: Iterable[Game], source: Path, store: Store, pool: Executor, done: Done, unseen: list[Round] | None = None) -> None:
+    """Build every map, in every version, that these games were played on. The games must be imported already.
+
+    With `unseen`, the areas are tested on these rounds of other games. Otherwise the newest games test them.
+    """
     by_map: dict[str, list[Game]] = {}
     for g in games:
         by_map.setdefault(g.map_file, []).append(g)
     jobs = []
     for name in sorted(by_map, key=lambda m: -len(by_map[m])):
         found = collect(by_map[name], source, store, pool)
-        jobs.append((name, pool.submit(finish, name, found, store.root)))
+        jobs.append((name, pool.submit(finish, name, found, store.root, unseen)))
     for name, job in jobs:
         done(name, job.result())
 
 
-def finish(name: str, positions: Positions, root: Path) -> dict:
+def finish(name: str, positions: Positions, root: Path, unseen: list[Round] | None = None) -> dict:
     """Everything after reading. Runs in another process, so it must stay a top-level function."""
     store = Store(root)
     made_up = all(g.made_up for g in positions.games)
@@ -46,7 +49,7 @@ def finish(name: str, positions: Positions, root: Path) -> dict:
     ground = Ground(shape)
     areas = learn(name, positions.rounds, sites, ground)
     moved, after = check.moved(positions)
-    results = _checks(name, positions, shape, areas) | {"movedArea": moved}
+    results = _checks(name, positions, shape, areas, unseen) | {"movedArea": moved}
     write_json(store.map(name), pack(name, made_up, len(positions.games), shape, areas, results))
     known = known_places(name, store, made_up)
     write_json(store.drawing(name), flat.pack(name, made_up, shape, sites, known))
@@ -71,9 +74,9 @@ def known_places(name: str, store: Store, made_up: bool) -> list[Place]:
     return places.load(store, map_of(name))
 
 
-def _checks(name: str, positions: Positions, shape: Shape, areas: Areas) -> dict:
+def _checks(name: str, positions: Positions, shape: Shape, areas: Areas, unseen: list[Round] | None) -> dict:
     height = check.heights(positions)
-    area = check.areas(name, positions, shape)
+    area = check.areas(name, positions, shape) if unseen is None else check.areas_on(areas, unseen)
     floor = ~np.isnan(shape.floor)
     return {
         "heldBack": height.games,

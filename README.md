@@ -83,6 +83,12 @@ Below the rounds to watch, a table shows what each player did: round swing, open
 
 The numbers describe one match and are never added up to a rating. Round swing needs the win chance from above. The others are there for every imported match.
 
+## Plans
+
+"What each team kept doing" names the plan of each team 10 seconds into every round, from where its five players stood. It counts how often they used each plan and how often they won, apart for attack, defense, gun rounds, low buys and pistol rounds. Click a count to open its rounds.
+
+Haven follows its own rules, listed in `docs/haven-rules.md`. Other maps use the areas that `cloudvision build-map` learned. Plans stay off on a map whose areas failed their test, such as Bind, and the page says why.
+
 ## AI text
 
 The app can turn its counted facts into short text with any OpenAI-style service. It is optional. Without it, the app shows the facts' own sentences.
