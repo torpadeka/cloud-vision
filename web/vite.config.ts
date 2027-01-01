@@ -9,5 +9,5 @@ export default defineConfig({
   plugins: [react()],
   // The ability list lies next to the Python code, which reads it too.
   server: { proxy: { '/api': server, '/data': server }, fs: { allow: ['.', '../src/cloudvision/abilities.json'] } },
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', setupFiles: './src/testing.setup.ts' },
 });

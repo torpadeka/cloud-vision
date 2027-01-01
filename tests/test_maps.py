@@ -487,6 +487,12 @@ def test_the_made_up_matches_have_operator_rounds(started):
     assert {spot["place"] for s in sides for spot in s["early"]} <= {*NAMES["foundry"], None}
 
 
+def test_the_made_up_matches_have_trades_and_clutches(started):
+    players = [p for series in started.for_page()["series"] for g in series["games"] for p in started.players(g["id"])["players"]]
+    clutches = [c["won"] for p in players for c in p["clutches"]]
+    assert any(p["trades"] for p in players) and True in clutches and False in clutches
+
+
 def test_the_server_hands_out_site_chances_in_the_current_format(started, tmp_path):
     served = Library(started.settings)
     with TestClient(create_app(served.settings, served), base_url="http://127.0.0.1:8710") as client:

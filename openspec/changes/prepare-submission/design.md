@@ -57,6 +57,8 @@ From the data license and its README:
 
 **Real matches need our map drawings.** The team decided to publish its own map shapes without asking the organizers (#2). Riot's minimaps stay local. If the organizers object, remove the real map files and switch the demo to the made-up map. The access code still opens live AI for made-up matches.
 
+**One command makes the files**: `uv run cloudvision save-demo` writes the built app and the made-up matches to `demo` in the output folder. It reads the match list without the GRID folder, so no real match can be in it, and it never copies Riot's pictures or the AI settings. The server counts players, plans, utility and the Operator when a page asks, so here those counts are saved as files. A test compares each file with the server's answer.
+
 **GitHub Actions builds, checks and then deploys** with `vercel deploy --prebuilt`. The search for match data and keys runs on the exact files that go online, and a hit stops the deployment. Alternative: let Vercel build from the repo. Its docs don't mention uv, and the files would be checked on a different machine than ours. The Vercel project belongs to `torpadeka`, who also owns the repo. The free Hobby plan allows personal and non-commercial use only.
 
 **If the import in the browser fails**, for one visitor or for all, the made-up matches still work and a message says what happened. Judges see real matches in the video, and can run the desktop app from the README. We never fall back to hosting match files. There is no earlier cutoff: work on the site goes on until we submit, and what doesn't work then is left out of the entry.

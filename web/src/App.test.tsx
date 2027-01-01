@@ -106,12 +106,13 @@ it('imports a match that was never opened, then shows it', async () => {
     '#/match/s1-1',
   );
   expect(await screen.findByRole('progressbar')).toBeTruthy();
-  const table = await screen.findByRole('table');
+  const [table] = await screen.findAllByRole('table');
+  if (!table) throw new Error('no table');
   const rows = within(table).getAllByRole('row').map((r) => [...r.children].map((c) => c.textContent));
   // The columns follow the teams of the match list, not the order in the file.
   expect(rows[0]).toEqual(['Round', 'Won by', 'How', 'Attackers', 'Red', 'Blue', 'Spike planted', 'Decided at']);
-  expect(rows[1]).toEqual(['1', 'Red', 'Spike exploded', 'Red', 'Gun round', 'Low buy', '0:16', '1:01']);
-  expect(rows[2]).toEqual(['2', 'Blue', 'Everyone eliminated', 'Red', 'Gun round', 'Low buy', '', '1:01']);
+  expect(rows[1]).toEqual(['1', 'Red', 'Spike exploded', 'Red', 'Gun round21,000, 4,000 left', 'Low buy3,000, 900 left', '0:16', '1:01']);
+  expect(rows[2]).toEqual(['2', 'Blue', 'Everyone eliminated', 'Red', 'Gun round21,000, 4,000 left', 'Low buy3,000, 900 left', '', '1:01']);
   expect(asked.filter((a) => a.startsWith('POST'))).toHaveLength(1);
 });
 
@@ -131,7 +132,26 @@ it('names a damaged match and repairs it', async () => {
   );
   expect(await screen.findByText('The file of Red vs Blue on Haven is damaged')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Import again' }));
-  expect(await screen.findByRole('table')).toBeTruthy();
+  expect(await screen.findByRole('heading', { name: 'Rounds' })).toBeTruthy();
+});
+
+it('links every round that misses something', async () => {
+  const report = { gaps: [{ text: 'No positions.', rounds: [1, 2] }] };
+  open({ [LIST]: catalog(series('s1')), 'api/status': status(), [FILE]: match(), 'data/reports/s1-1.json': report }, '#/match/s1-1');
+  const gap = (await screen.findByText('No positions.')).closest('li') as HTMLElement;
+  expect(gap.textContent).toBe('No positions. Rounds 1, 2.');
+  expect(within(gap).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#/match/s1-1/round/1', '#/match/s1-1/round/2']);
+});
+
+it('puts the sections in the order of the spec, and says why each missing one is empty', async () => {
+  // A plain web server with only the match on it.
+  open({ [LIST]: catalog(series('s1')), [FILE]: match(), 'data/reports/s1-1.json': { gaps: [] } }, '#/match/s1-1');
+  await screen.findByText('The utility of this match could not be loaded.');
+  await screen.findByText('The numbers of each player could not be loaded.');
+  const sections = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+  expect(sections).toEqual(['Rounds', 'Rounds to watch', 'Players', 'Operator', 'Economy', 'What each team kept doing', 'Most used utility', 'What the data is missing']);
+  for (const why of ['They were not saved with this page.', 'The numbers of each player could not be loaded.', 'The Operator rounds of this match could not be loaded.', 'The plans of this match could not be loaded.'])
+    expect(screen.getByText(why)).toBeTruthy();
 });
 
 it('says why an import failed', async () => {

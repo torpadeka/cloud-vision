@@ -31,6 +31,13 @@ def test_import_without_data(folders, capsys):
     assert "cloudvision doctor" in capsys.readouterr().err
 
 
+def test_save_demo_needs_the_built_app(folders, capsys, monkeypatch):
+    monkeypatch.setattr("cloudvision.cli._samples", lambda args: 0)
+    monkeypatch.setattr("cloudvision.settings.Settings.web", folders / "not-built")
+    assert cli.main(["save-demo"]) == 1
+    assert "not built yet. Nothing was saved." in capsys.readouterr().err
+
+
 def test_data_folder_inside_the_project_stops_everything(monkeypatch, capsys):
     monkeypatch.setenv("CLOUDVISION_DATA_DIR", "data")
     assert cli.main(["doctor"]) == 2
