@@ -3,6 +3,7 @@ import { useApp } from './data/useApp';
 import { MatchPage } from './match/MatchPage';
 import { type Filter, NO_FILTER } from './matches/filter';
 import { MatchList } from './matches/MatchList';
+import { RoundComparison } from './replay/RoundComparison';
 import { SettingsPage } from './settings/SettingsPage';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { NavBar } from './ui/NavBar';
@@ -46,7 +47,8 @@ export function App() {
           This copy of the page only shows saved files. To change or test anything, run CloudVision on your computer.
         </Message>
       );
-    if (route.page === 'match') return <MatchPage id={route.id} round={route.round} catalog={app.catalog} status={app.status} onImported={reload} />;
+    if (route.page === 'match') return <MatchPage id={route.id} round={route.round} list={route.list} catalog={app.catalog} status={app.status} onImported={reload} />;
+    if (route.page === 'rounds') return <RoundComparison key={JSON.stringify(route.ids)} ids={route.ids} catalog={app.catalog} canImport={!!app.status} />;
     return <MatchList catalog={app.catalog} status={app.status} filter={filter} onFilter={setFilter} />;
   };
 

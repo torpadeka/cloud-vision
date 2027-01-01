@@ -186,6 +186,159 @@ export interface Places {
   squares: number[];
 }
 
+/** How the win chance moved in one match. See src/cloudvision/analysis/win_chance.py. */
+export const WIN_CHANCES_FORMAT = 1;
+
+export interface WinChances {
+  format: number;
+  id: string;
+  /** False where it failed its test. Then there are no rounds in here. */
+  on: boolean;
+  /** Rounds of other series that it learned from. */
+  learned: number;
+  /** For each 10 points, such as 70 to 80%: how often attackers won in unseen matches. */
+  steps: { from: number; moments: number; said: number; won: number }[];
+  /** By round number. All chances are the attackers', from 0 to 1. */
+  rounds: Record<string, RoundSwing>;
+  /** The largest swing first. */
+  keyRounds: KeyRound[];
+}
+
+/** `start`, all steps and `notCredited` add up to `end`. */
+export interface RoundSwing {
+  start: number;
+  end: number;
+  steps: { t: number; kind: 'kill' | 'plant' | 'defuse'; player: string | null; victim: string | null; before: number; after: number }[];
+  notCredited: number;
+}
+
+export interface KeyRound {
+  id: string;
+  n: number;
+  t: number;
+  why: 'swing' | 'comeback';
+  /** Who won it. */
+  team: string;
+  swing: number;
+  text: string;
+}
+
+/** What each player did in one match. See src/cloudvision/analysis/players.py. */
+export const PLAYERS_FORMAT = 1;
+
+export interface PlayerCounts {
+  format: number;
+  id: string;
+  /** False where the win chance is off or was never worked out. */
+  hasSwing: boolean;
+  players: PlayerCount[];
+}
+
+/** One moment of one round. */
+export type At = { n: number; t: number };
+
+export interface PlayerCount {
+  id: string;
+  rounds: number[];
+  /** Percentage points per round, for the player's own team. */
+  swing: { points: number; rounds: number } | null;
+  openingWon: At[];
+  openingLost: At[];
+  trades: At[];
+  /** `t` is when they were alone, and `against` how many enemies were left then. */
+  clutches: (At & { against: number; won: boolean })[];
+}
+
+/** What both teams did early in each round of one match. See src/cloudvision/analysis/plans.py. */
+export const PLANS_FORMAT = 1;
+
+export interface TeamPlans {
+  format: number;
+  id: string;
+  /** Why there are no plans, in a sentence for the page. */
+  why: string | null;
+  /** In the order of a defense such as 3-2. */
+  sites: string[];
+  /** One per team, side and round type that came up. */
+  groups: PlanGroup[];
+}
+
+export interface PlanGroup {
+  mapFile: string;
+  team: string;
+  side: Side;
+  buy: Buy;
+  /** All rounds the plans below are counted out of. */
+  rounds: number;
+  /** The most used one first, with the IDs of its rounds. */
+  plans: { name: string; rounds: string[]; won: string[] }[];
+}
+
+/** Which utility each player used, from where and when. See src/cloudvision/analysis/utility.py. */
+export const UTILITY_FORMAT = 1;
+
+export interface Utility {
+  format: number;
+  id: string;
+  /** False until the map is built. Then no place has a name. */
+  hasPlaces: boolean;
+  /** The one used in the most rounds first. */
+  rows: UtilityRow[];
+  /** One per player, the most damage first. Weapons are left out. */
+  damage: { player: string; amount: number; hits: (At & { ability: string; amount: number })[] }[];
+}
+
+export interface UtilityRow {
+  team: string;
+  side: Side;
+  player: string;
+  ability: string | null;
+  /** Where the player stood. Never where it landed. */
+  place: string | null;
+  part: 'before' | 'early' | 'later' | 'planted';
+  rounds: number;
+  /** All rounds the player was in on this side. */
+  of: number;
+  throws: At[];
+}
+
+/** Who started a round with an Operator, and what came of it. See src/cloudvision/analysis/operator.py. */
+export const OPERATOR_FORMAT = 1;
+
+export interface OperatorProfile {
+  format: number;
+  id: string;
+  /** False until the map is built. Then no place has a name. */
+  hasPlaces: boolean;
+  /** Both teams on both sides, also where nobody had one. */
+  sides: OperatorSide[];
+}
+
+export interface OperatorSide {
+  team: string;
+  side: Side;
+  /** All rounds of the team on this side. */
+  rounds: number;
+  holders: { player: string; rounds: number[]; won: number[] }[];
+  /** Where the holders stood at 10 seconds. */
+  early: HoldingSpot[];
+  /** Where kills with an Operator came from, also with one that was picked up. */
+  kills: HoldingSpot[];
+  /** Opening duels of the holders. */
+  won: Duel[];
+  lost: Duel[];
+}
+
+export interface HoldingSpot {
+  player: string;
+  place: string | null;
+  pos: Spot;
+  rounds: number;
+  times: At[];
+}
+
+export type Duel = At & { killer: string; victim: string; with: string | null; /** Where the killer stood. */ place: string | null };
+
 /** Our own flat drawing of a map. See src/cloudvision/maps/flat.py. */
 export const DRAWING_FORMAT = 1;
 

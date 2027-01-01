@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { abilityOf } from '../data/abilities';
 import type { Cast, Kill, Match, Round, Spot } from '../data/types';
 import { mapName } from '../data/words';
@@ -11,6 +11,7 @@ import { describe } from './say';
 import { toggle } from './selection';
 import type { Shown } from './state';
 import { useCamera } from './useCamera';
+import { useStageBox } from './useStageBox';
 import type { FlatMap } from './useFlatMap';
 import { boundsOf, type View, visible as inPicture } from './view';
 import { onMap } from './where';
@@ -32,19 +33,7 @@ interface Props {
 
 /** The map with everything that is on it at this moment. */
 export function Stage({ match, round, shown, flat, teams, letters, icons, pointed, onPoint }: Props) {
-  const box = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 800, height: 600 });
-  useLayoutEffect(() => {
-    const measure = () => {
-      const { clientWidth: width, clientHeight: height } = box.current ?? {};
-      if (width && height) setSize({ width, height });
-    };
-    measure();
-    if (!box.current || typeof ResizeObserver === 'undefined') return;
-    const watcher = new ResizeObserver(measure);
-    watcher.observe(box.current);
-    return () => watcher.disconnect();
-  }, []);
+  const { box, size } = useStageBox();
   const bounds = useMemo(() => boundsOf(flat.drawing, flat.minimap?.place ?? null, match), [flat, match]);
   const { view, dragging, handlers, reveal, ...zoom } = useCamera(box, bounds, size);
 

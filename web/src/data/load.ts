@@ -1,6 +1,6 @@
 import {
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, type Places,
-  type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
+  type Report, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
 } from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
@@ -50,6 +50,29 @@ export const loadSiteChances = (id: string) =>
       !!c.planted && !!c.rounds && Object.values(c.rounds).every((values) => Array.isArray(values) && values.every((v) => Array.isArray(v) && v.length === c.sites.length && numbers(v)))
     );
   });
+
+/** Fails with `missing` for a match whose key rounds were never worked out. */
+export const loadWinChances = (id: string) =>
+  readJson<WinChances>(`data/win-chances/${encodeURIComponent(id)}.json`, (c) =>
+    c.format === WIN_CHANCES_FORMAT && c.id === id && typeof c.on === 'boolean' && Number.isFinite(c.learned) && Array.isArray(c.steps) &&
+    Array.isArray(c.keyRounds) && c.keyRounds.every((k) => [k.n, k.t].every(Number.isFinite) && typeof k.text === 'string'));
+
+export const loadPlayers = (id: string) =>
+  readJson<PlayerCounts>(`data/players/${encodeURIComponent(id)}.json`, (c) =>
+    c.format === PLAYERS_FORMAT && c.id === id && Array.isArray(c.players) &&
+    c.players.every((p) => [p.rounds, p.openingWon, p.openingLost, p.trades, p.clutches].every(Array.isArray)));
+
+export const loadPlans = (id: string) =>
+  readJson<TeamPlans>(`data/plans/${encodeURIComponent(id)}.json`, (p) =>
+    p.format === PLANS_FORMAT && p.id === id && Array.isArray(p.sites) && Array.isArray(p.groups) && p.groups.every((g) => Array.isArray(g.plans)));
+
+export const loadUtility = (id: string) =>
+  readJson<Utility>(`data/utility/${encodeURIComponent(id)}.json`, (u) =>
+    u.format === UTILITY_FORMAT && u.id === id && Array.isArray(u.rows) && Array.isArray(u.damage) && u.rows.every((r) => Array.isArray(r.throws)));
+
+export const loadOperator = (id: string) =>
+  readJson<OperatorProfile>(`data/operator/${encodeURIComponent(id)}.json`, (o) =>
+    o.format === OPERATOR_FORMAT && o.id === id && Array.isArray(o.sides) && o.sides.every((s) => [s.holders, s.early, s.kills, s.won, s.lost].every(Array.isArray)));
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 

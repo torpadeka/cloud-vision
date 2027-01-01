@@ -390,6 +390,15 @@ def test_when_plans_are_on(rounds, hit, base, passed):
     assert check.AreaCheck(rounds, hit, base, hit).passed is passed
 
 
+def test_finished_areas_are_tested_on_unseen_games(hall):
+    near_a, near_b = [(1500.0, 500.0)] * 5, [(4500.0, 500.0)] * 5
+    learned = learn("unknown", [*[plan(A, near_a)] * 20, *[plan(B, near_b)] * 20], find_sites("unknown", [*[plan(A, [])] * 20, *[plan(B, [])] * 20]), hall)
+    unseen = [*[plan(A, near_a)] * 30, *[plan(B, near_a)] * 10, *[plan(B, near_b)] * 20]
+    result = check.areas_on(learned, unseen)
+    assert (result.rounds, result.base) == (60, 0.5) and result.hit == pytest.approx(50 / 60) and result.passed
+    assert not check.areas_on(learned, []).passed
+
+
 def test_areas_are_tested_on_newer_games(hall):
     near_a, near_b = [(1500.0, 500.0)] * 5, [(4500.0, 500.0)] * 5
     honest = [r for g in range(20) for r in (*[plan(A, near_a, g)] * 4, *[plan(B, near_b, g)] * 4)]
@@ -418,7 +427,7 @@ def start(data):
     """What the app does when it starts, until the made-up matches are ready."""
     library = Library(Settings(project=data / "project", grid=data / "no-grid", data=data))
     library.make_samples()
-    for _ in range(1200):
+    for _ in range(3600):  # only stops a start that hangs. A busy computer can need more than a minute.
         if library.samples.state in ("done", "failed"):
             break
         time.sleep(0.05)
@@ -454,6 +463,28 @@ def test_the_made_up_matches_have_site_chances_that_stop_before_the_plant(starte
     assert sorted(p.stem for p in (started.store.root / "site-chances").iterdir()) == sorted(listed)
     test = read_json(started.store.site_test("foundry"))
     assert test["passed"] and test["games"] == 48
+
+
+def test_the_made_up_map_has_plans_tested_on_other_games(started, made):
+    assert made.check["usePlans"] and made.check["areaRounds"] >= 100
+    for series in started.for_page()["series"]:
+        for game in series["games"]:
+            found, rounds = started.plans(game["id"]), read_json(started.store.game(game["id"]))["rounds"]
+            assert found["why"] is None and found["sites"] == ["A", "B"]
+            assert sum(g["rounds"] for g in found["groups"]) == 2 * len(rounds)
+            assert sum(len(p["won"]) for g in found["groups"] for p in g["plans"]) == len(rounds)
+
+
+def test_the_made_up_matches_have_utility_with_places_and_damage(started):
+    found = started.utility("demo-2-1")
+    assert found["hasPlaces"] and found["rows"][0]["rounds"] >= 3 and found["damage"][0]["amount"] > 0
+    assert {r["place"] for r in found["rows"]} <= {*NAMES["foundry"], None}
+
+
+def test_the_made_up_matches_have_operator_rounds(started):
+    sides = [s for series in started.for_page()["series"] for g in series["games"] for s in started.operator(g["id"])["sides"]]
+    assert any(s["holders"] for s in sides) and any(s["kills"] for s in sides) and any(s["won"] for s in sides) and any(s["lost"] for s in sides)
+    assert {spot["place"] for s in sides for spot in s["early"]} <= {*NAMES["foundry"], None}
 
 
 def test_the_server_hands_out_site_chances_in_the_current_format(started, tmp_path):

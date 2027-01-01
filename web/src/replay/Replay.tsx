@@ -4,7 +4,7 @@ import { countdown, HOW, mapName } from '../data/words';
 import { RoundStrip } from '../match/RoundStrip';
 import { NOTICE } from '../ui/notice';
 import { Choice, Message } from '../ui/parts';
-import { toMatch, toRound } from '../ui/route';
+import { type At, readList, toMatch, toRound, toRounds } from '../ui/route';
 import { useIcons } from './AbilityIcon';
 import { useClock } from './clock';
 import { Controls, jump } from './Controls';
@@ -19,6 +19,7 @@ import { stateAt, type Timer } from './state';
 import { Teams } from './Teams';
 import { useAddress } from './useAddress';
 import { useFlatMap } from './useFlatMap';
+import { usePlaying } from './usePlaying';
 
 interface Props {
   match: Match;
@@ -31,6 +32,8 @@ interface Props {
   canBuild: boolean;
   /** Links to the other maps of the match. */
   tabs?: ReactNode;
+  /** The rounds it was opened with, see `readList`, or empty. */
+  list: string;
 }
 
 export function Replay(props: Props) {
@@ -46,9 +49,9 @@ export function Replay(props: Props) {
 const NO_SITES: Site[] = [];
 const PANELS = [{ value: 'players' as const, label: 'Players' }, { value: 'events' as const, label: 'Events' }];
 
-function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { round: Round }) {
+function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & { round: Round }) {
   const { pause } = useClock.getState();
-  useAddress(match, round);
+  useAddress(match, round, list);
   useEffect(() => pause, [pause]);
   usePlaying();
 
@@ -67,8 +70,8 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
   const sites = flat?.drawing?.sites ?? NO_SITES;
   const latest = shown.latest && tell(shown.latest, match, round, sites);
   const team = (id: string) => match.teams.find((t) => t.id === id);
-  const at = match.rounds.indexOf(round);
-  const [before, after] = [match.rounds[at - 1], match.rounds[at + 1]];
+  const ids = useMemo(() => readList(list), [list]);
+  const way = neighbors(match, round, ids, { t: time, selected, list });
   const pictures = flat?.minimap ? (icons.size ? 'minimap and the ability icons belong' : 'minimap belongs') : icons.size ? 'ability icons belong' : null;
   const noPositions = !Object.values(round.positions).some((samples) => samples.length);
 
@@ -80,6 +83,11 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
           {match.madeUp && 'Made-up match. '}
           <a href={toMatch(match.id)}>All rounds</a>
         </p>
+        {way.inList && (
+          <p>
+            <a href={toRounds(ids, time, selected)}>Back to the {ids.length} rounds together</a>
+          </p>
+        )}
         {tabs && (
           <details className="maps-menu">
             <summary>Other maps</summary>
@@ -87,18 +95,18 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
           </details>
         )}
       </header>
-      <RoundStrip match={match} order={order} open={round.n} selected={selected} />
+      <RoundStrip match={match} order={order} open={round.n} selected={selected} from={way.inList ? list : undefined} />
       <div className="now">
         <p className="timer" role="timer">
           {countdown(shown.timer.seconds)}
         </p>
         <p>{about(shown.timer.phase, round, team(round.winner)?.name)}</p>
         <nav aria-label="Rounds">
-          <Step to={before && toRound(match.id, before.n, { selected })} label="Previous round" d="M15 5l-7 7 7 7" />
+          <Step to={way.before} label="Previous round" d="M15 5l-7 7 7 7" />
           <span aria-current="true">
-            Round {round.n} of {match.rounds.length}
+            {way.inList ? `Round ${round.n}, ${way.at} of ${ids.length} in the list` : `Round ${round.n} of ${match.rounds.length}`}
           </span>
-          <Step to={after && toRound(match.id, after.n, { selected })} label="Next round" d="M9 5l7 7-7 7" />
+          <Step to={way.after} label="Next round" d="M9 5l7 7-7 7" />
         </nav>
         <p className="alive" aria-label={teams.map((id) => `${shown.alive[id]} alive in ${team(id)?.name}`).join(', ')}>
           {teams.map((id) => shown.alive[id]).join(' v ')}
@@ -121,7 +129,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
       {noPositions && (
         <div className="empty">
           <p>This round has no positions.</p>
-          {after && <a href={toRound(match.id, after.n, { selected })}>Go to the next round</a>}
+          {way.after && <a href={way.after}>Go to the next round</a>}
         </div>
       )}
       <div className="notes">
@@ -153,6 +161,19 @@ function Opened({ match, mapFile, round, order, canBuild, tabs }: Props & { roun
   );
 }
 
+/** The rounds before and after this one: of the list it was opened with, or of the match. */
+function neighbors(match: Match, round: Round, ids: string[], at: At) {
+  const here = ids.indexOf(`${match.id}:${round.n}`);
+  if (here < 0) {
+    const n = match.rounds.indexOf(round);
+    const to = (next?: Round) => next && toRound(match.id, next.n, { selected: at.selected });
+    return { inList: false, at: n + 1, before: to(match.rounds[n - 1]), after: to(match.rounds[n + 1]) };
+  }
+  // A list is there to compare the same moment, so the time stays too.
+  const to = (id?: string) => id && toRound(id.slice(0, id.lastIndexOf(':')), Number(id.slice(id.lastIndexOf(':') + 1)), at);
+  return { inList: true, at: here + 1, before: to(ids[here - 1]), after: to(ids[here + 1]) };
+}
+
 function about(phase: Timer['phase'], round: Round, winner = 'Nobody'): string {
   if (phase === 'before') return 'until the barriers drop';
   if (phase === 'over') return `${winner} won: ${HOW[round.endReason].toLowerCase()}`;
@@ -172,21 +193,6 @@ function Step({ to, label, d }: { to: string | undefined; label: string; d: stri
   ) : (
     <span className="off">{icon}</span>
   );
-}
-
-/** Moves the clock while it plays. Nothing plays before the coach asks for it. */
-function usePlaying() {
-  const playing = useClock((c) => c.playing);
-  useEffect(() => {
-    if (!playing) return;
-    let last = performance.now();
-    let next = requestAnimationFrame(function step(now) {
-      useClock.getState().tick(Math.max(0, now - last) / 1000);
-      last = now;
-      next = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(next);
-  }, [playing]);
 }
 
 /** Space plays and pauses. The arrows move by a second, and with Shift to the next or previous event. Escape clears the filter. */

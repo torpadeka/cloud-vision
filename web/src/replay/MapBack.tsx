@@ -4,6 +4,8 @@ import { fromHex, recolor } from './recolor';
 import type { FlatMap } from './useFlatMap';
 import { line, path, type View } from './view';
 
+export { NOTICE as RIOT_NOTICE } from '../ui/notice';
+
 /** The map behind the players: Riot's minimap, or our own drawing where there is none. */
 export const MapBack = memo(function MapBack({ flat, view }: { flat: FlatMap; view: View }) {
   const { drawing, minimap } = flat;
