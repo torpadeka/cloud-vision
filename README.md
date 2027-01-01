@@ -47,6 +47,10 @@ The strip of rounds shows the score, and who won each round and how. Point at a 
 | Left, Right | One second back or forward |
 | Shift + Left, Shift + Right | Previous or next kill, plant or defuse |
 | Escape | Show everyone again |
+| +, - | Zoom in or out on the map |
+| 0 | Show the whole map |
+
+Where it gets crowded, zoom in with the mouse wheel, a pinch or the buttons on the map, and drag to move it. Dots and signs keep their size, so they move apart. With Tab on the map, the arrow keys move it. The map stays close when you open another round, and a click on an event brings its place into view. On a small window where the page itself scrolls, hold Ctrl to zoom with the wheel.
 
 A dot fades when its position is more than 5 seconds old. Point at a player, on the map or in the list, to see how old it is.
 

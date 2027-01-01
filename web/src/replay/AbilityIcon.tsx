@@ -22,8 +22,8 @@ export function useIcons(): Icons {
 export function Badge({ ability, team }: { ability: string; team: 'one' | 'two' }) {
   return (
     <g className={`badge ${team}`}>
-      {team === 'one' ? <circle r="13" /> : <rect x="-12.5" y="-12.5" width="25" height="25" rx="5" />}
-      <image href={iconPath(ability)} x="-9" y="-9" width="18" height="18" />
+      {team === 'one' ? <circle r="10" /> : <rect x="-9.5" y="-9.5" width="19" height="19" rx="4" />}
+      <image href={iconPath(ability)} x="-7" y="-7" width="14" height="14" />
     </g>
   );
 }

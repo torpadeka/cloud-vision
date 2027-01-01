@@ -182,7 +182,7 @@ it('shows the icon behind the player and in the list, where there is one', async
   expect(others, 'the other one keeps our sign alone').toEqual([]);
   expect(icon?.getAttribute('href')).toBe('data/ability-icons/hunters-fury.png');
   const y = (g: Element | null | undefined) => Number(g?.getAttribute('transform')?.match(/[\d.]+/g)?.[1]);
-  expect(y(icon?.closest('.icon')) - y(page.querySelector('[data-cast="c1"]')), 'the aim is up, so the icon is below').toBeCloseTo(35);
+  expect(y(icon?.closest('.icon')) - y(page.querySelector('[data-cast="c1"]')), 'the aim is up, so the icon is below').toBeCloseTo(27);
   const rows = list().getAllByRole('button');
   expect(rows.slice(0, 2).map((row) => !!row.querySelector('image'))).toEqual([true, false]);
   fireEvent.click(icon?.closest('.icon') as Element);

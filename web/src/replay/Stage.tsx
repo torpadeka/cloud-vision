@@ -1,6 +1,6 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { abilityOf } from '../data/abilities';
-import type { Cast, Kill, Match, Round } from '../data/types';
+import type { Cast, Kill, Match, Round, Spot } from '../data/types';
 import { mapName } from '../data/words';
 import { Badge, type Icons } from './AbilityIcon';
 import { Aim, behind, CastShape } from './CastMark';
@@ -10,9 +10,11 @@ import { MapBack } from './MapBack';
 import { describe } from './say';
 import { toggle } from './selection';
 import type { Shown } from './state';
+import { useCamera } from './useCamera';
 import type { FlatMap } from './useFlatMap';
-import { boundsOf, fit, type View } from './view';
+import { boundsOf, type View, visible as inPicture } from './view';
 import { onMap } from './where';
+import { ZoomButtons } from './ZoomButtons';
 
 interface Props {
   match: Match;
@@ -43,9 +45,13 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
     watcher.observe(box.current);
     return () => watcher.disconnect();
   }, []);
-  const view = useMemo(() => fit(boundsOf(flat.drawing, flat.minimap?.place ?? null, match), size.width, size.height), [flat, match, size]);
+  const bounds = useMemo(() => boundsOf(flat.drawing, flat.minimap?.place ?? null, match), [flat, match]);
+  const { view, dragging, handlers, reveal, ...zoom } = useCamera(box, bounds, size);
 
-  const { selected, select, event, show } = useClock();
+  const { selected, select, event, time, show } = useClock();
+  // Going to an event also goes to its place, if the coach looks at another part of the map.
+  const places = useMemo(() => (event ? placesOf(event, time, round) : NOWHERE), [event, time, round]);
+  useEffect(() => reveal(places), [places, reveal]);
   const [over, setOver] = useState<Cast | null>(null);
   const casts = shown.casts.filter((c) => c.pos && onMap([c.pos[0], c.pos[1]]));
   // A sign that disappears under the pointer never says that the pointer left.
@@ -62,7 +68,15 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
   const shape = (team: string) => (team === teams[0] ? 'one' : 'two');
 
   return (
-    <div ref={box} className="stage" role="group" aria-label={`Map of ${mapName(match.map)}`}>
+    <div
+      ref={box}
+      className={`stage${view.zoom > 1 ? ' close' : ''}${dragging ? ' dragging' : ''}`}
+      role="group"
+      aria-label={`Map of ${mapName(match.map)}`}
+      aria-description={view.zoom > 1 ? 'The arrow keys move the map' : undefined}
+      tabIndex={view.zoom > 1 ? 0 : -1}
+      {...handlers}
+    >
       <MapBack flat={flat} view={view} />
       <svg className="marks" width={size.width} height={size.height}>
         {onTop.map(used)}
@@ -74,8 +88,9 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
         {order.filter((p) => p.died === null).map(mark)}
         {onTop.map(badge)}
       </svg>
-      {card?.pos && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={aimOf(card) ? 50 : 30} {...describeCast(card, match)} />}
+      {card?.pos && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={aimOf(card) ? 38 : 24} {...describeCast(card, match)} />}
       {!card && label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}
+      <ZoomButtons {...zoom} />
     </div>
   );
 
@@ -148,13 +163,25 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
   }
 }
 
+const NOWHERE: Spot[] = [];
+
+/** Where the clicked event happened, while the clock still stands at it. */
+function placesOf(event: string, time: number, round: Round): Spot[] {
+  const kill = round.kills.find((k) => killId(round, k) === event && k.t === time);
+  const cast = round.casts.find((c) => c.id === event && c.t === time);
+  const spike = event === 'plant' || event === 'defuse' ? round[event] : null;
+  const found = [kill?.pos, kill?.killerPos, cast?.pos && ([cast.pos[0], cast.pos[1]] as Spot), spike?.t === time && spike.pos];
+  const known = found.filter((pos): pos is Spot => !!pos && onMap(pos));
+  return known.length ? known : NOWHERE;
+}
+
 type Shape = 'one' | 'two';
 
 /** The first team is round and the second is square, so nobody needs to see the colors. */
 export function Dot({ team, letter }: { team: Shape; letter: string }) {
   return (
     <>
-      {team === 'one' ? <circle className="body" r="11" /> : <rect className="body" x="-10.5" y="-10.5" width="21" height="21" rx="4" />}
+      {team === 'one' ? <circle className="body" r="10" /> : <rect className="body" x="-9.5" y="-9.5" width="19" height="19" rx="3.5" />}
       <text className={letter.length > 1 ? 'two-letters' : undefined}>{letter}</text>
     </>
   );
@@ -163,10 +190,10 @@ export function Dot({ team, letter }: { team: Shape; letter: string }) {
 function Cross({ team, letter }: { team: Shape; letter: string }) {
   return (
     <>
-      {team === 'one' ? <circle className="grave" r="9.5" /> : <rect className="grave" x="-9" y="-9" width="18" height="18" rx="3.5" />}
-      <path className="cross-back" d="M-5-5 5 5M5-5-5 5" />
-      <path className="cross" d="M-5-5 5 5M5-5-5 5" />
-      <text x="15" y="-8">
+      {team === 'one' ? <circle className="grave" r="8.5" /> : <rect className="grave" x="-8" y="-8" width="16" height="16" rx="3" />}
+      <path className="cross-back" d="M-4.5-4.5 4.5 4.5M4.5-4.5-4.5 4.5" />
+      <path className="cross" d="M-4.5-4.5 4.5 4.5M4.5-4.5-4.5 4.5" />
+      <text x="14" y="-7.5">
         {letter}
       </text>
     </>
@@ -195,7 +222,8 @@ function Shot({ kill, view, team }: { kill: Kill; view: View; team: Shape }) {
   return <path className={`shot ${team}`} d={`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`} />;
 }
 
-function Tip({ at: [x, y], view, title, state, beside = 20 }: { at: [number, number]; view: View; title: string; state: string; beside?: number }) {
+function Tip({ at: [x, y], view, title, state, beside = 18 }: { at: [number, number]; view: View; title: string; state: string; beside?: number }) {
+  if (!inPicture(view, [x, y])) return null;
   // On the side of the mark where there is room.
   const left = x > view.width / 2;
   const style = { top: Math.min(Math.max(y, 34), view.height - 34), ...(left ? { right: view.width - x + beside } : { left: x + beside }) };
