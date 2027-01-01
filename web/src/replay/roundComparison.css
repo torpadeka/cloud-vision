@@ -1,0 +1,15 @@
+.round-compare > h1 { margin-bottom: 10px; }
+.compare-options, .compare-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
+.compare-options .seg { margin: 0; }
+.compare-controls label, .compare-options label { display: grid; gap: 4px; font-size: .88rem; }
+.compare-controls label:has(input) { flex: 1 1 220px; }
+.compare-controls input { width: 100%; }
+.compare-controls > span { align-self: center; font-variant-numeric: tabular-nums; min-width: 3.5em; }
+.round-compare .comparison-stage { height: clamp(320px, 61dvh, 680px); }
+.comparison-dot { cursor: pointer; pointer-events: auto; }
+.comparison-dot :is(circle, rect) { fill: var(--one); stroke: var(--surface); stroke-width: 1; }
+.comparison-dot.defense rect { fill: var(--two); }
+.comparison-dot.stale { opacity: .45; }
+.comparison-dot:hover { opacity: 1; }
+.comparison-dot text { fill: var(--on-one); font-size: 8px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.comparison-dot.defense text { fill: var(--on-two); }

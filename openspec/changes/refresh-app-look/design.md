@@ -37,7 +37,7 @@ Text needs 4.5 and marks need 3. Alternative: keep the prototype's blue-gray pag
 
 - The pictures come from Riot's public content catalog, which Riot's developer site calls "free to use". The version it links to is from patch 8.09, so newer maps come from valorant-api.com, where the app already gets the place names.
 - They are downloaded into the output folder, like the place names, and are never committed. The repo check looks for them.
-- Everything public uses our own drawing: the demo, screenshots, the video, and any build others can open, also if it would download the pictures itself. That changes only when Riot says yes, or a Riot license clearly covers these pictures and this use. The organizers can't decide it, because the pictures are Riot's. The made-up map and `mockup/` keep our own drawing too.
+- Everything public uses our own drawing: the demo, screenshots, the video, and any build others can open, also if it would download the pictures itself. That changes only if a Riot license clearly covers these pictures and this use. We decided on 1 January 2027 not to ask Riot. The organizers can't decide it, because the pictures are Riot's. The made-up map and `mockup/` keep our own drawing too.
 - The line at the foot of every page says that the pictures belong to Riot Games and that Riot does not endorse the project. The replay has no foot, so there it is a small line at the bottom left of the map, under "Faded: last seen more than 5 s ago".
 - `add-map-geometry` still builds shapes from recorded positions only. The picture is laid on top and never used to build. Guessed floor stays paler through it.
 
@@ -129,7 +129,7 @@ Progress shows a bar only when the app knows how far it is. A page that is turne
 
 - [No coach has tried it] → Show the mockup to at least one coach or player before #5 is finished.
 - [See-through panels are slow on old laptops] → Fall back to solid panels if the replay drops below 30 frames per second. Not measured yet.
-- [Riot may not allow the minimaps] → Riot's fan policy says not to use its maps in games or apps, while its developer site calls the catalog free to use. Ask Riot. Until there is a clear yes, everything public shows our own drawing.
+- [Riot may not allow the minimaps] → Riot's fan policy says not to use its maps in games or apps, while its developer site calls the catalog free to use. Everything public shows our own drawing.
 - [The official picture may not line up with recorded positions] → Check it on every map before turning it on: at least 95% of recorded player positions must be on the picture's floor or within 50 cm of it, and a person looks over the doors and narrow paths once, because a share for the whole map can hide one wrong wall. Haven overlaps by 95% with our shape. Laying it on the 3D floor is not tried yet.
 - [The match list already uses the old look] → Only its styles change.
 - [add-match-import isn't archived yet] → Archive it first, because this change replaces one of its requirements.

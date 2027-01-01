@@ -7,9 +7,11 @@ from fastapi.testclient import TestClient
 from cloudvision.ai.facts import MADE_UP
 from cloudvision.ai.service import Off, Service
 from cloudvision.ai.writer import Writer
+from cloudvision.analysis.win_chance import FORMAT as WIN_FORMAT
 from cloudvision.library import Library
 from cloudvision.server.app import create_app
 from cloudvision.settings import Settings
+from cloudvision.store import write_json
 
 from .feed import Feed, save, table
 
@@ -68,6 +70,46 @@ def test_import_says_why_it_failed(client):
     (grid / "val" / "events_77_grid.jsonl.zst").write_bytes(b"broken")
     client.post("/api/games/77-1/import")
     assert "can't be read" in wait_for(client, "77-1")["problem"]
+
+
+def test_player_numbers_of_an_imported_match(client):
+    assert client.get("/data/players/77-1.json").status_code == 404
+    client.post("/api/games/77-1/import")
+    wait_for(client, "77-1")
+    counts = client.get("/data/players/77-1.json").json()
+    assert (counts["id"], counts["hasSwing"], len(counts["players"])) == ("77-1", False, 10)
+
+
+def test_plans_of_an_imported_match_say_why_they_are_missing(client):
+    assert client.get("/data/plans/77-1.json").status_code == 404
+    client.post("/api/games/77-1/import")
+    wait_for(client, "77-1")
+    found = client.get("/data/plans/77-1.json").json()
+    assert found["id"] == "77-1" and found["groups"] == [] and found["why"].startswith("Plans need the map of")
+
+
+def test_utility_of_an_imported_match(client):
+    assert client.get("/data/utility/77-1.json").status_code == 404
+    client.post("/api/games/77-1/import")
+    wait_for(client, "77-1")
+    found = client.get("/data/utility/77-1.json").json()
+    assert found["id"] == "77-1" and not found["hasPlaces"] and len(found["damage"]) == 10
+
+
+def test_operator_of_an_imported_match(client):
+    assert client.get("/data/operator/77-1.json").status_code == 404
+    client.post("/api/games/77-1/import")
+    wait_for(client, "77-1")
+    found = client.get("/data/operator/77-1.json").json()
+    assert found["id"] == "77-1" and not found["hasPlaces"] and len(found["sides"]) == 4
+
+
+def test_win_chances_in_an_older_format_count_as_missing(client):
+    path = client.app.state.library.store.win_chances("77-1")
+    for content, status in (({"format": 0, "id": "77-1"}, 404), ({"format": WIN_FORMAT, "id": "77-1"}, 200)):
+        write_json(path, content)
+        assert client.get("/data/win-chances/77-1.json").status_code == status
+    assert client.get("/data/win-chances/..%2Fgames%2F77-1.json").status_code == 404
 
 
 @pytest.mark.parametrize("path", ["/data/games/..%2F..%2Fsecret.json", "/data/games/77-9.json", "/data/reports/%2e%2e.json", "/api/unknown", "/data/.env"])

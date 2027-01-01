@@ -49,6 +49,14 @@ class Store:
         """How well the site meter did on one map file."""
         return self._path("site-tests", name)
 
+    def win_chances(self, map_id: str) -> Path:
+        """Round swings and key rounds of one game."""
+        return self._path("win-chances", map_id)
+
+    def win_test(self, name: str) -> Path:
+        """How well the win chance did, for real or for made-up matches."""
+        return self._path("win-tests", name)
+
     @property
     def map_pictures(self) -> Path:
         """One page with a picture of every map, for a player to look over."""
@@ -105,6 +113,10 @@ class Store:
     def has_site_test(self, name: str, file_format: int) -> bool:
         """True if the site meter was tested on this map file in the current file format."""
         return _starts_with_format(self.site_test(name), file_format)
+
+    def has_win_chances(self, map_id: str, file_format: int) -> bool:
+        """True if this game has round swings in the current file format, or a note that they are off."""
+        return _starts_with_format(self.win_chances(map_id), file_format)
 
     def games(self, file_format: int) -> set[str]:
         """IDs of all maps that can be opened right away."""

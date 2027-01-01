@@ -31,6 +31,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision import --map haven` | Imports many matches ahead of time (also `--all`, or IDs) |
 | `uv run cloudvision build-map haven` | Builds the 3D map and our own flat drawing of it from all matches on it (also `--all`) |
 | `uv run cloudvision site-meter haven` | Tests the site meter on a map and saves its values for the replay (also `--all`) |
+| `uv run cloudvision win-chance` | Tests the win chance on all imported matches and saves their rounds to watch |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
@@ -60,11 +61,43 @@ The app also loads Riot's ability icons onto your computer when it starts. They 
 
 The names and types of all abilities are in `src/cloudvision/abilities.json`. A match with an ability that is not in there still opens, and "What the data is missing" on its page names the ability.
 
+### Compare rounds
+
+On a match summary, choose **Open N rounds together** to stack their player positions at the same time. Circles are attackers and squares are defenders. Use **One round** to inspect the list one at a time, or click a dot to open its original replay. There, the next and previous round are the ones of your list. **Show** narrows the picture to one team or player. The address keeps the list, the time and that choice, so you can share it. Rounds that can't be opened on your computer are left out, and the page says how many.
+
 ### Site meter
 
 On attack rounds, the replay shows which site the attackers' positions point to, if they plant. It changes every 5 seconds, names a site from 70%, and only uses what was recorded before that moment. At the plant it shows the real site and when the meter first settled on it.
 
 Run `uv run cloudvision site-meter --all` once after `build-map`, and again after adding matches. It takes about a minute. The meter shows only on maps where it beats counting the players near each site, on matches it never learned from. The made-up matches have it from the start.
+
+## Rounds to watch
+
+The page of a match lists the rounds to watch first: the three with the biggest swing in the chance to win, and every round won from under 20%. Each has one line on what happened and opens at that moment.
+
+Run `uv run cloudvision win-chance` once after importing matches, and again after adding some. It takes less than two minutes and needs matches from at least 4 series. The chance knows who is alive, the spike, the time and what both teams bought. A match is never scored by a model that learned from its series, and on maps where the test fails, the list is hidden. The made-up matches have their own model. The app works it out by itself, a minute or two after the first start.
+
+## Players
+
+Below the rounds to watch, a table shows what each player did: round swing, opening duels won and lost, trades, and clutches with their result. Click a column to sort by it, and a number to open its rounds with only that player brought out. A clutch opens at the moment the player was alone.
+
+The numbers describe one match and are never added up to a rating. Round swing needs the win chance from above. The others are there for every imported match.
+
+## Plans
+
+"What each team kept doing" names the plan of each team 10 seconds into every round, from where its five players stood. It counts how often they used each plan and how often they won, apart for attack, defense, gun rounds, low buys and pistol rounds. Click a count to open its rounds.
+
+Haven follows its own rules, listed in `docs/haven-rules.md`. Other maps use the areas that `cloudvision build-map` learned. Plans stay off on a map whose areas failed their test, such as Bind, and the page says why.
+
+## Utility
+
+"Most used utility" shows what each team relied on, such as "Toxic Screen from B Site, before the round, 12 of 12 rounds". Open a count to see each throw, and click one to watch it in the replay. Below it is the damage each player did with abilities, apart from weapons.
+
+A place is where the player stood. The data records neither where utility landed nor who was flashed, and the page says so.
+
+## Operator
+
+For each team and side, this shows who started rounds with an Operator and how many of those they won, their opening duels, and what the other players had. A map shows where they stood at 10 seconds and at each Operator kill, with the number of rounds on each mark. Click a mark to open its rounds.
 
 ## AI text
 
@@ -94,3 +127,9 @@ The match data is licensed and stays outside this folder. Every commit runs `uv 
 Match data is provided by GRID. Minimaps and ability icons belong to Riot Games, are loaded on your own computer and are not part of this repo.
 
 CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+
+CloudVision was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
+
+## License
+
+The code is under the [MIT License](LICENSE). The license doesn't cover match data, map shapes built from it, the names and artwork of Riot Games, or the Mona Sans font, which has [its own license](web/src/fonts/LICENSE.txt).

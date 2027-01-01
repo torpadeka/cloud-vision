@@ -23,12 +23,20 @@ Measured on 40 Haven games: a living player's recorded position changes about ev
 
 **SVG for the map and players.** 10 players and a few dozen marks per round are easy for SVG, and every mark can be focused and clicked. "All together" can reach several hundred dots, which the prototype already handles. Alternative: canvas, which needs its own click and keyboard handling. Switch only the stacked dots to canvas if they drop below 30 frames per second.
 
+**Compare rounds at one shared time.** A match summary links to all its rounds. Future counts can call toRounds with the exact round IDs and starting time. The same build works with saved files and can import a missing match through the local server. The address keeps the ordered list and time. The overlay requires the same version of a map. Circles and squares represent attack and defense so the shapes stay consistent across different teams. Use One round to preview a round or follow a dot into the normal replay. Positions use the single-round rule, and rounds outside their own start and end are omitted.
+
+**A round keeps the list it was opened with.** Its address has the same `r` entries as the comparison, `#/match/<mapId>/round/<n>?t=10&r=...`, so next, previous, reload and a copied link stay in the list. `toRound` takes it as `list`, written by `writeList`. Alternative: remember the list in memory, which a reload or a copied link would lose.
+
+**Missing rounds don't block the others.** A link from a teammate can name a match that isn't on this computer. Those rounds are left out and counted on the page. Only a different version of the map still stops the comparison, because then the spots don't match.
+
+**Measured with 20 rounds and 200 marks.** Headless Chrome 159 on a Windows 11 laptop with an i7-10750H and 8 GiB RAM. At 1280 ? 800, playback on the app's own drawings updated 130 times per second on Haven, 105 on Ascent, and 125 on Icebox. The 95th-percentile interval was 14 ms or less in each six-second run. These are browser update rates, which can exceed the display refresh rate. On each map, all 200 marks stayed inside the full-map view at 10 seconds and after playback. Two real matches per map supplied the rounds and local drawings. The sparse outlines covered 193 to 198 mark centers at those checks. The remaining marks keep their replay positions. The original prototype was not available in this checkout.
+
 **Riot's minimap behind the players, our own drawing as the backup.** Decided on 31 December 2026. Players know the minimap, and its walls and crates are exact. `maps/minimaps.py` loads each image from valorant-api.com, together with the numbers that place it. Our drawing from `add-map-geometry` is used without internet, for made-up maps, and if we may not show the images.
 
 - It fits: at least 99.6% of the floor we measured lies on the image, on 12 of 13 maps. The older version of Abyss has no minimap, so it uses our own drawing. Corrode has 95.9%, because the image probably shows another version of the map.
 - It has no heights, so 3D keeps using our measured maps.
 - Riot's pages don't agree on whether this is allowed. Its [VALORANT developer page](https://developer.riotgames.com/docs/valorant) offers a "free to use" set of assets, which holds minimaps for 10 of our 13 maps (not Abyss, Corrode and Summit). Its [legal page](https://www.riotgames.com/en/legal) says not to use maps in a "game or app". OP.GG shows minimaps in its public 2D replay with a notice that Riot doesn't endorse it, but we don't know what Riot agreed with them.
-- So the images stay in the output folder. They are never in the repo, and nothing public shows them until Riot says yes. `refresh-app-look` has the full rule and the app's colors for them. The app shows Riot's notice wherever it shows a minimap.
+- So the images stay in the output folder. They are never in the repo, and nothing public shows them. `refresh-app-look` has the full rule and the app's colors for them. The app shows Riot's notice wherever it shows a minimap.
 
 Alternative: only our own drawing, which looks unfamiliar and misses small crates.
 

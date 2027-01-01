@@ -117,3 +117,87 @@ What was built in each session, which JetBrains tool and which agent helped, and
 **Decided by a person**
 - The signs were too big, the recon eye most of all, and a crowded B needs a closer look because more utility will come.
 - After a look at the zoom on a phone it still felt too crowded. Each ability now has one sign instead of a shape, a letter and an icon, and signs step aside for each other.
+
+## 1 January 2027: compare rounds (issue #8)
+
+**Tools:** Codex for implementation and tests. Playwright drove Chrome with six locally imported GRID matches.
+
+**Built**
+- An All together overlay and One round preview with one timer and the same map position rule as the replay.
+- A link generator for counts, a summary link, and round links that open at the shared time.
+- A benchmark of 20 rounds on Haven, Ascent and Icebox. The full-map views kept all 200 markers in frame and each browser run was above 30 updates per second.
+
+## 1 January 2027: go through a list of rounds (after issue #8)
+
+**Tools:** Claude Code (Claude Opus 5.6). Checked in Chrome with real matches.
+
+Two of us had built issue #8 at the same time. The team kept the version above, and this adds what only the other one had.
+
+**Built**
+- Next and previous go through the list a round was opened from, also across matches.
+- A choice of one team or player for all rounds of a comparison.
+- Links to the rounds where one team attacks.
+
+**What the agent's own checks found**
+- One match that is missing on a computer stopped the whole list from opening. Now the other rounds are shown, with a count of what is missing.
+
+## 1 January 2027: rounds to watch (issue #15)
+
+**Tools:** Claude Code (Claude Opus 5.6). Tested on all 1,983 imported games.
+
+**Built**
+- The chance to win after every kill, plant and defuse, and what each of them changed.
+- "Rounds to watch" on the page of a match, with one line for each round.
+- `cloudvision win-chance`, which tests the chance on every map and hides the list where it fails.
+
+**What the agent's own checks found**
+- The limit of 0.145 includes moments after the last kill, when the result is certain. The chance gets 0.131 that way, and 0.146 on rounds that were still open. Both numbers are saved.
+- Learning only from kills and plants, the chance was wrong while the clock ran: it gave dead attackers 72% late after a plant, and they won 47%. It now learns from the clock too.
+- 48 made-up games were too few to pass the test, so 300 more are played in the background.
+
+## 1 January 2027: what each player did (issue #16)
+
+**Tools:** Claude Code (Claude Opus 5.6). Counted on all 1,983 imported games.
+
+**Built**
+- A table of players on the page of a match: round swing, opening duels, trades and clutches. Every number opens its rounds.
+
+**What the agent's own checks found**
+- In 274 cases a dead player's own fire killed their killer within 5 seconds. That is no trade, because no teammate did it.
+- 2,062 kills happened after their round was decided. They count for nothing.
+
+## 1 January 2027: what each team kept doing (issue #13)
+
+**Tools:** Claude Code (Claude Opus 5.6). Counted on all 1,983 imported games.
+
+**Built**
+- The plan of both teams in every round, with how often they used it and won. Every count opens its rounds.
+- All ten Haven counts of the six FlyQuest Red games match the prototype, now as a test.
+
+**What the agent's own checks found**
+- The made-up map had no plans, because its 8 matches are too few for the area test. It is now tested on 40 other made-up matches, with the same limits as real maps.
+- In a single match, 68% of a team's plans come up only once or twice. The page marks them.
+
+## 1 January 2027: most used utility (issue #14)
+
+**Tools:** Claude Code (Claude Opus 5.6). Counted on all 1,983 imported games.
+
+**Built**
+- What utility each team used most: who, from where, when, and in how many rounds. Every throw opens in the replay.
+- Utility damage per player, apart from weapons.
+
+**What the agent's own checks found**
+- All 1,327,275 uses of utility before the rounds were decided are counted, and so is all ability damage.
+- Most rows came up in only one or two rounds, so the page shows the first five.
+
+## 1 January 2027: the Operator (issue #17, without 3D)
+
+**Tools:** Claude Code (Claude Opus 5.6). Counted on all 1,983 imported games.
+
+**Built**
+- Who started rounds with an Operator, how those ended, their opening duels, and what the others had.
+- A map of where they held it, at 10 seconds and at each Operator kill.
+
+**What the agent's own checks found**
+- A second count with separate code gave the same numbers for all 1,983 games.
+- The spots in 3D wait for the 3D view (#9).

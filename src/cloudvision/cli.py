@@ -61,6 +61,10 @@ def _parser() -> argparse.ArgumentParser:
     meter.add_argument("--workers", type=int, help="how many processes to run at the same time")
     meter.set_defaults(run=_site_meter)
 
+    chance = commands.add_parser("win-chance", help="test the win chance on all imported matches, and save their key rounds")
+    chance.add_argument("--workers", type=int, help="how many processes to run at the same time")
+    chance.set_defaults(run=_win_chance)
+
     commands.add_parser("map-pictures", help="draw all built maps on one page, to look for mistakes").set_defaults(run=_map_pictures)
 
     made_up = commands.add_parser("samples", help="create the made-up matches")
@@ -136,6 +140,7 @@ def _build_map(args) -> int:
     from .importer.bulk import clock, import_many, worker_count
     from .maps import places
     from .maps.build import build_maps
+    from .sample import make
     from .store import Store
 
     settings = settings_module.load()
@@ -170,8 +175,10 @@ def _build_map(args) -> int:
         if folder == settings.grid and not places.download(store):
             print("  The public list of place names could not be loaded, so places are called \"near A\".")
         import_many(games, folder, store, imported, workers=args.workers)
+        practice = make.practice(folder) if games[0].made_up else None
         with ProcessPoolExecutor(worker_count(args.workers)) as pool:
-            build_maps([g for g in games if g.id not in failed], folder, store, pool, built)
+            unseen = make.practice_rounds(practice, pool) if practice else None
+            build_maps([g for g in games if g.id not in failed], folder, store, pool, built, unseen)
     print(f"Done in {clock(time.perf_counter() - began)}.")
     return 1 if failed else 0
 
@@ -238,6 +245,56 @@ def _meter_line(result: dict) -> str:
     )
 
 
+def _win_chance(args) -> int:
+    from concurrent.futures import ProcessPoolExecutor
+
+    from . import catalog
+    from .analysis import win_chance
+    from .importer.build import FORMAT as GAME_FORMAT
+    from .importer.bulk import clock, worker_count
+    from .sample import make
+    from .store import Store, write_json
+
+    settings = settings_module.load()
+    store, began, results = Store(settings.data), time.perf_counter(), []
+    games = catalog.read((settings.grid, False)).usable()
+    imported = store.games(GAME_FORMAT)
+    ready = [g for g in games if g.id in imported]
+    if ready:
+        workers = worker_count(args.workers)
+        with ProcessPoolExecutor(workers) as pool:
+            results.append(("Real matches", win_chance.run(ready, store, pool, workers)))
+        write_json(store.win_test("real"), results[-1][1])
+    if made_up := make.find_key_rounds(settings.samples, store, again=True):
+        results.append(("Made-up matches", made_up))
+    if not results:
+        print("No match is imported yet. Run: uv run cloudvision import --all", file=sys.stderr)
+        return 1
+    for name, result in results:
+        print(f"{name}: {result['games']} games, {result['rounds']} rounds. {_chance_line(result)}")
+        for map_file, one in sorted(result["maps"].items(), key=lambda m: -m[1]["games"]):
+            print(f"  {map_file}, {one['games']} games: {_chance_line(one)}")
+    if missing := len(games) - len(ready):
+        print(f"{missing} matches are not imported, so they have no key rounds. Run: uv run cloudvision import --all")
+    print(f"Done in {clock(time.perf_counter() - began)}.")
+    return 0
+
+
+def _chance_line(result: dict) -> str:
+    from .analysis.win_chance import ENOUGH, off
+
+    state = "on" if result["passed"] else "off"
+    if result.get("why"):
+        return f"{state}. {result['why']}"
+    test = result["test"]
+    steps = [off(s) for s in test["steps"] if s["moments"] >= ENOUGH]
+    return (
+        f"{state}. Error {test['error']:.3f} on {test['moments']} moments, counting players {test['counting']:.3f}. "
+        f"While the round was open {test['openError']:.3f}, counting {test['openCounting']:.3f}. "
+        + (f"Steps of 10 points are off by {max(steps):.1f} at most." if steps else "Too few moments to test steps of 10 points.")
+    )
+
+
 def _map_pictures(args) -> int:
     from .maps import pictures
     from .store import Store
@@ -260,6 +317,8 @@ def _samples(args) -> int:
     settings = settings_module.load()
     began, progress = time.perf_counter(), make.Progress()
     make.make(settings.samples, Store(settings.data), progress, args.again)
+    if not progress.problem:
+        make.find_key_rounds(settings.samples, Store(settings.data), args.again)
     print(progress.problem or f"The made-up matches are ready ({time.perf_counter() - began:.0f} s).")
     return 1 if progress.problem else 0
 

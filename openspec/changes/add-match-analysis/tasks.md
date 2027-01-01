@@ -1,27 +1,27 @@
 ## 1. Plans
 
-- [ ] 1.1 Name plans on Haven with the rules from section 14.5, with a test for every rule
-- [ ] 1.2 Name plans on other maps from the learned areas
-- [ ] 1.3 Count plans per side and round type, and compare with section 14.6
+- [x] 1.1 Name plans on Haven with the rules from section 14.5, with a test for every rule
+- [x] 1.2 Name plans on other maps from the learned areas
+- [x] 1.3 Count plans per side and round type, and compare with section 14.6
 
 ## 2. Utility
 
-- [ ] 2.1 Count utility by team, player, ability, area and part of the round
-- [ ] 2.2 Add utility damage per player
+- [x] 2.1 Count utility by team, player, ability, area and part of the round
+- [x] 2.2 Add utility damage per player
 - [ ] 2.3 Build the utility table with links to heatmap, replay and 3D
 
 ## 3. Player impact
 
-- [ ] 3.1 Build the win-chance training table from all imported maps
-- [ ] 3.2 Train the four models by series and store the check results
-- [ ] 3.3 Compute round swing, with the test that nothing gets lost
-- [ ] 3.4 Count opening duels, trades and clutches, with tests for close timings
-- [ ] 3.5 Find the key rounds and write their one-line reason
-- [ ] 3.6 Build the player table
+- [x] 3.1 Build the win-chance training table from all imported maps
+- [x] 3.2 Train the four models by series and store the check results
+- [x] 3.3 Compute round swing, with the test that nothing gets lost
+- [x] 3.4 Count opening duels, trades and clutches, with tests for close timings
+- [x] 3.5 Find the key rounds and write their one-line reason
+- [x] 3.6 Build the player table
 
 ## 4. Operator
 
-- [ ] 4.1 Count Operator rounds, holding spots, duels and team buys
+- [x] 4.1 Count Operator rounds, holding spots, duels and team buys
 - [ ] 4.2 Build the Operator page with 2D and 3D spots
 
 ## 5. AI text
@@ -47,7 +47,7 @@
 
 ## 8. Check
 
-- [ ] 8.1 Confirm all ten Haven plan counts match section 14.6
-- [ ] 8.2 Confirm the win-chance check passes on every map with at least 50 games
+- [x] 8.1 Confirm all ten Haven plan counts match section 14.6
+- [x] 8.2 Confirm the win-chance check passes on every map with at least 50 games
 - [ ] 8.3 Click every number on one match page and confirm it opens the right rounds
 - [ ] 8.4 Turn off AI and confirm the page is complete

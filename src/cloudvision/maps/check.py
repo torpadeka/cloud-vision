@@ -148,6 +148,16 @@ def areas(map_name: str, positions: Positions, made: Shape) -> AreaCheck:
     return AreaCheck(used, hit, base, plain)
 
 
+def areas_on(found: Areas, unseen: list[Round]) -> AreaCheck:
+    """Test finished areas on rounds of games that the map was not built from."""
+    later = [r for r in unseen if r.gun and len(r.attack) == 5 and r.plant]
+    if len(found.sites) < 2 or not later:
+        return AreaCheck(0, 0.0, 0.0, 0.0)
+    planted = [site_of(found.sites, r.plant) for r in later]
+    used, hit = _hits(found, later, planted)
+    return AreaCheck(used, hit, max(planted.count(s) for s in found.names) / len(planted), hit)
+
+
 def _hits(found: Areas, rounds: list[Round], planted: list[str | None]) -> tuple[int, float]:
     right = [
         site == planted[n]

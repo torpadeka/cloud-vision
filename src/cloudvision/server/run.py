@@ -48,6 +48,7 @@ def start(settings: Settings, port: int, open_browser: bool) -> int:
     library.get_minimaps()
     library.get_ability_icons()
     library.make_samples()
+    library.find_sample_key_rounds()
     print(f"CloudVision is running at {address}\nPress Ctrl+C to stop.", flush=True)
     if open_browser:
         threading.Timer(0.8, webbrowser.open, [address]).start()
