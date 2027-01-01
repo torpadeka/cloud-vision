@@ -7,6 +7,7 @@ import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
 import { TO_MATCHES, toMatch, toRound, toRounds } from '../ui/route';
 import { comesSoon, KeyRounds } from './KeyRounds';
 import { MapTabs } from './MapTabs';
+import { Operator } from './Operator';
 import { Plans } from './Plans';
 import { Players } from './Players';
 import { RoundStrip } from './RoundStrip';
@@ -98,12 +99,12 @@ function Opened({ series, game, round, list, canImport, onImported }: { series: 
           {game.whyNot ?? 'This page only holds the matches that were saved with it.'}
         </Message>
       )}
-      {state.step === 'ready' && <Review match={state.match} report={state.report} order={order} hasServer={canImport} />}
+      {state.step === 'ready' && <Review match={state.match} mapFile={game.mapFile} report={state.report} order={order} hasServer={canImport} />}
     </>
   );
 }
 
-function Review({ match, report, order, hasServer }: { match: Match; report: Report | null; order: string[]; hasServer: boolean }) {
+function Review({ match, mapFile, report, order, hasServer }: { match: Match; mapFile: string; report: Report | null; order: string[]; hasServer: boolean }) {
   const chances = useWinChances(match.id, comesSoon(match, hasServer));
   return (
     <>
@@ -137,6 +138,7 @@ function Review({ match, report, order, hasServer }: { match: Match; report: Rep
       </section>
       <KeyRounds match={match} order={order} chances={chances} hasServer={hasServer} />
       <Players match={match} order={order} chances={chances} />
+      <Operator match={match} mapFile={mapFile} order={order} />
       <Plans match={match} order={order} />
       <UtilityUse match={match} order={order} />
       {report && <Missing report={report} />}

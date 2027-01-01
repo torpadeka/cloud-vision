@@ -7,7 +7,7 @@ from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
-from .analysis import plans, players, utility
+from .analysis import operator, plans, players, utility
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
@@ -80,6 +80,12 @@ class Library:
         match = read_json(self.store.game(map_id))
         game_map = load_map(self.store, file_of(match["map"], match["date"]))
         return utility.count(match, game_map.place if game_map else None)
+
+    def operator(self, map_id: str) -> dict:
+        """Who held the Operator in this imported match, where, and how it went. Counted when asked."""
+        match = read_json(self.store.game(map_id))
+        game_map = load_map(self.store, file_of(match["map"], match["date"]))
+        return operator.profile(match, game_map.place if game_map else None)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""

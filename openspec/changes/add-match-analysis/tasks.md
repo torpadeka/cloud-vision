@@ -21,7 +21,7 @@
 
 ## 4. Operator
 
-- [ ] 4.1 Count Operator rounds, holding spots, duels and team buys
+- [x] 4.1 Count Operator rounds, holding spots, duels and team buys
 - [ ] 4.2 Build the Operator page with 2D and 3D spots
 
 ## 5. AI text

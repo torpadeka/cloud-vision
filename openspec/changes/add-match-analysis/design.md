@@ -21,6 +21,8 @@ The prototype counts plans for one team over six games and has no numbers for si
 
 **Operator:** on those three maps someone holds one at the start of 4,765 of 18,613 rounds, and it gets about 4 kills per map. A single match gives only a few examples.
 
+**In all 1,983 games:** teams started 11,553 rounds with an Operator. Those players won 2,542 opening duels and lost 1,184.
+
 **Past games don't predict the next site.** A team's own last 150 days picked the next plant site 31.5% of the time, against 29.6% for the average of all teams. The difference could be luck.
 
 ## Goals / Non-Goals
@@ -71,6 +73,14 @@ The prototype counts plans for one team over six games and has no numbers for si
 **Player numbers are counted when the page asks.** That takes a few milliseconds, so they need no command, never get old, and are there for every imported match, also without a win chance. Alternative: save them at the import, which means importing all matches again after every change.
 
 **The table starts by team, not by swing.** The coach can sort by any column. Alternative: the largest swing first, which looks like a ranking of who is good.
+
+**Operator.**
+- An Operator round is one where a player had it when the barriers dropped. Two players of a team can both have one.
+- Opening duels are those of that player, whatever they killed with, and the page names the weapon. Of 515 they won in 400 sampled games, 490 were won with the Operator.
+- Kills with an Operator that was picked up during the round count on the map, but not as an Operator round.
+- A spot is one player in one named place. Its mark lies where the player really stood once, at the position closest to the middle of all of them, so it is never inside a wall. Alternative: the average position.
+- The map shows one team on one side at a time, and starts with the one that had the most Operator rounds.
+- The spots are on the flat map and in a list. The 3D view waits for `add-utility-3d`.
 
 **Parts of the round:** before the barriers drop, first 20 seconds, up to the plant, and after the plant. A plant within the first 20 seconds ends that part.
 
