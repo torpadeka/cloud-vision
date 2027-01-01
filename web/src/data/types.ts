@@ -401,7 +401,7 @@ export interface Habit {
   games: string[][];
   /** Whether the player was in that game, on this agent. */
   played: boolean[];
-  /** In the latest game. `close`: nobody used this lineup, but somebody did almost the same. */
+  /** In the latest game. `close`: the player did not use it, but somebody on the team did almost the same. */
   mark: 'gone' | 'new' | 'close' | null;
   close: string[];
 }

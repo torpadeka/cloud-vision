@@ -39,10 +39,10 @@ export function Changes({ playbook, side, all, nameOf, toLineup }: Props) {
           </tr>
         </thead>
         <tbody>
-          {some.map((h) => (
-            <tr key={`${h.player} ${h.agent} ${h.ability} ${h.spot} ${h.t} ${h.place}`}>
+          {some.map((h, n) => (
+            <tr key={`${n} ${h.player} ${h.ability} ${h.spot}`}>
               <th scope="row"><Name {...{ habit: h, nameOf, toLineup }} /></th>
-              {some === marked && <td><Mark habit={h} last={playbook.games[playbook.games.length - 1]!} /></td>}
+              {some === marked && <td><Mark habit={h} team={playbook.team} last={playbook.games[playbook.games.length - 1]!} /></td>}
               {games.map(({ id }, i) => (
                 <td key={id}>
                   {h.played[i] ? <Open ids={h.games[i]!} t={h.t} who={{ kind: 'player', id: h.player }}>{h.games[i]!.length}</Open> : <span className="hint" role="img" aria-label="not there">–</span>}
@@ -67,7 +67,7 @@ export function Changes({ playbook, side, all, nameOf, toLineup }: Props) {
       )}
       <p className="hint scout-more">
         Habits are lineups and starting with the Operator. Gone: in every earlier game, and in no round of the latest. New: in at least 3 rounds of the latest game, and never before.
-        {habits.some((h) => h.mark === 'close') && ' Almost the same: nobody on the team used this lineup, but somebody stood and aimed nearly the same.'}
+        {habits.some((h) => h.mark === 'close') && ' Almost the same: the player did not use this lineup, but somebody on the team stood and aimed nearly the same.'}
         {habits.some((h) => h.played.includes(false)) && ' A dash means that the player was not in that game or played another agent.'}
       </p>
     </section>
@@ -81,9 +81,9 @@ function Name({ habit: { player, agent, ability, spot, place, t }, nameOf, toLin
 }
 
 /** What is different in the latest game. A lineup is also gone when its player sat out or played another agent, so this says it. */
-function Mark({ habit: { mark, player, agent, played, close }, last }: { habit: Habit; last: Playbook['games'][number] }) {
-  if (mark === 'close') return <>Almost the same<small>in <Open ids={close} who={{ kind: 'player', id: player }}>{count(close.length, 'round')}</Open></small></>;
-  if (mark === 'new') return <><b>New</b>{!played.slice(0, -1).includes(true) && <small>{agent ? `their first game here as ${agentName(agent)}` : 'their first game here'}</small>}</>;
+function Mark({ habit: { mark, player, agent, played, close }, team, last }: { habit: Habit; team: string; last: Playbook['games'][number] }) {
+  if (mark === 'close') return <>Almost the same<small>in <Open ids={close} who={{ kind: 'team', id: team }}>{count(close.length, 'round')}</Open></small></>;
+  if (mark === 'new') return <><b>New</b>{!played.slice(0, -1).includes(true) && <small>{agent ? `their first of these games as ${agentName(agent)}` : 'their first of these games'}</small>}</>;
   const now = last.players.find((p) => p.id === player)?.agent;
   return <><b>Gone</b>{!played[played.length - 1] && <small>{now ? `played ${agentName(now)}` : "didn't play"}</small>}</>;
 }

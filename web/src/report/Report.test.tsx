@@ -230,10 +230,11 @@ it('shows habits game by game, and which are gone or new', async () => {
   const name = 'What changed on attack';
   expect(cells(name, /^Poison Cloud/)).toEqual(['Gone', '2', '1', '0']);
   expect(cells(name, /^Snake Bite/)).toEqual(["Gonedidn't play", '1', '1', '–']);
-  expect(cells(name, /^Starts with the Operator/)).toEqual(['Newtheir first game here', '–', '–', '3']);
+  expect(cells(name, /^Starts with the Operator/)).toEqual(['Newtheir first of these games', '–', '–', '3']);
   expect(screen.getByText(/^Habits are lineups/).textContent).toMatch(/Almost the same: .* A dash means/);
   expect(cells(name, /^Toxic Screen/)).toEqual(['Almost the samein 1 round', '2', '1', '0']);
   const table = screen.getByRole('table', { name });
+  expect(href('1 round', table)).toEqual(['#/match/s3-1/round/4?sel=t1']);
   expect(within(table).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Habit', 'Latest game', '1 Jan 2026Blue2 rounds', '2 Jan 2026Blue1 round', '3 Jan 2026Blue0 rounds']);
   expect(href('Poison Cloud', table)).toEqual(['#/match/s3-1/lineups?team=1&side=attack&open=ann+viper+poison-cloud&spot=1']);
   expect(href('2', table)[0]).toBe('#/rounds?r=s1-1%3A1&r=s1-1%3A2&t=3&sel=pann');
@@ -249,7 +250,7 @@ it('says on which agent the player was instead', async () => {
   await open(undefined, files_);
   await map();
   expect(cells('What changed on attack', /^Poison Cloud/)[0]).toBe('Goneplayed Omen');
-  expect(cells('What changed on attack', /^Recon Bolt/)[0]).toBe('Newtheir first game here as Sova');
+  expect(cells('What changed on attack', /^Recon Bolt/)[0]).toBe('Newtheir first of these games as Sova');
 });
 
 it('says when nothing changed, and that two games are too few', async () => {
