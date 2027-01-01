@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import type { Round } from '../data/types';
-import { cast, catalog, drawing, match, played, players, series, serve } from '../testing';
+import { cast, catalog, drawing, mapFile, match, played, players, series, serve } from '../testing';
+import { toCast } from '../ui/route';
 import { SHAPES } from './CastMark';
 import { useClock } from './clock';
 
@@ -219,4 +220,48 @@ it('keeps the list open in the next round, and forgets the clicked event', async
   });
   expect(screen.getByRole('list', { name: 'Events' })).toBeTruthy();
   expect(useClock.getState()).toMatchObject({ round: 2, time: 0, event: null });
+});
+
+it('opens the 2D facts from a sign when the map is missing and keeps the scrubbed moment and filter on close', async () => {
+  const page = await open();
+  const selected = { kind: 'player', id: 'ann' } as const;
+  act(() => {
+    useClock.getState().select(selected);
+    useClock.getState().seek(13);
+    useClock.getState().play();
+  });
+  fireEvent.click(page.querySelector('[data-cast="c2"]')!);
+  const card = within(screen.getByRole('complementary', { name: 'Selected throw' }));
+  expect(await card.findByText(/no 3D shape/)).toBeTruthy();
+  expect(card.getByText(/rough position/)).toBeTruthy();
+  expect(card.getByText(/Aim · 0.000, 1.000, 0.000/)).toBeTruthy();
+  expect(useClock.getState()).toMatchObject({ time: 12, playing: false });
+  fireEvent.change(screen.getByRole('slider'), { target: { value: '26' } });
+  fireEvent.click(card.getByRole('button', { name: 'Close' }));
+  expect(useClock.getState()).toMatchObject({ time: 26, selected, event: 'c2', inspecting: false });
+});
+
+it('opens an event with no recorded position without requesting the map', async () => {
+  await open();
+  fireEvent.click(list().getByRole('button', { name: /cat used Dark Cover/ }));
+  expect(screen.getByText(/No exact 3D position/)).toBeTruthy();
+  expect(screen.queryByLabelText('3D map of the throw')).toBeNull();
+  expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).startsWith('data/maps/'))).toBe(false);
+});
+
+it('opens the exact throw from a list link and respects the map quality check', async () => {
+  const second = cast('c2', 15, 'bob', 'recon-bolt');
+  const round = played(1, { casts: [cast('c1', 15, 'ann', 'toxic-screen'), second] });
+  const map = mapFile({ map: 'haven', madeUp: false });
+  map.check.use3d = false;
+  map.check.why2d = 'Too little floor measured.';
+  await open([round], { 'data/maps/haven.json': map });
+  await act(async () => {
+    window.history.pushState(null, '', toCast('s1-1', 1, second));
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  expect(await screen.findByText(/Too little floor measured/)).toBeTruthy();
+  expect(useClock.getState()).toMatchObject({ time: 15, event: 'c2', playing: false });
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+  expect(screen.queryByLabelText('Selected throw')).toBeNull();
 });

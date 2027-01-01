@@ -4,6 +4,7 @@ import { countdown, HOW, mapName } from '../data/words';
 import { RoundStrip } from '../match/RoundStrip';
 import { Choice, Message } from '../ui/parts';
 import { type At, readList, toMatch, toRound, toRounds } from '../ui/route';
+import { ThrowDrawer } from '../utility3d/ThrowDrawer';
 import { useIcons } from './AbilityIcon';
 import { useClock } from './clock';
 import { Controls, jump } from './Controls';
@@ -58,6 +59,8 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
   // Until the clock has moved to this round, its time and selection belong to another one.
   const time = useClock((c) => (c.match === match.id && c.round === round.n ? c.time : 0));
   const selected = useClock((c) => (c.match === match.id && c.round === round.n ? c.selected : null));
+  const inspecting = useClock((c) => c.inspecting && c.match === match.id && c.round === round.n ? c.event : null);
+  const cast = inspecting && round.casts.find((c) => c.id === inspecting);
   const events = useMemo(() => moments(round).filter((m) => involves(selected, m, match, round)), [match, round, selected]);
   useKeys(round, events);
   const [pointed, setPointed] = useState<string | null>(null);
@@ -150,6 +153,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
           </details>
         )}
       </div>
+      {cast && <ThrowDrawer match={match} round={round} mapFile={mapFile} cast={cast} teams={teams} shown={shown} />}
       <div className="side">
         <Choice label="Next to the map" options={PANELS} value={panel} onChange={setPanel} />
         {panel === 'players' ? (
@@ -212,7 +216,8 @@ function useKeys(round: Round, events: Moment[]) {
         const way = e.key === 'ArrowRight' ? 1 : -1;
         if (e.shiftKey) jump(round, events, way > 0 ? 'next' : 'previous');
         else seek(time + way);
-      } else if (e.key === 'Escape' && selected) select(null);
+      } else if (e.key === 'Escape' && useClock.getState().inspecting) useClock.getState().closeThrow();
+      else if (e.key === 'Escape' && selected) select(null);
       else return;
       e.preventDefault();
     };

@@ -13,9 +13,15 @@ export function useAddress(match: Match, round: Round, list: string) {
     const route = parse(hash);
     if (route.page !== 'match' || route.id !== match.id || route.round !== round.n) return false;
     const selected = route.selected && exists(route.selected, match) ? route.selected : null;
-    useClock.getState().open(match.id, round, { t: route.t, selected });
+    const query = new URLSearchParams(hash.split('?')[1]);
+    const id = query.get('cast');
+    const cast = id && round.casts.find((c) => c.id === id);
+    const t = cast && !query.has('t') ? cast.t : route.t;
+    useClock.getState().open(match.id, round, { t, selected, cast: cast ? cast.id : undefined });
     return true;
-  }, ({ time, selected }) => toRound(match.id, round.n, { t: time, selected, list })), [match, round, list]);
+  }, ({ time, selected, event, inspecting }) => toRound(match.id, round.n, {
+    t: time, selected, list, cast: inspecting && event ? event : undefined,
+  })), [match, round, list]);
 }
 
 /** Keep a replay link current without adding a history entry at each step. */

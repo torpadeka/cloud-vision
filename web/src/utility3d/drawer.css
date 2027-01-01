@@ -1,0 +1,46 @@
+@media (min-width: 801px) {
+  .replay:has(.throw) {
+    grid-template: "about strip strip" auto "about stage throw" auto "now stage throw" 1fr "notes stage throw" auto
+      "controls controls controls" auto / min(20vw, 220px) minmax(0, 1fr) minmax(320px, 42%);
+  }
+  .replay:has(.throw) .side { display: none; }
+}
+@media (min-width: 1340px) {
+  .replay:has(.throw) {
+    grid-template: "about strip strip teams" auto "about stage throw teams" auto "now stage throw teams" 1fr
+      "notes stage throw teams" auto "controls controls controls controls" auto / 210px minmax(0, 1fr) 35% 226px;
+  }
+  .replay:has(.throw) .side { display: flex; }
+}
+.throw {
+  grid-area: throw;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: var(--panel);
+  font-size: 13px;
+}
+.throw:focus { outline: none; }
+.throw header, .camera-buttons { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.throw h2 { font-size: 1.15rem; margin-bottom: 3px; }
+.throw button { padding: 7px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; }
+.throw button:hover, .throw button[aria-pressed=true] { background: var(--ink); color: var(--page); }
+.throw summary { cursor: pointer; font-weight: 600; }
+.throw-facts { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.throw-map { position: relative; flex: 1 0 200px; border-radius: 14px; background: #222731; color: white; overflow: hidden; }
+.throw-map canvas { position: absolute; width: 100%; height: 100%; cursor: grab; outline-offset: -4px; }
+.throw-map canvas:focus-visible { outline-color: white; }
+.throw-map canvas:active { cursor: grabbing; }
+.throw-map p { position: absolute; bottom: 10px; left: 10px; padding: 5px 10px; border-radius: 12px; background: #161b24dc; pointer-events: none; }
+.aim-key::before { content: ""; display: inline-block; width: 28px; border-bottom: 2px dashed; margin: 0 8px 3px 0; }
+.crosshair { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; pointer-events: none; }
+@media (max-width: 800px) {
+  .throw { flex: none; margin: 0; scroll-margin: 64px 0 150px; }
+  .throw-map { flex-basis: min(85vw, 45dvh); }
+}
