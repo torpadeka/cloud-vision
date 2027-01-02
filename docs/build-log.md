@@ -419,3 +419,17 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - The card of the round showed a chance of 5% without saying how many rounds it comes from, and called its moment the biggest change, which it wasn't.
 - Closing the tip left it in the address, so it opened again on the way back.
 - A first screen with a missing link could have been published. `save-demo` now ends with an error.
+
+## 2 January 2027: the demo's matches on Haven (issue #36)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- `save-demo --map haven` plays the made-up matches on the real Haven, from the map in our release. GitHub Actions makes the demo this way. The app on a PC keeps our own map for them.
+
+**What the agent's own checks found**
+- In small samples the matches looked balanced. In all 988 rounds of the first complete demo, attackers still won 63%, so the samples got larger.
+- That demo also had no site meter. All attackers walked to their site together from the start, so counting the nearest players was right in all 889 rounds and the meter couldn't do better. Now they sometimes spread out or feint, and the meter passes its test again.
+- In the final 995 rounds, attackers won 54.6% and planted in 70%. In 1,258 rounds of 60 real matches on Haven it was 50.6% and 67%.
+- The matches on our own map came out the same as before, byte for byte, in the one that was compared.
+- In Chrome, all four links of "Start here" opened at their moment, without page errors or requests to other websites.

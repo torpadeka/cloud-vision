@@ -79,9 +79,11 @@ From the data license and its README:
 
 **The demo's made-up matches are played on Haven.** The generator can use any finished map file, so judges see a map they know. If the organizers say no to public map shapes, the demo uses the made-up map.
 
-Two things a trial on 2 January 2027 showed, before this can be built:
-- The matches need a map file of their own, such as `haven-demo`. Under the name `haven`, building their map would overwrite the real one on a PC with GRID data.
-- The generator's defenders only know maps with two sites. In 8 trial matches on Haven, attackers won 132 of 173 rounds, against 82 of 160 on the made-up map.
+- `save-demo --map haven` copies the finished map from `site-maps`, which the build gets from our release, and plays on its floor. Upper floors above other floors are left out. Nothing is learned from real matches, except where teams stand when a round starts: one point per side, the middle of 60 matches.
+- These matches, their models and tests get a folder of their own, `demo-on-haven`. In the normal folder they would share the name `haven` with the real map and its tests, and overwrite them.
+- With three sites, each team has its own way to defend and attack, and defenders notice an attack from farther away and wait for the last one before a retake. Without that, attackers won 132 of 173 rounds in a trial. In 60 real matches on Haven they won 50.6% of 1,258 rounds and planted in 67%.
+- Attackers start together, spread out, or feint. When they always started together, the nearest players gave the site away in every round, and the site meter couldn't beat a plain count.
+- The app on a PC keeps the made-up map for its made-up matches, so they need no real map file.
 
 **The links of "Start here" are picked by rule when the demo is made** (#36), so they can't break when the made-up matches change:
 - The round has the biggest swing in win chance of all matches, and the summary is of the same match.

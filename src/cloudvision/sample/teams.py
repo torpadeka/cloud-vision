@@ -81,8 +81,8 @@ class Style:
     """Share of rounds in which they go early."""
     split: float
     """Share of rounds in which two players come through mid."""
-    defense: tuple[tuple[int, int, int], ...]
-    """Players on A, in mid and on B. The first one is used most."""
+    defense: tuple[tuple[int, ...], ...]
+    """Players on A, in mid, on B, and on C if there is one. The first one is used most."""
 
 
 @dataclass(frozen=True)
@@ -92,15 +92,24 @@ class MadeUpTeam:
     players: tuple[tuple[str, str], ...]
     """Name and agent. The first player uses the Operator."""
     style: Style
+    three: Style
+    """How they play on a map with three sites."""
+
+    def style_on(self, sites: int) -> Style:
+        return self.three if sites == 3 else self.style
 
 
 TEAMS = (
     MadeUpTeam("demo-t1", "Copper Foxes", (("rustle", "raze"), ("kindle", "sova"), ("ochre", "viper"), ("marl", "killjoy"), ("tinder", "omen")),
-               Style("A", 0.35, 0.3, ((2, 1, 2), (3, 0, 2)))),
+               Style("A", 0.35, 0.3, ((2, 1, 2), (3, 0, 2))),
+               Style("C", 0.35, 0.3, ((2, 0, 1, 2), (2, 1, 0, 2)))),
     MadeUpTeam("demo-t2", "Night Harbor", (("skiffle", "jett"), ("lanternfish", "brimstone"), ("brine", "cypher"), ("moorhen", "skye"), ("tidepool", "fade")),
-               Style("B", 0.2, 0.45, ((2, 0, 3), (2, 1, 2)))),
+               Style("B", 0.2, 0.45, ((2, 0, 3), (2, 1, 2))),
+               Style("A", 0.2, 0.45, ((2, 0, 0, 3), (2, 0, 1, 2)))),
     MadeUpTeam("demo-t3", "Paper Comets", (("quire", "neon"), ("vellum", "omen"), ("foldaway", "kay/o"), ("confetto", "sova"), ("inkling", "killjoy")),
-               Style("B", 0.5, 0.15, ((2, 1, 2), (1, 2, 2)))),
+               Style("B", 0.5, 0.15, ((2, 1, 2), (1, 2, 2))),
+               Style("C", 0.5, 0.15, ((2, 0, 1, 2), (2, 0, 0, 3)))),
     MadeUpTeam("demo-t4", "Velvet Anvil", (("corduroy", "phoenix"), ("tongs", "viper"), ("satinet", "sage"), ("bellows", "breach"), ("hemline", "cypher")),
-               Style("A", 0.15, 0.35, ((3, 0, 2), (2, 1, 2), (3, 1, 1)))),
+               Style("A", 0.15, 0.35, ((3, 0, 2), (2, 1, 2), (3, 1, 1))),
+               Style("B", 0.15, 0.35, ((3, 0, 0, 2), (2, 1, 0, 2), (1, 0, 2, 2)))),
 )

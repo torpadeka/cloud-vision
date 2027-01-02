@@ -63,6 +63,7 @@ def play_map(arena: Arena, teams: tuple[MadeUpTeam, MadeUpTeam], seed: str) -> P
         number = len(rounds) + 1
         first_attacks = number <= HALF if number <= 2 * HALF else number % 2 == 1
         attack, defense = teams if first_attacks else teams[::-1]
+        attacks, defends = (t.style_on(len(arena.sites)) for t in (attack, defense))
         gear = {}
         for t in teams:
             _new_round(squads[t.id], number)
@@ -71,8 +72,8 @@ def play_map(arena: Arena, teams: tuple[MadeUpTeam, MadeUpTeam], seed: str) -> P
         poor = sum(gear[p.id].value for p in squads[attack.id]) < 10_000
         sim = RoundSim(
             spots, rng, squads[attack.id], squads[defense.id],
-            plan=make_plan(rng, attack.style, arena, poor),
-            setup=rng.choices(defense.style.defense, (6, 3, 2)[: len(defense.style.defense)])[0],
+            plan=make_plan(rng, attacks, arena, poor),
+            setup=rng.choices(defends.defense, (6, 3, 2)[: len(defends.defense)])[0],
             buy_time=45.0 if number in (1, HALF + 1) else 30.0,
         )
         sim.play()

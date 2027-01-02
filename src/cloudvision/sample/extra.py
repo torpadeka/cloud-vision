@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from concurrent.futures import Executor
+from functools import partial
 from itertools import combinations
+from pathlib import Path
 
 from ..analysis.win_inputs import GameRows, read_match
 from ..importer.rounds import SIDES
-from .arena import foundry
+from .arena import arena_on
 from .match import PlayedMap, PlayedRound, play_map
 from .teams import TEAMS
 
@@ -15,16 +17,17 @@ GAMES = 300
 """With the 8 listed matches and 40 more, one 10-point step was off by 9.7 points. With 300 more, all were within 3."""
 
 
-def play_extra(pool: Executor) -> list[GameRows]:
+def play_extra(pool: Executor, map_file: Path | None = None) -> list[GameRows]:
     """All extra matches, read like imported ones."""
-    return list(pool.map(_play, range(GAMES), chunksize=5))
+    return list(pool.map(partial(_play, map_file), range(GAMES), chunksize=5))
 
 
-def _play(number: int) -> GameRows:
+def _play(map_file: Path | None, number: int) -> GameRows:
     """Runs in another process, so it must stay a top-level function."""
     pairs = list(combinations(TEAMS, 2))
     series = f"extra-{number}"
-    return read_match(as_match(play_map(foundry(), pairs[number % len(pairs)], seed=series), series), foundry().name)
+    arena = arena_on(map_file)
+    return read_match(as_match(play_map(arena, pairs[number % len(pairs)], seed=series), series), arena.name)
 
 
 def as_match(played: PlayedMap, series: str) -> dict:

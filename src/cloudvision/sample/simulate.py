@@ -102,7 +102,7 @@ class Cloud:
 
 
 class RoundSim:
-    def __init__(self, spots: Spots, rng: Random, attack: list[Player], defense: list[Player], plan: Plan, setup: tuple[int, int, int], buy_time: float):
+    def __init__(self, spots: Spots, rng: Random, attack: list[Player], defense: list[Player], plan: Plan, setup: tuple[int, ...], buy_time: float):
         self.spots, self.arena, self.rng, self.plan = spots, spots.arena, rng, plan
         self.attack, self.defense, self.players = attack, defense, attack + defense
         self.t = self.begin = -buy_time
@@ -113,6 +113,13 @@ class RoundSim:
         self.planted: float | None = None
         self.called: str | None = None
         self.saving = self.hiding = False
+        self.three = len(spots.arena.sites) == 3
+        """With three sites the ways are longer, so defenders notice an attack from farther away, react sooner, and wait for each other before
+        a retake. Without that, attackers won about two of three rounds on Haven."""
+        self.heard = 44 if self.three else 24
+        """Meters from a site where attackers give away where they go."""
+        self.gather = 11.0
+        """How long after the plant the defenders go in together."""
         self.clouds: list[Cloud] = []
         self.later: list[tuple[float, Callable[[], None]]] = []
         self._last = self.begin
@@ -125,7 +132,7 @@ class RoundSim:
                 p.busy = p.blind = p.slow = p.next_shot = -99.0
                 p.noticed, p.hurt_by, p.still_since = {}, {}, self.begin
         areas = [*spots.arena.sites]
-        where = [areas[0]] * setup[0] + [MID] * setup[1] + [areas[-1]] * setup[2]
+        where = [area for area, number in zip((areas[0], MID, *areas[1:]), setup, strict=True) for _ in range(number)]
         for i, p in enumerate(attack):
             p.script = [self._attack(p, i)]
         for p, area in zip(defense, where, strict=True):
@@ -304,6 +311,9 @@ class RoundSim:
         for a in self.attack:
             if a.alive:
                 a.script = [self._guard(a, site)]
+        if self.three:
+            far, _ = self.arena.ways_to(self.spots.rear[site])
+            self.gather = max([self.gather, *(float(far[self.arena.closest(*d.pos)]) / RUN + 2 for d in self.defense if d.alive)])
         for d in self.defense:
             if d.alive:
                 d.script = [self._retake(d, site)]
@@ -340,7 +350,7 @@ class RoundSim:
             return
         for site, center in self.arena.sites.items():
             spot = self.arena.points[center]
-            close = [a for a in self.attack if a.alive and math.dist(a.pos, spot) < 24]
+            close = [a for a in self.attack if a.alive and math.dist(a.pos, spot) < self.heard]
             seen = sum(any(a.id in d.noticed for d in self.defense) for a in close)
             if seen >= 2 or len(close) >= 3:  # seen or heard
                 self.called = site
@@ -378,7 +388,7 @@ class RoundSim:
             yield from self._walk(p, p.habits.place(self.rng, "hold", site))
 
     def _help(self, p: Player, site: str) -> Script:
-        yield from self._wait(self.t + self.rng.uniform(1, 3 if self.area[p.id] == MID else 9))
+        yield from self._wait(self.t + self.rng.uniform(1, 3 if self.area[p.id] == MID else 5 if self.three else 9))
         yield from self._use(p, self.spots.rear[site], "dash", "boost", chance=0.5)
         yield from self._walk(p, p.habits.place(self.rng, "back", site))
         yield from self._use(p, self.arena.sites[site], "recon", "scout", "flash", "stun", "smoke", chance=0.8)
@@ -396,7 +406,7 @@ class RoundSim:
             while True:
                 yield
         yield from self._walk(p, p.habits.place(rng, "back", site))
-        together = self.planted + 11
+        together = self.planted + self.gather
         yield from self._wait(together - 3)
         yield from self._use(p, self.arena.sites[site], "recon", "scout", "ult-area", "ult-hit", "ult-revive", chance=0.9)
         yield from self._wait(together - 1.5)
@@ -592,5 +602,9 @@ def make_plan(rng: Random, style: Style, arena: Arena, short_of_money: bool) -> 
         go = rng.uniform(12, 20)
     else:
         lobbies = (site, site, other, *((MID, MID) if split else (other, MID)))
+        if len(sites) == 3:
+            # Together from the start, spread out, or a feint. Always together, the site would be known after 10 seconds.
+            together, feint = (site, site, site, *((MID, MID) if split else (site, other))), (other, other, other, MID, MID if split else site)
+            [lobbies] = rng.choices((together, lobbies, feint), (4, 4, 2))
         go = rng.uniform(34, 66)
     return Plan(site, go, lobbies, 2 if split else 0)
