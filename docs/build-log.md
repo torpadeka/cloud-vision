@@ -414,3 +414,15 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Pairing each hit for itself, as the prototype did, said of 140 Nanoswarms that they hurt someone, only because a victim ran from one aim toward another. Hits without a break now belong to one throw.
 - A second agent read the code and ran it over all real matches. It found damage credited to a shock bolt 0.02 seconds after it was thrown, and one area halfway between two victims 67 m apart. Both are fixed. Now all 24,568 areas in the real matches have a victim inside.
 - Nanoswarm keeps the prototype's 90 seconds, which loses 1.8% of the certain throws. They stay "not known yet".
+
+## 2 January 2027: a match's utility as a heatmap (issue #12)
+
+**Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet 5.6 for the first version of the page and the 3D view).
+
+**Built**
+- A Utility page for every match: a heatmap of where utility was thrown from, flat and in 3D, with six filters, a switch to estimated landings, and every throw of one player.
+
+**What the agent's own checks found**
+- On a real Haven match, a count of the raw file with separate code gave the same throws and rounds for five choices of filters, and the squares added up to them.
+- Pictures showed what the tests didn't: the legend said darker for blocks that get brighter, one player's throws were specks in 3D, and overlapping landings were solid black.
+- With two maps on one page, the zoom keys moved both. Now they move the one with the focus.

@@ -22,9 +22,9 @@
 
 ## 4. Whole match
 
-- [ ] 4.1 Add the player view with grouped throws
-- [ ] 4.2 Add the heatmap in 2D and 3D with filters, counts and click-through
-- [ ] 4.3 Add the landing layer with the count of unknown landings
+- [x] 4.1 Add the player view with grouped throws
+- [x] 4.2 Add the heatmap in 2D and 3D with filters, counts and click-through
+- [x] 4.3 Add the landing layer with the count of unknown landings
 
 ## 5. Check
 
