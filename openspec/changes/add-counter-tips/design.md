@@ -31,7 +31,7 @@ So a tip can show how a plan was beaten. It can't say why.
 
 **Goals:**
 - A coach gets from "they do this a lot" to "watch these three rounds" in one click.
-- Each tip ends with something to try in practice, taken from rounds that really happened.
+- Each tip ends with something to try in practice, taken from rounds that really happened, or says that its counts give nothing to try.
 - No sentence claims more than the data shows.
 
 **Non-Goals:**
@@ -61,7 +61,7 @@ A first kill or a stopped plant is part of winning a round, not advice. Mixing t
 - "Spot it", from early signs.
 - "When it was beaten", from the facts.
 - "Watch", with 2 to 4 rounds, newest first and from different games.
-- "Test in practice", an idea copied from rounds that happened. It must name those rounds.
+- "Test in practice", an idea copied from rounds that happened. It must name those rounds. If it was more common when the plan worked, only the count is shown (#95): before that rule, 12 to 14% of the ideas on Haven, Lotus and Ascent clearly pointed the wrong way. The rule removes 835 of 3,152 ideas (26%), because it also takes out those marked "just as common" that were slightly more common when the plan worked.
 
 Code adds a fixed note under every tip: "Ideas to test in practice, not proven counters."
 
