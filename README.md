@@ -2,25 +2,98 @@
 
 Review VALORANT matches round by round, see every piece of utility where it was used, and learn how an opponent's plans were beaten.
 
-Our entry for the Cloud9 x JetBrains hackathon "Sky's the Limit". **Work in progress.**
+CloudVision is for coaches and analysts. It reads the match data of professional games and turns it into rounds to watch. Every number on its pages can be opened, down to the moment it came from.
 
-## Start
+Our entry for the hackathon "Sky's the Limit" by Cloud9 and JetBrains, in the category VALORANT Tactical Scouting, Utility Placement & Operator Profiler.
 
-You need [uv](https://docs.astral.sh/uv/) and [Node.js](https://nodejs.org/) 22.12 or newer.
+![A round in the replay. Left: both teams on a flat map of Haven. Right: the same moment in 3D, with a thrown Incendiary, its aim and the area where it hurt someone.](docs/images/replay-3d.png)
+
+*All pictures here show made-up matches with made-up teams, on our own drawing of the map.*
+
+- **Replay:** watch any round on the map, with every kill, plant and use of utility. Open a throw in 3D and look through the thrower's eyes.
+- **Match summary:** the rounds that decided the match, what each player did, the economy, and who held the Operator where.
+- **Lineups:** the throws a team repeats, from which spot, how often, and which plan they often came with.
+- **Scouting:** a report about any team on any map, and one printed page for the players.
+- **How a plan was beaten:** the rounds in which it failed, what the other team did in them, and what to try in practice.
+
+![Rounds to watch: five rounds with one sentence each on what happened, and a table of what each player did.](docs/images/rounds-to-watch.png)
+
+![The lineups of a team on Haven: a list of abilities, five numbered spots on the map, and how many rounds each was used in.](docs/images/lineups.png)
+
+![Two tables next to each other: how often defenders did something in rounds where the plan was beaten, and how often in rounds where it worked.](docs/images/how-beaten.png)
+
+How it works, how well each part did in its test, and what it can't do is in [docs/method.md](docs/method.md).
+
+## Quick start
+
+This starts the app with made-up matches. It needs no account, no key and no match data.
+
+1. Install [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/) and [Node.js](https://nodejs.org/) 22.12 or newer. You don't need to install Python, because uv brings the right version.
+2. Open a terminal in an empty folder and run these commands one after the other:
 
 ```bash
+git clone https://github.com/torpadeka/cloud-vision.git
+cd cloud-vision
 npm --prefix web ci
 npm --prefix web run build
 uv run cloudvision
 ```
 
-The app opens in your browser with made-up matches. `uv run cloudvision doctor` checks your setup and shows how to add the real ones.
+The app opens in your browser. The first start takes longer, because it makes the matches. Everything it writes goes to `cloudvision-data`, next to the project folder. To stop it, press Ctrl+C in the terminal.
+
+If something doesn't work, `uv run cloudvision doctor` checks your setup and says how to fix it.
 
 In PyCharm, open the folder and pick **CloudVision** in the run menu. The other entries there start the tests and the web dev server.
 
-## Match coverage
+## Real matches from GRID
 
-The hackathon GRID dataset covers January 2025 to September 2026. It includes VCT Americas 2025, Masters Toronto 2025 and Game Changers in 2025 and 2026. Newer matches are outside that dataset. **Pro matches** shows the dates and event list for the data on your computer.
+The real matches are not part of this project. They come from the [data repo of the hackathon](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter), and its license says who may use them and until when. Read it first.
+
+1. In the `cloud-vision` folder, download the data next to the project. It is about 1 GB to download and 2 GB on disk.
+
+```bash
+git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git ../stl-hackathon-2026-grid-starter
+git -C ../stl-hackathon-2026-grid-starter sparse-checkout set meta val val-ability-supplements
+```
+
+2. Start the app again with `uv run cloudvision`. The real matches are now under **Pro matches**. A match is imported when you first open it, which takes a few seconds.
+3. Some parts first learn from many matches. To turn them all on for one map, such as Haven, stop the app and run:
+
+```bash
+uv run cloudvision import --map haven
+uv run cloudvision build-map haven
+uv run cloudvision win-chance
+uv run cloudvision site-meter haven
+uv run cloudvision similar-rounds haven
+uv run cloudvision find-rules
+```
+
+For every map, use `--all` instead of `--map haven` and `haven`. All maps together need about 1 GB more on disk. How long that takes depends on your PC: importing took us about 5 minutes, and the site meter between 1 and 8.
+
+To keep the data somewhere else, copy `.env.example` to `.env` and set the two folders there. They must be outside the project.
+
+The data covers January 2025 to September 2026. It includes VCT Americas 2025, Masters Toronto 2025 and Game Changers in 2025 and 2026. **Pro matches** shows the dates and events of the matches on your computer.
+
+AI text is optional and off at first. [AI text](#ai-text) says how to set it up.
+
+## Limits
+
+- **The data doesn't record where utility landed,** or who was flashed. The app shows where a player stood and aimed. A landing is only shown as an estimate, or after somebody confirmed it in a custom game.
+- **Tips are ideas to test in practice, not proven counters.** We tested whether past rounds can tell what beats a plan. They can't.
+- **A report says what a team did, not what it will do.** A team's past games hardly helped to name its next site.
+- **Positions are not a video.** A player's position changes about every 1.7 seconds in the data.
+- **The 3D maps are measured from where players were.** The floor is real, the height of walls is not.
+- **Some maps miss some parts.** Each map has to pass a test for each part. Plans are off on Bind, for example, and the page says why.
+
+Each model was tested on matches it never learned from:
+
+| Part | Result | Simple guess on the same rounds |
+| --- | --- | --- |
+| Chance to win a round | error of 0.131, lower is better | 0.142 when counting players and the plant |
+| Site meter on Haven, 20 seconds in | right in 3,403 of 5,208 rounds, 65.3% | 62.2% when counting the players near each site |
+| Similar rounds on Haven | same plant site in 59.5% of 4,926 rounds | 43.1% when always naming the same site |
+
+The gains are small, and the site meter is off on 8 of 14 real map files because it couldn't prove one there. All maps and weak spots are in [docs/method.md](docs/method.md).
 
 ## Commands
 
@@ -98,7 +171,7 @@ On a match summary, choose **Open N rounds together** to stack their player posi
 
 On attack rounds, the replay shows which site the attackers' positions point to, if they plant. It changes every 5 seconds, names a site from 70%, and only uses what was recorded before that moment. At the plant it shows the real site and when the meter first settled on it.
 
-Run `uv run cloudvision site-meter --all` once after `build-map`, and again after adding matches. It takes about a minute. The meter shows only on maps where it beats counting the players near each site, on matches it never learned from. The made-up matches have it from the start.
+Run `uv run cloudvision site-meter --all` once after `build-map`, and again after adding matches. It took 1 to 8 minutes on our PCs. The meter shows only on maps where it beats counting the players near each site, on matches it never learned from. The made-up matches have it from the start.
 
 ## Match summary
 
@@ -250,7 +323,15 @@ The match data is licensed and stays outside this folder. Every commit runs `uv 
 
 Before we submit, `uv run cloudvision check-submission` looks at every file in every commit, also on other branches and in pull requests, and at files that were deleted later. It names the commit and the file. It also checks the license, this README and the shared PyCharm files, and runs all tests and the demo with its searches. The demo needs the real maps, so run `collect-maps` once before. That takes about 5 minutes, so `--quick` leaves out the tests and the demo. Only when all of it is fine does it list what a person has to look at.
 
-Match data is provided by GRID. Minimaps and ability icons belong to Riot Games, are loaded on your own computer and are not part of this repo.
+## Credits
+
+- **Match data:** provided by GRID, through the data repo that Cloud9 made for the hackathon. None of it is in this repo.
+- **Minimaps, ability icons and place names:** they belong to Riot Games. The app loads them from [valorant-api.com](https://valorant-api.com/), a community project, onto your own computer. They are not part of this repo.
+- **Made with:** PyCharm and JetBrains Air, and Claude Code. [docs/build-log.md](docs/build-log.md) says what was done where, and what a person decided.
+- **Built on:** Python, FastAPI, NumPy, SciPy, scikit-learn and Shapely, and React, three.js, Zustand and Vite.
+- **Font:** Mona Sans, by GitHub.
+
+Cloud9, JetBrains, GRID and Riot Games did not make this project and don't endorse it. Their names are only used to say what we worked with.
 
 CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
