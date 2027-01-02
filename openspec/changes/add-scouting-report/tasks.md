@@ -17,9 +17,9 @@
 
 ## 4. Player plan
 
-- [ ] 4.1 Write lines from facts by code
-- [ ] 4.2 Add the AI draft through `ai-writer`
-- [ ] 4.3 Add the coach's fields, saving, copying and the print view
+- [x] 4.1 Write lines from facts by code
+- [x] 4.2 Add the AI draft through `ai-writer`
+- [x] 4.3 Add the coach's fields, saving, copying and the print view
 - [ ] 4.4 Extend the sample matches so one team has a full report. The playbook part is there: all four made-up teams have plans, early signs, plants, utility and an Operator
 
 ## 5. Check

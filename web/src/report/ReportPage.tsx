@@ -10,6 +10,7 @@ import { type Asked, mapLabel, mapsOf, readAsked, writeAsked } from './asked';
 import { Habits } from './Habits';
 import { initials } from './initials';
 import { SIDES } from './open';
+import { PlayerPlan } from './PlayerPlan';
 import { Plays } from './Plays';
 import { useReport } from './useReport';
 import './report.css';
@@ -48,7 +49,7 @@ export function ReportPage({ query, catalog, canImport, onImported }: Props) {
           <label>
             Team
             {/* Another team has other games and plans. */}
-            <select value={team ?? ''} onChange={(e) => replaceAddress(toScouting(writeAsked({ team: e.target.value, map: asked.map, side: asked.side })))}>
+            <select value={team ?? ''} onChange={(e) => replaceAddress(toScouting(writeAsked({ team: e.target.value, map: asked.map, side: asked.side, view: asked.view })))}>
               {!team && <option value="">Choose a team</option>}
               {teams.length === 1 ? teams[0]!.teams.map(option) : teams.map((g) => <optgroup key={g.label} label={g.label}>{g.teams.map(option)}</optgroup>)}
             </select>
@@ -75,6 +76,7 @@ export function ReportPage({ query, catalog, canImport, onImported }: Props) {
   );
 }
 
+const VIEWS = [{ value: 'report' as const, label: 'Report' }, { value: 'plan' as const, label: 'Player plan' }];
 const option = ({ id, label }: { id: string; label: string }) => <option key={id} value={id}>{label}</option>;
 
 interface OpenedProps extends Omit<Props, 'query'> {
@@ -130,7 +132,10 @@ function Opened({ team, name, map, mapFile, madeUp, asked, catalog, canImport, o
                 <button type="button" className="link" onClick={tryAgain}>Try again</button>
               </p>
             )}
-            <Report {...{ name, map, mapFile, madeUp, side, asked, onChange, all, chosen }} newest={(asked.games ? all.find(({ game }) => game.ready) : all[0])?.game.id ?? chosen[0]!.game.id} playbook={shown.playbook} lineups={shown.lineups} />
+            <Choice label="View" options={VIEWS} value={asked.view ?? 'report'} onChange={(view) => onChange({ view: view === 'plan' ? view : undefined })} />
+            {asked.view === 'plan'
+              ? <PlayerPlan {...{ team, name, map, mapFile, madeUp, chosen, canImport }} games={shown.lineups.games} />
+              : <Report {...{ name, map, mapFile, madeUp, side, asked, onChange, all, chosen }} newest={(asked.games ? all.find(({ game }) => game.ready) : all[0])?.game.id ?? chosen[0]!.game.id} playbook={shown.playbook} lineups={shown.lineups} />}
           </div>
         )}
       </div>

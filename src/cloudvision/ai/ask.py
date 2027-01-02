@@ -93,9 +93,9 @@ class NoText(Exception):
         """False if another model of the same service would fail the same way."""
 
 
-def ask(service: Service, facts: Sequence[Fact], max_lines: int, transport: Transport | None = None) -> Answer:
+def ask(service: Service, facts: Sequence[Fact], max_lines: int, transport: Transport | None = None, *, instructions: str = INSTRUCTIONS) -> Answer:
     """Ask for lines about these facts. An answer in the wrong shape gets one more try."""
-    body = _body(service, facts, max_lines)
+    body = _body(service, facts, max_lines, instructions)
     cost = None
     # No redirects, so the key never follows one. A proxy never sees requests to this PC.
     with httpx2.Client(transport=transport, follow_redirects=False, timeout=TIMEOUT, trust_env=not service.is_local) as client:
@@ -120,11 +120,11 @@ def ask(service: Service, facts: Sequence[Fact], max_lines: int, transport: Tran
     raise NoText("This model doesn't suit the app, because it didn't answer in the fixed shape twice. Pick another one.", cost, another_may_help=True)
 
 
-def _body(service: Service, facts: Sequence[Fact], max_lines: int) -> dict:
+def _body(service: Service, facts: Sequence[Fact], max_lines: int, instructions: str = INSTRUCTIONS) -> dict:
     body = {
         "model": service.model,
         "messages": [
-            {"role": "system", "content": INSTRUCTIONS.format(max_lines=max_lines, words=", ".join(sorted(SMALL_WORDS)))},
+            {"role": "system", "content": instructions.format(max_lines=max_lines, words=", ".join(sorted(SMALL_WORDS)))},
             {"role": "user", "content": orjson.dumps([for_ai(f) for f in facts]).decode()},
         ],
         "response_format": {"type": "json_schema", "json_schema": {"name": "lines", "strict": True, "schema": SHAPE}},

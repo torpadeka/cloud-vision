@@ -676,6 +676,44 @@ export interface AiLine {
   model: string | null;
 }
 
+/** The page for the players. See src/cloudvision/ai/player_plan.py. */
+export const PLAYER_PLAN_FORMAT = 1;
+
+export interface PlanLine {
+  label: string;
+  text: string;
+  facts: string[];
+  /** Round IDs as in match files. */
+  rounds: string[];
+  /** Null means made by code, not AI. */
+  model: string | null;
+  /** Where the rounds open, in seconds. */
+  t: number;
+}
+
+/** `sides` are the opponent's sides. */
+export interface PlayerPlanFile {
+  format: number;
+  team: string;
+  /** The opponent's latest name. */
+  name: string;
+  games: { id: string }[];
+  sides: Record<Side, PlanLine[]>;
+}
+
+export interface PlanDraft {
+  key: string;
+  accepted: boolean;
+  lines: PlanLine[];
+}
+
+/** The saved AI drafts of one plan. */
+export interface PlanDrafts {
+  on: boolean;
+  problem: string | null;
+  drafts: Record<Side, PlanDraft | null>;
+}
+
 export interface AiText {
   lines: AiLine[];
   problem: string | null;

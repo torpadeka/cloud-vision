@@ -29,7 +29,7 @@ They are NOT under the MIT license of CloudVision's code. Commercial use is not 
 The names of the maps belong to Riot Games, which does not endorse this project.
 """
 PER_MATCH = {"games", "reports", "site-chances", "win-chances", "players", "plans", "utility", "operator", "beaten", "similar"}
-PER_CHOICE = {"lineups", "playbooks", "similar-plans"}
+PER_CHOICE = {"lineups", "playbooks", "similar-plans", "player-plans"}
 """One team over several matches."""
 MADE_UP = "demo-"
 """The IDs of all made-up series and matches start with this."""

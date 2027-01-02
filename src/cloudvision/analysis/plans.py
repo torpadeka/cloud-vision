@@ -34,13 +34,16 @@ class Played:
     """In the words the page shows."""
 
 
+def tested(areas: Areas) -> list[str]:
+    """The sites an attacking plan can name. Haven has no plan for B."""
+    return ["A", "C"] if areas.map == "haven" else areas.names
+
+
 def name(side: str, places: list[str], areas: Areas) -> str:
     """The plan of five players, from the area of each. Haven's rules are in docs/haven-rules.md."""
     here = Counter(places)
     if side == "attack":
-        # Haven has no plan for B.
-        sites = ["A", "C"] if areas.map == "haven" else areas.names
-        for site in sites:
+        for site in tested(areas):
             if here[site] >= 4:
                 return f"Group up toward {site}"
             if here[site] == 3:

@@ -329,6 +329,20 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - A lineup needs two games, so nothing in the latest game alone could ever be new. What is left of that game is now searched for itself. In 198 reports, 61 of 383 things that looked new were almost the same as something earlier, so those are left out.
 - Of 42 lineups that were gone, 22 were back in the next game. The page says that one game can't show if something is a new plan or a one-off.
 
+## 1 January 2027: a one-page player plan (issue #33)
+
+**Tools:** Claude Code (Claude Opus 5.6, Claude Sonnet 5.6).
+
+**Built**
+- A page for the players in the scouting report, with lines made by code, an AI draft for each part, the coach's own plan, copying and printing on one A4 page.
+
+**What the agent's own checks found**
+- The plan of FlyQuest Red on Haven was printed from Chrome to one A4 page, with and without an AI draft. All 12 links opened as many rounds as their line says.
+- The AI was a stand-in on the same PC that invented a number and cut off its answers. The number was removed, the cut-off draft was not used, and no request held the coach's text. No real model has written a draft yet.
+- The existing check let two true numbers of one fact swap places. The plan now makes the AI repeat such phrases word for word.
+- A picture showed a link and the AI mark without a space between them. All tests had passed.
+- No player has read the printed page yet.
+
 ## 1 January 2027: similar rounds of other teams (issue #32)
 
 **Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet 5.6 for the first version of the code).

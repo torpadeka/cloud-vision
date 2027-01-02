@@ -71,6 +71,10 @@ Abyss passes by a single round. With the prototype's way of testing it would be 
 
 **The player plan is code first, AI second.** Code writes complete lines from the facts. The AI draft replaces them only if the coach asks and the checks pass. The coach's own text is saved on this PC, never sent to the AI and never overwritten.
 
+**A draft can't mix up true numbers.** The ordinary check knows each number of a fact, but not what it belongs to, so "3 on A and 2 on B" could become "2 on A and 3 on B". Positions, counts and plants are therefore whole phrases that the AI has to repeat word for word. A line cites one fact only and keeps its count. Where a line is missing or was removed, the page keeps the one made by code. Accepting belongs to one exact draft, so a new one is never accepted by itself.
+
+**The coach's text belongs to the team, map and side,** not to the chosen games, and is a file on this PC. Alternative: the browser's own storage, which is lost when the app has to use another port.
+
 **Printing uses the browser's print view** on one A4 page. Alternative: making PDFs on the server, which adds a dependency for the same result.
 
 ## Risks / Trade-offs

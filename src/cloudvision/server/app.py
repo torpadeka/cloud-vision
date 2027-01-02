@@ -16,8 +16,10 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from .. import ability_icons, doctor
+from ..ai import player_plan
 from ..ai.choice import Choice, Draft
 from ..ai.models import NoList
 from ..ai.service import FALLBACK, SUGGESTED, BadService, Off
@@ -25,10 +27,17 @@ from ..ai.writer import Writer
 from ..library import Library, as_dict
 from ..maps import minimaps
 from ..settings import Settings
-from ..store import SAFE_ID
+from ..store import SAFE_ID, read_json, write_json
 
 LOCAL_NAMES = {"127.0.0.1", "localhost", "[::1]"}
 FRESH = {"Cache-Control": "no-cache"}
+
+
+class OurPlan(BaseModel):
+    """The coach's own text for one side."""
+
+    text: str = Field(max_length=1000)
+
 
 NOT_BUILT = """<!doctype html><html lang="en"><meta charset="utf-8"><title>CloudVision</title>
 <body style="font:17px/1.6 system-ui;max-width:40rem;margin:4rem auto;padding:0 1rem">
@@ -51,8 +60,9 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
         if urlsplit(f"//{host}").hostname not in {n.strip("[]") for n in LOCAL_NAMES}:
             return Response("This app only answers on this computer.", 403)
         origin = request.headers.get("origin")
-        # Browsers name the page behind every change. The AI settings can hold a key, so there a missing name is refused too.
-        named = origin or request.url.path.startswith("/api/ai")
+        # Browsers name the page behind every change. The AI settings can hold a key and the coach's text can't be made again,
+        # so there a missing name is refused too.
+        named = origin or request.url.path.startswith(("/api/ai", "/api/our-plans"))
         if request.method not in ("GET", "HEAD") and named and urlsplit(origin or "").netloc != host:
             return Response("Only CloudVision's own page can do this.", 403)
         return await call_next(request)
@@ -160,17 +170,25 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
         """The scouting report of one team over several matches, named like its lineups."""
         return over_several(library.playbook, name)
 
+    @app.get("/data/player-plans/{name}.json")
+    def read_player_plan(name: str) -> Response:
+        """The page for the players, named like the lineups. The lines are made by code."""
+        return over_several(library.player_plan, name)
+
     @app.get("/data/similar-plans/{name}.json")
     def read_similar_plans(name: str) -> Response:
         """Similar rounds for each plan of one team over several matches, named like its lineups."""
         return over_several(library.similar_plans, name)
 
-    def over_several(count: Callable[[str, list[str]], dict | None], name: str) -> Response:
+    def of_several[Found](count: Callable[[str, list[str]], Found | None], name: str) -> Found:
         team, *games = name.split("_")
         found = count(team, games) if all(SAFE_ID.fullmatch(part) for part in (team, *games)) else None
         if found is None:
             raise HTTPException(404)
-        return Response(orjson.dumps(found), media_type="application/json", headers=FRESH)
+        return found
+
+    def over_several(count: Callable[[str, list[str]], dict | None], name: str) -> Response:
+        return Response(orjson.dumps(of_several(count, name)), media_type="application/json", headers=FRESH)
 
     @app.get("/data/minimaps/{name}.json")
     def read_minimap_place(name: str) -> dict:
@@ -248,6 +266,55 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
         """Test what is on the page before it is saved, or the AI in use."""
         chosen = choice.check(draft) if draft else choice.service
         return asdict(writer.test(chosen))
+
+    @app.get("/api/ai/player-plans/{name}")
+    def plan_drafts(name: str) -> dict:
+        plan, service = of_several(library.planned, name), writer.service
+        off = isinstance(service, Off)
+        return {"on": not off, "problem": service.problem if off else None, "drafts": {s: player_plan.draft(writer, f) for s, f in plan.sides.items()}}
+
+    def side_facts(name: str, side: str) -> list[player_plan.Planned]:
+        facts = of_several(library.planned, name).sides.get(side)
+        if facts is None:
+            raise HTTPException(404)
+        return facts
+
+    @app.post("/api/ai/player-plans/{name}/{side}")
+    def write_plan_draft(name: str, side: str) -> dict:
+        draft, problem = player_plan.write(writer, side_facts(name, side))
+        return {"draft": draft, "problem": problem}
+
+    @app.put("/api/ai/player-plans/{name}/{side}/{key}", response_model=None)
+    def accept_plan_draft(name: str, side: str, key: str) -> dict | JSONResponse:
+        draft = player_plan.accept(writer, side_facts(name, side), key)
+        return _problem("This draft has changed. Reload the page, then try again.", 409) if draft is None else {"draft": draft}
+
+    @app.delete("/api/ai/player-plans/{name}/{side}")
+    def discard_plan_draft(name: str, side: str) -> dict:
+        player_plan.discard(library.store, side_facts(name, side))
+        return {"draft": None}
+
+    @app.get("/api/our-plans/{team}/{map_file}/{side}", response_model=None)
+    def read_our_plan(team: str, map_file: str, side: str) -> dict | JSONResponse:
+        if (path := library.our_plan(team, map_file, side)) is None:
+            raise HTTPException(404)
+        # A text that can't be read must never look like an empty one, because the page would save over it.
+        try:
+            return {"text": OurPlan.model_validate(read_json(path)).text}
+        except FileNotFoundError:
+            return {"text": ""}
+        except (OSError, ValueError):
+            return _problem(f"Your saved text could not be read. The file is {path}.", 500)
+
+    @app.put("/api/our-plans/{team}/{map_file}/{side}", response_model=None)
+    def save_our_plan(team: str, map_file: str, side: str, ours: OurPlan) -> dict | JSONResponse:
+        if (path := library.our_plan(team, map_file, side)) is None:
+            raise HTTPException(404)
+        try:
+            write_json(path, {"text": ours.text})
+        except OSError:
+            return _problem("Your text could not be saved. Try again.", 500)
+        return {"text": ours.text}
 
     @app.get("/api/{rest:path}")
     def unknown(rest: str):
