@@ -1,4 +1,4 @@
-"""Creates the made-up matches, their map, their site meter and their key rounds in the output folder when they are missing."""
+"""Creates the made-up matches, their map, their site meter, their similar rounds and their key rounds in the output folder when they are missing."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 from itertools import combinations
 from pathlib import Path
 
-from ..analysis import site_meter, win_chance
+from ..analysis import similar, site_meter, win_chance
 from ..catalog import Game, read
 from ..importer.build import FORMAT as GAME_FORMAT
 from ..importer.bulk import import_many
@@ -31,7 +31,7 @@ MADE_UP = "made-up"
 """The name of the win chance's test on made-up matches."""
 FIRST_DAY = datetime(2026, 11, 20, 17, 0, tzinfo=UTC)
 PRACTICE = 40
-"""Matches that only test the map's areas and the site meter. Eight are too few for that. Fixed ahead: don't change it to get a result."""
+"""Matches that only test the map's areas, the site meter and similar rounds. Eight are too few for that. Fixed ahead: don't change it to get a result."""
 
 
 @dataclass(frozen=True)
@@ -77,7 +77,7 @@ def practice_fixtures() -> list[Fixture]:
 
 
 def make(folder: Path, store: Store, progress: Progress, again: bool = False) -> None:
-    """Play and import all made-up matches, build their map, and run the site meter. Does nothing if all of it is already there."""
+    """Play and import all made-up matches, build their map, run the site meter and save the setups for similar rounds. Does nothing if all of it is already there."""
     todo = fixtures()
     stamp = folder / "generator.txt"
     version = _version()
@@ -93,12 +93,16 @@ def make(folder: Path, store: Store, progress: Progress, again: bool = False) ->
         games = _import_all(folder, store, progress, 0.45, again=not fresh)
         name = foundry().name
         build = not fresh or not store.has_map(name, MAP_FORMAT) or not store.has_drawing(name, DRAWING_FORMAT)
-        if build or not site_meter.is_done(games, store):
+        meter, alike = build or not site_meter.is_done(games, store), build or not similar.is_done(games, store)
+        if meter or alike:
             extra = practice(folder, again)
             with ProcessPoolExecutor(_workers()) as pool:
                 if build:
                     build_maps(games, folder, store, pool, lambda name, check: None, practice_rounds(extra, pool))
-                site_meter.run(games, store, pool, _workers(), extra)
+                if meter:
+                    site_meter.run(games, store, pool, _workers(), extra)
+                if alike:
+                    similar.run(games, store, pool, _workers(), extra)
         stamp.write_text(version)
     except OSError as error:
         progress.state, progress.problem = "failed", f"The made-up matches could not be created: {error}"

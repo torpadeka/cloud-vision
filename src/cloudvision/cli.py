@@ -65,6 +65,12 @@ def _parser() -> argparse.ArgumentParser:
     meter.add_argument("--workers", type=int, help="how many processes to run at the same time")
     meter.set_defaults(run=_site_meter)
 
+    alike = commands.add_parser("similar-rounds", help="test similar rounds on each map, and save the setups they are searched in")
+    alike.add_argument("names", nargs="*", metavar="MAP", help="such as haven or ascent")
+    alike.add_argument("--all", action="store_true", help="every map")
+    alike.add_argument("--workers", type=int, help="how many processes to run at the same time")
+    alike.set_defaults(run=_similar_rounds)
+
     chance = commands.add_parser("win-chance", help="test the win chance on all imported matches, and save their key rounds")
     chance.add_argument("--workers", type=int, help="how many processes to run at the same time")
     chance.set_defaults(run=_win_chance)
@@ -226,18 +232,11 @@ def _build_map(args) -> int:
     return 1 if failed else 0
 
 
-def _site_meter(args) -> int:
-    from concurrent.futures import ProcessPoolExecutor
-
+def _by_map_file(args, settings, store) -> tuple[dict[str, list], list[str]] | None:
+    """Import what is missing of the wanted maps. Returns their games by map file and those that failed, or None if a map has no matches."""
     from . import catalog
-    from .analysis import site_meter
-    from .importer.bulk import clock, import_many, worker_count
-    from .maps.file import FORMAT as MAP_FORMAT
-    from .sample import make
-    from .store import Store
+    from .importer.bulk import import_many
 
-    settings = settings_module.load()
-    store, began = Store(settings.data), time.perf_counter()
     failed = []
 
     def imported(game, report, problem) -> None:
@@ -252,7 +251,7 @@ def _site_meter(args) -> int:
     missing = set(args.names) - {g.map for _, games in todo for g in games}
     if missing or not any(games for _, games in todo):
         print(f"No matches on {', '.join(sorted(missing)) or 'any map'}. Say which map, such as haven, or use --all.", file=sys.stderr)
-        return 1
+        return None
 
     by_map: dict[str, list] = {}
     for folder, games in todo:
@@ -260,6 +259,23 @@ def _site_meter(args) -> int:
             import_many(games, folder, store, imported, workers=args.workers)
         for game in games:
             by_map.setdefault(game.map_file, []).append(game)
+    return by_map, failed
+
+
+def _site_meter(args) -> int:
+    from concurrent.futures import ProcessPoolExecutor
+
+    from .analysis import site_meter
+    from .importer.bulk import clock, worker_count
+    from .maps.file import FORMAT as MAP_FORMAT
+    from .sample import make
+    from .store import Store
+
+    settings = settings_module.load()
+    store, began = Store(settings.data), time.perf_counter()
+    if (wanted := _by_map_file(args, settings, store)) is None:
+        return 1
+    by_map, failed = wanted
     unbuilt = []
     workers = worker_count(args.workers)
     practice = {name: make.practice(settings.samples) for name, games in by_map.items() if games[0].made_up}
@@ -272,6 +288,47 @@ def _site_meter(args) -> int:
             print(f"  {name}: {_meter_line(site_meter.run(by_map[name], store, pool, workers, practice.get(name)))}", flush=True)
     print(f"Done in {clock(time.perf_counter() - began)}.")
     return 1 if failed or unbuilt else 0
+
+
+def _similar_rounds(args) -> int:
+    from concurrent.futures import ProcessPoolExecutor
+
+    from .analysis import similar
+    from .importer.bulk import clock, worker_count
+    from .maps.file import FORMAT as MAP_FORMAT
+    from .sample import make
+    from .store import Store
+
+    settings = settings_module.load()
+    store, began = Store(settings.data), time.perf_counter()
+    if (wanted := _by_map_file(args, settings, store)) is None:
+        return 1
+    by_map, failed = wanted
+    unbuilt = []
+    workers = worker_count(args.workers)
+    practice = {name: make.practice(settings.samples) for name, games in by_map.items() if games[0].made_up}
+    with ProcessPoolExecutor(workers) as pool:
+        for name in sorted(by_map, key=lambda m: -len(by_map[m])):
+            if not store.has_map(name, MAP_FORMAT):
+                unbuilt.append(name)
+                print(f"  {name}: no map yet. Run: uv run cloudvision build-map {by_map[name][0].map}", flush=True)
+                continue
+            print(f"  {name}: {_similar_line(similar.run(by_map[name], store, pool, workers, practice.get(name)))}", flush=True)
+    print(f"Done in {clock(time.perf_counter() - began)}.")
+    return 1 if failed or unbuilt else 0
+
+
+def _similar_line(test: dict) -> str:
+    from .analysis import similar
+
+    state = "on" if similar.passes(test) else "off"
+    rounds = test["rounds"]
+    if not rounds:
+        return f"{state}. No round could be tested."
+    return (
+        f"{state}. The closest rounds agree on the planted site in {test['agree'] / rounds:.1%} of {rounds} rounds, "
+        f"always guessing {test['site']} is right in {test['base'] / rounds:.1%}."
+    )
 
 
 def _meter_line(result: dict) -> str:

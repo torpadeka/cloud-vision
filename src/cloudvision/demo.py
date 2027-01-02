@@ -16,7 +16,7 @@ from .library import Library
 from .settings import Settings
 from .store import replace_folder, write_json
 
-COUNTED = ("players", "plans", "utility", "operator", "beaten")
+COUNTED = ("players", "plans", "utility", "operator", "beaten", "similar")
 """What the server counts when the page asks. Each is a method of the library and a folder of files."""
 
 
@@ -69,6 +69,7 @@ def save(settings: Settings) -> list[str]:
         write_json(data / "lineups" / f"{choice_name(team, some)}.json", library.lineups(team, some))
         write_json(data / "playbooks" / f"{choice_name(team, some)}.json", library.playbook(team, some))
         write_json(data / "player-plans" / f"{choice_name(team, some)}.json", library.player_plan(team, some))
+        write_json(data / "similar-plans" / f"{choice_name(team, some)}.json", library.similar_plans(team, some))
     files = [path(g.id) for g in games for path in (store.game, store.report, store.site_chances, store.win_chances)]
     files += [path(name) for name in {g.map_file for g in games} for path in (store.map, store.places, store.drawing)]
     for file in files:

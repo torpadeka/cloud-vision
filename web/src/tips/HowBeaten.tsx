@@ -1,10 +1,10 @@
-import { type KeyboardEvent, type MouseEvent, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useState } from 'react';
 import { loadBeaten } from '../data/load';
 import type { Beaten, BeatenFact, Buy, PlanTip, Side } from '../data/types';
 import { agentName, count, day } from '../data/words';
 import { EARLY } from '../match/Plans';
 import { useCounts } from '../match/useCounts';
+import { Panel } from '../ui/Panel';
 import { toRound, toRounds, writeList } from '../ui/route';
 import './beaten.css';
 
@@ -35,37 +35,20 @@ export function HowBeaten({ onOpen, ...asked }: Asked & { onOpen?: () => void })
       >
         How was this beaten?
       </button>
-      {open && createPortal(<Panel {...asked} onClose={() => setOpen(false)} />, document.body)}
+      {open && <Tips {...asked} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function Panel({ onClose, ...asked }: Asked & { onClose: () => void }) {
-  const box = useRef<HTMLDialogElement>(null);
+function Tips({ onClose, ...asked }: Asked & { onClose: () => void }) {
   const found = useCounts(asked.game, loadBeaten);
-  // The browser keeps the keyboard inside, closes it with Escape, and goes back to the button afterwards.
-  useEffect(() => box.current?.showModal(), []);
   const tip = found?.tips.find((t) => t.team === asked.team && t.side === asked.side && t.buy === asked.buy && t.plan === asked.plan);
   return (
-    <dialog
-      ref={box} className="beaten" aria-labelledby="beaten-title" onClose={onClose}
-      // The replay behind it listens to the same keys.
-      onKeyDown={(e: KeyboardEvent) => e.stopPropagation()}
-      onClick={(e: MouseEvent) => {
-        // The dialog itself is only hit beside its content. A link leads away from it.
-        if (e.target === box.current || (e.target instanceof Element && e.target.closest('a'))) box.current?.close();
-      }}
-    >
-      <div>
-        <header>
-          <h2 id="beaten-title">How "{asked.plan}" was beaten</h2>
-          <button type="button" onClick={() => box.current?.close()}>Close</button>
-        </header>
-        {found === undefined && <p role="status">Looking through the rounds. The first time on a map this can take a few seconds.</p>}
-        {found === null && <p role="status">The rounds could not be loaded. Check that CloudVision is still running.</p>}
-        {found && <Found found={found} tip={tip} asked={asked} />}
-      </div>
-    </dialog>
+    <Panel title={`How "${asked.plan}" was beaten`} onClose={onClose}>
+      {found === undefined && <p role="status">Looking through the rounds. The first time on a map this can take a few seconds.</p>}
+      {found === null && <p role="status">The rounds could not be loaded. Check that CloudVision is still running.</p>}
+      {found && <Found found={found} tip={tip} asked={asked} />}
+    </Panel>
   );
 }
 

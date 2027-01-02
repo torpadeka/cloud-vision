@@ -149,6 +149,8 @@ If site prediction does not beat counting players, leave it out.
 - **Landing estimates.** `add-lineups` says that an estimate must not use throws from the same series. The prototype's script learned from all 396 games, with the report set included. The count of 4 estimated areas can change, and `unknown` changes with it.
 - **Walls.** The prototype measured walls and walking distance on Riot's minimap. This repo uses its own outline, so the landing and site prediction results can move.
 
+- **Similar rounds.** The prototype's test left out only the match of the round it asked about. Ours leaves out every game of that team, as the search does. On Haven this makes no real difference, 59.5% instead of 59.7%.
+
 ## Expected totals (section 14.6)
 
 The app must give exactly these totals for the report set. "Checked" means that this repo's importer gave the same totals on 31 December 2026. The other totals are copied from the prototype document or the specs.
@@ -211,7 +213,7 @@ The typical landing miss, on games the model never saw:
 | Nanoswarm | 3.8 m | 9.0 m |
 | Snake bite | 4.3 m | 7.4 m |
 
-The 15 closest attack rounds agree on the plant site 60% of the time. Always guessing the most common site gets 43%.
+The 15 closest attack rounds agree on the plant site 60% of the time. Always guessing the most common site gets 43%. (Checked. We get 59.5% and 43.1% on all 4,926 attack rounds with a plant. The prototype took 900 of them by chance.)
 
 Site prediction, on 5,731 attack rounds with a plant (checked, our results are in the design of `add-site-prediction`):
 

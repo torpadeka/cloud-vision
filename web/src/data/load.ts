@@ -1,6 +1,7 @@
 import {
   type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlanDraft, type PlanDrafts, type PlanLine, type Playbook, PLAYBOOK_FORMAT, PLAYER_PLAN_FORMAT, type PlayerPlanFile, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
   type Report, type Side, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
+  type MatchSimilar, type PlanSimilar, SIMILAR_FORMAT, type Similar,
 } from './types';
 
 /** The page reads files by relative path, so it also works without the Python server. */
@@ -237,3 +238,13 @@ async function ask(path: string, method: 'GET' | 'POST'): Promise<Job> {
   }
   return { state: 'failed', progress: 0, problem: GONE };
 }
+
+const hasRounds = (all: Similar[]) => Array.isArray(all) && all.every((s) => [s.lost, s.won].every(Array.isArray));
+
+export const loadSimilar = (id: string) =>
+  readJson<MatchSimilar>(`data/similar/${encodeURIComponent(id)}.json`, (s) => s.format === SIMILAR_FORMAT && s.id === id && hasRounds(s.rounds));
+
+/** Over the same games as the lineups and the scouting report. */
+export const loadSimilarPlans = (team: string, games: readonly string[]) =>
+  readJson<PlanSimilar>(`data/similar-plans/${nameOfChoice(team, games)}.json`, (s) =>
+    s.format === SIMILAR_FORMAT && s.team === team && Array.isArray(s.games) && s.games.length === games.length && hasRounds(s.plans));
