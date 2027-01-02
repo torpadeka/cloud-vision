@@ -441,6 +441,9 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 **What the agent's own checks found**
 - In small samples the matches looked balanced. In all 988 rounds of the first complete demo, attackers still won 63%, so the samples got larger.
 - That demo also had no site meter. All attackers walked to their site together from the start, so counting the nearest players was right in all 889 rounds and the meter couldn't do better. Now they sometimes spread out or feint, and the meter passes its test again.
-- In the final 995 rounds, attackers won 54.6% and planted in 70%. In 1,258 rounds of 60 real matches on Haven it was 50.6% and 67%.
+- In 1,258 rounds of 60 real matches on Haven, attackers won 50.6% and planted in 67%. In the final 1,033 made-up rounds it is 56.0% and 79%.
 - The matches on our own map came out the same as before, byte for byte, in the one that was compared.
 - In Chrome, all four links of "Start here" opened at their moment, without page errors or requests to other websites.
+
+**What Cavinee's review found**
+- Defenders chose a site 4 seconds into most rounds, often the wrong one, and never changed their mind. The balance had looked right, and no test looked at where defenders stood. Now they count attackers by the way on foot and turn around when they were wrong, and a test checks it.

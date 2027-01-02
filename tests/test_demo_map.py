@@ -11,7 +11,7 @@ from cloudvision.sample import make
 from cloudvision.sample.arena import CORNER, arena_on, foundry, from_file
 from cloudvision.sample.grid_file import grid_xyz
 from cloudvision.sample.match import play_map
-from cloudvision.sample.simulate import MID
+from cloudvision.sample.simulate import MID, RoundSim
 from cloudvision.sample.teams import TEAMS
 from cloudvision.settings import Settings
 from cloudvision.store import Store, read_json, write_json
@@ -84,6 +84,31 @@ def test_a_match_on_it_is_played_and_imported(haven, tmp_path):
                 right, up = (y - ORIGIN[1]) / 100, (x - ORIGIN[0]) / 100
                 point = arena.points[arena.closest(right, up)]
                 assert max(abs(point[0] - right), abs(point[1] - up)) < 1.2
+
+
+def test_defenders_are_at_the_right_site(haven, monkeypatch):
+    """Sites lie close together, so an attack on one can look like an attack on the next. Defenders who go wrong have to turn around."""
+    calls, plant, call = [], RoundSim._plant, RoundSim._call
+
+    def watched_call(self):
+        before = self.called
+        call(self)
+        if self.called != before:
+            self.changes = [*getattr(self, "changes", []), (self.t, self.called)]
+
+    def watched_plant(self, player, site):
+        calls.append((site, self.called, getattr(self, "changes", [])))
+        plant(self, player, site)
+
+    monkeypatch.setattr(RoundSim, "_call", watched_call)
+    monkeypatch.setattr(RoundSim, "_plant", watched_plant)
+    for seed in range(3):
+        play_map(from_file(haven), (TEAMS[seed], TEAMS[seed + 1]), seed=f"calls-{seed}")
+    assert len(calls) > 25
+    assert sum(called not in (None, site) for site, called, _ in calls) <= 0.1 * len(calls), "wrong site when the spike is planted"
+    first = [(site, *changes[0]) for site, _, changes in calls if changes]
+    assert sum(site != called for site, _, called in first) <= 0.2 * len(first), "wrong site at first"
+    assert sum(t < 5 for _, t, _ in first) <= 0.2 * len(first), "called before the attack began"
 
 
 def test_attackers_plant_on_all_three_sites(haven):

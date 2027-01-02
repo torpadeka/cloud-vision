@@ -114,10 +114,10 @@ class RoundSim:
         self.called: str | None = None
         self.saving = self.hiding = False
         self.three = len(spots.arena.sites) == 3
-        """With three sites the ways are longer, so defenders notice an attack from farther away, react sooner, and wait for each other before
-        a retake. Without that, attackers won about two of three rounds on Haven."""
-        self.heard = 44 if self.three else 24
-        """Meters from a site where attackers give away where they go."""
+        """With three sites the ways are longer, so defenders react sooner, can change their mind, and wait for each other before a retake.
+        Without that, attackers won about two of three rounds on Haven."""
+        self.heard = 40.0
+        """With three sites: meters on foot to a site from where attackers give away where they go. Those who still wait are farther away."""
         self.gather = 11.0
         """How long after the plant the defenders go in together."""
         self.clouds: list[Cloud] = []
@@ -345,12 +345,15 @@ class RoundSim:
 
     def _call(self) -> None:
         """Defenders notice where the attack goes, and others come to help."""
+        if self.three:
+            self._call_one_of_three()
+            return
         if self.called or self.t < 4:
             self._hide_the_last()
             return
         for site, center in self.arena.sites.items():
             spot = self.arena.points[center]
-            close = [a for a in self.attack if a.alive and math.dist(a.pos, spot) < self.heard]
+            close = [a for a in self.attack if a.alive and math.dist(a.pos, spot) < 24]
             seen = sum(any(a.id in d.noticed for d in self.defense) for a in close)
             if seen >= 2 or len(close) >= 3:  # seen or heard
                 self.called = site
@@ -360,6 +363,30 @@ class RoundSim:
                     elif d.alive:
                         d.script.append(self._help(d, site))
                 return
+
+    def _call_one_of_three(self) -> None:
+        """Sites lie so close together that an attacker counts only for the nearest one. A call changes if the attack shows up elsewhere."""
+        if self.t < 4 or self.planted is not None or self.hiding:
+            return
+        close: dict[str, list[Player]] = {site: [] for site in self.arena.sites}
+        for a in self.attack:
+            if a.alive:
+                point = self.arena.closest(*a.pos)
+                far, site = min((float(self.arena.ways_to(center)[0][point]), site) for site, center in self.arena.sites.items())
+                if far < self.heard:
+                    close[site].append(a)
+        site = max(close, key=lambda s: len(close[s]))
+        seen = sum(any(a.id in d.noticed for d in self.defense) for a in close[site])
+        if site == self.called or (seen < 2 and len(close[site]) < 3) or (self.called and len(close[site]) <= len(close[self.called])):
+            if self.called:
+                self._hide_the_last()
+            return
+        self.called = site
+        for d in self.defense:
+            if d.alive:
+                at_home = self.area[d.id] == site and float(self.arena.ways_to(self.arena.sites[site])[0][self.arena.closest(*d.pos)]) < 25
+                # Whoever was on the way to another site turns around.
+                d.script = [d.script[0], self._hold_off(d, site) if at_home else self._help(d, site)]
 
     def _hide_the_last(self) -> None:
         """One or two remaining defenders don't fight alone. They wait for the plant."""
