@@ -63,8 +63,9 @@ A "Test in practice" line MUST be based on a fact from beaten rounds and name th
 - **THEN** both counts are shown, and the tip does not suggest it
 
 #### Scenario: No idea left
-- **WHEN** nothing that was counted may be suggested
-- **THEN** the tip says that there is nothing to try from these counts
+- **WHEN** none of the counts shown in the tip may be suggested
+- **THEN** the tip says that there is nothing to try and that nothing above was more common when the plan was beaten
+- **AND** it says nothing about the counts in the table below it
 
 #### Scenario: Idea without a round
 - **WHEN** the AI suggests something that no listed fact supports

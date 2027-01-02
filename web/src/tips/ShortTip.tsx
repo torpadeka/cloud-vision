@@ -54,7 +54,7 @@ export function ShortTip({ game, practiceAs, initial, renderRound }: Props) {
       {brief.lines.some((line) => line.kind === 'When it was beaten') && !brief.lines.some((line) => line.kind === 'Test in practice') && (
         <div>
           <h3>Test in practice</h3>
-          <p>Nothing here to try. What was counted was more common when the plan worked. Watch the rounds instead.</p>
+          <p>Nothing here to try. Nothing above was more common when the plan was beaten. Watch the rounds instead.</p>
         </div>
       )}
       <PracticeNote />
