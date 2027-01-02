@@ -16,7 +16,7 @@ The prototype counts plans for one team over six games and has no numbers for si
 | Made-up matches, all | 54,889 | 0.117 | 0.134 |
 
 - After the last kill the result is certain, which makes every model look better. The limit of 0.145 was measured that way, so the first row is the one to compare. On open rounds alone, the error is just above it.
-- While the round was open, every 10-point step is within 1.7 points on all maps together and within 4.1 on any single map.
+- While the round was open, every 10-point step is within 1.7 points on all maps together and within 4.1 on any map with at least 50 games. On the two versions of Abyss it is 7.2 and 6.6.
 - All 11 maps with at least 50 games pass. So do both versions of Abyss, with 18 and 34 games. Summit has 3 games and fails, so its key rounds are hidden.
 
 **Operator:** on those three maps someone holds one at the start of 4,765 of 18,613 rounds, and it gets about 4 kills per map. A single match gives only a few examples.
