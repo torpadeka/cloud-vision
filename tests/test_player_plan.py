@@ -22,7 +22,7 @@ from .test_playbook import ALL_B, game, one, place, swapped
 
 
 def cast(t, player="r0", x=500.0, ability="poison-cloud"):
-    return {"t": t, "player": player, "ability": ability, "slot": "ABILITY_1", "pos": [x, 0.0, 0.0], "view": [1.0, 0.0, 0.0], "precision": "exact"}
+    return {"id": "c1", "t": t, "player": player, "ability": ability, "slot": "ABILITY_1", "pos": [x, 0.0, 0.0], "view": [1.0, 0.0, 0.0], "precision": "exact"}
 
 
 def toxic():

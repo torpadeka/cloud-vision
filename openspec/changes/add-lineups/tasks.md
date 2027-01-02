@@ -21,7 +21,7 @@
 ## 4. Pages
 
 - [x] 4.1 Build the lineup list with filters for side, player and ability
-- [ ] 4.2 Open lineups in 3D, in the replay and with all rounds together
+- [x] 4.2 Open lineups in 3D, in the replay and with all rounds together
 - [x] 4.3 Show early signs on the plans
 - [x] 4.4 Extend the sample matches with repeated lineups and one early sign
 

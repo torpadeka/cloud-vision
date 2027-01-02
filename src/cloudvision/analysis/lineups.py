@@ -39,6 +39,8 @@ class Throw:
     pos: tuple[float, float, float]
     view: tuple[float, float, float]
     precision: str
+    cast: str
+    """Its ID in the round, so a link can open exactly this one."""
 
 
 class Stance(Protocol):
@@ -86,7 +88,7 @@ def throws_of(matches: list[dict], team: str) -> dict[tuple[str, str, str, str],
                 if cast["player"] not in agents or not cast["ability"] or cast["slot"] == "ULTIMATE" or cast["t"] > rnd["decided"]:
                     continue
                 key = (side, cast["player"], agents[cast["player"]], cast["ability"])
-                throws.setdefault(key, []).append(Throw(number, rnd["id"], cast["t"], cast["pos"], cast["view"], cast["precision"]))
+                throws.setdefault(key, []).append(Throw(number, rnd["id"], cast["t"], cast["pos"], cast["view"], cast["precision"], cast["id"]))
     return throws
 
 
@@ -213,5 +215,5 @@ def describe(throws: list[Throw], place: Place | None) -> dict:
         "rounds": len({t.round for t in throws}),
         "games": len({t.game for t in throws}),
         "rough": all(t.precision == "rough" for t in throws),
-        "throws": [{"round": t.round, "t": t.t} for t in throws],
+        "throws": [{"round": t.round, "t": t.t, "cast": t.cast} for t in throws],
     }

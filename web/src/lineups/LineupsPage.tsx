@@ -337,7 +337,7 @@ function Spots({ ability, player, number, rounds, all, team, onChoose, lands }: 
               const { game, n } = splitRound(id);
               if (!thrown) return <i key={id} />;
               const text = `Round ${n}, ${whenOf(thrown.t)}`;
-              return <a key={id} title={text} aria-label={text} href={toRound(game, n, { t: thrown.t, selected: { kind: 'player', id: ability.player } })} />;
+              return <a key={id} title={text} aria-label={text} href={toRound(game, n, { t: thrown.t, cast: thrown.cast, selected: { kind: 'player', id: ability.player } })} />;
             })}
           </div>
         </div>
