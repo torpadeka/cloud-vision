@@ -144,6 +144,11 @@ def test_a_spot_that_is_a_sign_is_not_repeated():
 OPEN = replace(ASCENT, attack=np.where(np.arange(len(ASCENT.attack))[:, None] == 20, -1, ASCENT.attack))
 
 
+def haven_defense(spots):
+    attack, defense, more = swapped(*one())
+    return attack, defense, more | {"positions": {f"r{i}": [(-5.0, *SPOT[a])] for i, a in enumerate(spots)}}
+
+
 def four_rounds(areas, side, spots):
     """Four gun rounds in two games, with the side standing like this. On Haven, a letter is a player's area, see test_plans."""
     def stood():
@@ -151,8 +156,7 @@ def four_rounds(areas, side, spots):
             return one(spots) if areas is not HAVEN else one(positions={f"r{i}": [(-5.0, *SPOT[a])] for i, a in enumerate(spots)})
         if areas is not HAVEN:
             return swapped(*one(ALL_A, spots))
-        attack, defense, more = swapped(*one())
-        return attack, defense, more | {"positions": {f"r{i}": [(-5.0, *SPOT[a])] for i, a in enumerate(spots)}}
+        return haven_defense(spots)
 
     return lines([game(1, stood(), stood()), game(2, stood(), stood())], areas)
 
@@ -179,6 +183,15 @@ def test_a_plan_is_told_by_where_the_players_were(areas, side, spots, what):
 
 def test_a_shape_without_words_is_left_out():
     assert said(four_rounds(HAVEN, "defense", "BBBAC"), "defense") == []
+
+
+def test_haven_skipping_the_largest_group_does_not_promote_the_next_plan():
+    other = [haven_defense("BBBAC") for _ in range(5)]
+    balanced = [haven_defense("AABCC") for _ in range(3)]
+    plan = lines([game(1, *other), game(2, *balanced)], HAVEN)
+    assert said(plan, "defense") == [
+        ("Plan used", "Northwind had 2 players near A, 1 near B and 2 near C at 10 seconds in 3 of 8 gun rounds.")
+    ]
 
 
 def test_plants_without_a_position_come_last():

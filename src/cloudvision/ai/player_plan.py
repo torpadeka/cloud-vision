@@ -93,7 +93,11 @@ def facts_for(report: dict, repeated: dict, name: str, sites: list[str], side: s
     if group:
         gun = group["rounds"]
         shown = [(p, what) for p in group["plans"] if len(p["rounds"]) >= ROUNDS and (what := _positions(side, p["name"], sites))]
-        for label, (plan, what) in zip(("Most used plan", "Also used"), shown[:PLANS], strict=False):
+        for i, (plan, what) in enumerate(shown[:PLANS]):
+            # Haven's "Other shapes" has no single description but still counts in the ranking.
+            label = "Also used" if i else "Plan used"
+            if i == 0 and len(plan["rounds"]) == len(group["plans"][0]["rounds"]):
+                label = "Most used plan"
             count = _of(len(plan["rounds"]), gun, "gun round")
             add(label, f"{name} had {what} in {count}.", (name, what, count), count, plan["rounds"], EARLY)
 
