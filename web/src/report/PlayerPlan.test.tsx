@@ -127,9 +127,24 @@ it('marks a draft until the coach accepts it, and can go back to the lines of th
   expect(defend.getByText('AI draft, accepted by the coach')).toBeTruthy();
   expect(defend.queryByRole('button', { name: 'Accept' })).toBeNull();
   expect(sheet().textContent).not.toContain('not accepted');
+  expect(sheet().textContent).toContain('Includes text written by AI');
   await click(defend.getByRole('button', { name: "Use the app's lines" }));
   expect(defend.getByText(/grouped up toward C/)).toBeTruthy();
   expect(defend.queryByText(/AI draft/)).toBeNull();
+  expect(sheet().textContent).not.toContain('written by AI');
+});
+
+it('says on paper and in the copied text which part has text by AI, also without a server', async () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  const some = plan(ALL);
+  some.sides.attack.push(line('Plants', 'The team planted on C.', { model: 'Some Model' }));
+  await open(files({ [`data/player-plans/${NAME}.json`]: some }));
+  await screen.findByText('The team planted on C.');
+  expect([...sheet().querySelectorAll('section')].map((s) => s.querySelector('.sheet-mark')?.textContent)).toEqual(['Includes text written by AI', undefined]);
+  await click(screen.getByRole('button', { name: 'Copy' }));
+  expect(writeText.mock.calls[0]![0]).toContain('When we defend\nIncludes text written by AI\nGun rounds:');
+  expect(writeText.mock.calls[0]![0].match(/written by AI/g)).toHaveLength(1);
 });
 
 it('keeps the lines and says why when the AI gives nothing', async () => {

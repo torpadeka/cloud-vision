@@ -83,7 +83,7 @@ From the data license and its README:
 - These matches, their models and tests get a folder of their own, `demo-on-haven`. In the normal folder they would share the name `haven` with the real map and its tests, and overwrite them.
 - With three sites, each team has its own way to defend and attack, and defenders react sooner and wait for the last one before a retake. Without that, attackers won 132 of 173 rounds in a trial. In 60 real matches on Haven they won 50.6% of 1,258 rounds and planted in 67%.
 - Sites on Haven lie closer together than the ways to them, so an attacker counts only for the site that is nearest on foot. Defenders change their call when the attack shows up elsewhere. Before that, about a third of the calls were wrong, and in some rounds all five defenders waited at another site.
-- Guesses, chosen so that the matches look like real ones: attackers are noticed 40 m on foot from a site, defenders react within 5 s, attackers wait at 42% of their way, and of ten slow attacks four start together, four spread out and two are feints.
+- Guesses, chosen so that the matches look like real ones: attackers are noticed 40 m on foot from a site, defenders react within 5 s and hold the site if they are within 25 m, a retake starts 2 s after the last one can be there, attackers wait at 42% of their way, and of ten slow attacks four start together, four spread out and two are feints. With these, attackers win 56.0% of 1,033 rounds and plant in 79%, a bit more than real teams.
 - Attackers start together, spread out, or feint. When they always started together, the nearest players gave the site away in every round, and the site meter couldn't beat a plain count.
 - The app on a PC keeps the made-up map for its made-up matches, so they need no real map file.
 
@@ -97,6 +97,13 @@ Alternative: fixed links in the page. They would break without a word the next t
 **Without the code, the demo has only made-up matches.** The browser can import GRID directly from Cloud9, but a fresh browser would have to start Python and download about 12 MiB of runtime before opening a real match. The desktop app and the submission video are the real-match paths. See the browser import experiment below. This is for everyone without the access code. With it, Python starts only when someone opens a real match, so nobody else waits for it.
 
 **AI text for the made-up matches is prepared on our PC,** saved with them and marked as written by AI. Showing it needs no key. The key for live AI is a secret setting on Vercel and never reaches the browser.
+
+`src/cloudvision/ai/prepared.json` pairs each counted sentence with the AI's words for it, so a person can read both next to each other:
+- It covers every short tip and the player plan over all matches of each team. With fewer matches chosen, a plan shows the counted sentences, except where a sentence is the same.
+- When the demo is made, each line goes through the same checks as live AI text. If a count has changed, the line finds no pair and the counted sentence shows. `save-demo` says how many lines are in the demo.
+- The PC that made them has no AI service set up, so Claude Code wrote the lines with the app's own instructions. Tips differ only in their opening words, because the app allows no more.
+
+Alternative: save the app's own AI files from a PC. They are found by a fingerprint of all facts of a text, so one changed count would drop all its lines, and nobody can read them easily.
 
 **The video shows the app with real matches.** The data README says that screenshots and charts may be public. The video never shows raw files, folders or keys. The demo site shows real matches only with the access code.
 

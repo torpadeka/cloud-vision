@@ -469,6 +469,7 @@ def _make_samples(settings, again: bool = False, map_file: Path | None = None) -
 
 def _save_demo(args) -> int:
     from . import demo, site_files, start
+    from .ai.prepared import Prepared
     from .store import Store, read_json
 
     settings = own = settings_module.load()
@@ -481,8 +482,9 @@ def _save_demo(args) -> int:
             return 1
     if _make_samples(own, map_file=map_file):
         return 1
+    prepared = Prepared()
     try:
-        matches = demo.save(own, demo.folder_of(settings))
+        matches = demo.save(own, demo.folder_of(settings), prepared)
     except demo.NotSaved as error:
         print(f"{error} Nothing was saved.", file=sys.stderr)
         return 1
@@ -491,6 +493,9 @@ def _save_demo(args) -> int:
         print(f"The demo is in {demo.folder_of(settings)}, but its first screen has no link to: {', '.join(lost)}. No made-up match has a good example.", file=sys.stderr)
         return 1
     print(f"{len(matches)} made-up matches and the app are in {demo.folder_of(settings)}")
+    if args.map:
+        # The others were written for other counts, so the page shows the counted sentences there.
+        print(f"{len(prepared.lines) - len(prepared.missing())} of {len(prepared.lines)} prepared AI lines are in the demo.")
     return 0
 
 

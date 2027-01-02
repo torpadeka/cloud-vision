@@ -117,7 +117,7 @@ class RoundSim:
         """With three sites the ways are longer, so defenders react sooner, can change their mind, and wait for each other before a retake.
         Without that, attackers won about two of three rounds on Haven."""
         self.heard = 40.0
-        """With three sites: meters on foot to a site from where attackers give away where they go. Those who still wait are farther away."""
+        """With three sites: meters on foot to a site from where attackers give away where they go. Those who wait on the way to a site are farther away, but some of those in mid count for B."""
         self.gather = 11.0
         """How long after the plant the defenders go in together."""
         self.clouds: list[Cloud] = []

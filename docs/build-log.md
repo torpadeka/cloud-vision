@@ -479,6 +479,22 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 **Still open**
 - Nobody has confirmed a real landing in a custom game yet. The task asks for two, starting with Viper's smokes from C Link and C Lobby.
 
+## 2 January 2027: AI text for the demo (issue #36)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- 122 AI lines for the short tips and player plans of the made-up matches, saved in the repo and marked as written by AI. The demo asks no AI service.
+
+**What the agent's own checks found**
+- Five lines were 4 characters too long for the app's own rule and were dropped, while the command said that all 122 fit. They are shorter now, and the command counts only lines that are really on a page.
+- A separate check of the finished files found the same numbers in every line and its counted sentence.
+- None of us has read the lines yet.
+
+**What the reviews by Cavinee and Sstvnnn found**
+- Five lines said "they had" right after one player's name, although the whole team was meant. They say "the team" now.
+- A printed or copied plan didn't say that AI wrote some of its lines. Each such part says so now.
+
 ## 2 January 2027: lineups open in 3D (issue #22)
 
 **Tools:** Claude Code (Claude Opus 5.6).

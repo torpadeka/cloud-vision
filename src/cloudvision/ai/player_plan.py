@@ -19,6 +19,7 @@ from ..store import Store, read_json, write_json
 from .ask import INSTRUCTIONS as ANY_TEXT
 from .check import check
 from .facts import Fact, Line, fingerprint
+from .prepared import Prepared
 from .writer import Writer
 
 FORMAT = 1
@@ -60,10 +61,12 @@ class Plan:
     games: list[str]
     sides: dict[str, list[Planned]]
 
-    def for_page(self) -> dict:
+    def for_page(self, prepared: Prepared | None = None) -> dict:
+        """The lines by code, or the AI's where one is prepared. Those were read by a person before, like an accepted draft."""
+        ai = {side: _by_ai(prepared, facts) if prepared else {} for side, facts in self.sides.items()}
         return {
             "format": FORMAT, "team": self.team, "name": self.name, "games": [{"id": i} for i in self.games],
-            "sides": {side: [_line(f) for f in facts] for side, facts in self.sides.items()},
+            "sides": {side: [_line(f, ai[side].get(f.id)) for f in facts] for side, facts in self.sides.items()},
         }
 
 
@@ -248,12 +251,18 @@ def _name(facts: Sequence[Planned]) -> str:
     return f"plan-{fingerprint(facts)}"
 
 
-def draft(writer: Writer, facts: Sequence[Planned]) -> dict | None:
-    """The saved AI draft of one side, or None if no line of it is the AI's. Never sends anything."""
+def _by_ai(writer: Writer | Prepared, facts: Sequence[Planned]) -> dict[str, Line]:
+    """The AI's lines that pass the check, by fact. Never sends anything."""
     ai: dict[str, Line] = {}
     for line in writer.read(_name(facts), facts).lines:
         if line.model and validate(line.text, line.facts, facts) is None:
             ai.setdefault(line.facts[0], line)
+    return ai
+
+
+def draft(writer: Writer, facts: Sequence[Planned]) -> dict | None:
+    """The saved AI draft of one side, or None if no line of it is the AI's. Never sends anything."""
+    ai = _by_ai(writer, facts)
     if not ai:
         return None
     lines = [_line(f, ai.get(f.id)) for f in facts]

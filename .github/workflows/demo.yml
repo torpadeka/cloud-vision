@@ -32,7 +32,7 @@ jobs:
       - name: Test the page and the checks below
         run: |
           npm --prefix web test
-          uv run --no-sync pytest tests/test_demo.py tests/test_demo_map.py tests/test_site_files.py tests/test_real_names.py tests/test_repo_check.py tests/test_counter_tips.py
+          uv run --no-sync pytest tests/test_demo.py tests/test_demo_map.py tests/test_site_files.py tests/test_real_names.py tests/test_repo_check.py tests/test_counter_tips.py tests/test_prepared.py
       - run: npm --prefix web run build
       - name: Get the real maps, which are not in this repo
         # If the maps have to come off the site, leave this step and "--map haven" out. The demo then uses our own map.
