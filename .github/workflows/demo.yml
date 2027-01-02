@@ -1,0 +1,78 @@
+# Builds the demo with the made-up matches, searches it, and publishes it from main.
+# Nothing is published until the Vercel project is set up, see "Publishing the demo" in the README.
+name: Demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: uv sync --locked
+      - run: npm --prefix web ci
+      - name: Test the page and the checks below
+        run: |
+          npm --prefix web test
+          uv run --no-sync pytest tests/test_demo.py tests/test_site_files.py tests/test_real_names.py tests/test_repo_check.py
+      - run: npm --prefix web run build
+      - name: Make the demo, without any match data on this computer
+        run: |
+          uv run --no-sync cloudvision save-demo
+          mv ../cloudvision-data/demo site
+      - name: Search it for match data, Riot's pictures and keys
+        run: uv run --no-sync cloudvision check-site site
+      - name: Search it for real teams, players and match IDs
+        # Three small tables straight from the public data repo, at the commit that the team uses. They are never published.
+        run: |
+          for table in games teams players; do
+            curl --fail --silent --show-error --location --retry 3 --create-dirs \
+              --output "../stl-hackathon-2026-grid-starter/meta/$table.csv" \
+              "https://raw.githubusercontent.com/cloud9esports/stl-hackathon-2026-grid-starter/af2355877299e99b27e247951415e6fb5a40fc82/meta/$table.csv"
+          done
+          uv run --no-sync cloudvision find-real-names site
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: site
+          path: site
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    # Without the project's ID there is nowhere to publish to, so this part is skipped.
+    if: github.ref == 'refs/heads/main' && vars.VERCEL_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      # Exactly the files that were searched.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: .vercel/output/static
+      - run: echo '{"version":3}' > .vercel/output/config.json
+      - run: npx --yes vercel@69.12.0 pull --yes --environment=production
+      - run: npx --yes vercel@69.12.0 deploy --prebuilt --prod

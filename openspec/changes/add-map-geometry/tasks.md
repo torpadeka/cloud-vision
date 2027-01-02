@@ -34,4 +34,4 @@
 - [x] 5.2 Confirm the Haven lost rounds by plant match section 14.6
 - [ ] 5.3 Render all 12 maps to pictures and have someone who plays them look for mistakes (the pictures are ready with `map-pictures`, nobody has looked yet)
 - [x] 5.4 Build the made-up map and confirm its ramp, box and upper floor
-- [ ] 5.5 Ask the organizers if map shapes may be public, and note the answer in `design.md`
+- [x] 5.5 Decide if map shapes may be public, and note it in `design.md` (decided on 1 January 2027: yes, without asking the organizers)

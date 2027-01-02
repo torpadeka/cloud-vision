@@ -6,6 +6,7 @@ file name, and everything that needs Python is under /api.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict
 from importlib.metadata import version
 from urllib.parse import urlsplit
@@ -136,6 +137,29 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
         if not SAFE_ID.fullmatch(name) or not library.is_ready(name):
             raise HTTPException(404)
         return Response(orjson.dumps(library.operator(name)), media_type="application/json", headers=FRESH)
+
+    @app.get("/data/beaten/{name}.json")
+    def read_beaten(name: str) -> Response:
+        if not SAFE_ID.fullmatch(name) or not library.is_ready(name):
+            raise HTTPException(404)
+        return Response(orjson.dumps(library.beaten(name)), media_type="application/json", headers=FRESH)
+
+    @app.get("/data/lineups/{name}.json")
+    def read_lineups(name: str) -> Response:
+        """One team over several matches. The name holds the team's ID and those of the matches, see `demo.choice_name`."""
+        return over_several(library.lineups, name)
+
+    @app.get("/data/playbooks/{name}.json")
+    def read_playbook(name: str) -> Response:
+        """The scouting report of one team over several matches, named like its lineups."""
+        return over_several(library.playbook, name)
+
+    def over_several(count: Callable[[str, list[str]], dict | None], name: str) -> Response:
+        team, *games = name.split("_")
+        found = count(team, games) if all(SAFE_ID.fullmatch(part) for part in (team, *games)) else None
+        if found is None:
+            raise HTTPException(404)
+        return Response(orjson.dumps(found), media_type="application/json", headers=FRESH)
 
     @app.get("/data/minimaps/{name}.json")
     def read_minimap_place(name: str) -> dict:

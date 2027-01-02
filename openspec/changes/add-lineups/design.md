@@ -24,6 +24,14 @@ That test measured the distance to walls on Riot's minimap. We use our own outli
 
 **A game set is a team, a map and a list of games.** The default is the open match plus the team's five latest other games on that map. Tips and the scouting report use the same game set.
 
+**Lineups are counted in Python when the page asks** (#22). The page sends the team and the games, and the server reads the imported files. Six games take 0.03 seconds, and the largest set of 21 takes 0.2. Nothing is saved, so the counts never get old. Alternative: count in the browser, which would need the same rule in two languages, because early signs, tips and the scouting report use it too.
+
+**The demo has a file for every choice of games**, because it has no server: 44 files with 1.4 MB for four teams with four games each. The name holds the team and the games, and both searches before publishing check it.
+
+**A throw after the round was decided doesn't count**, like in the utility of a match. For the report set this changes nothing.
+
+**What the check against section 14.6 showed**: 81 lineups, 38 on defense and 43 on attack, 57 of 76 and 47 of 76, all on the first try. The six landing label counts belong to the landing estimates (#24).
+
 **Two methods must agree before a landing is shown.** Similar throws are within 2.5 m and 7 degrees, from any team. The model is a `HistGradientBoostingRegressor` with absolute error, one for the distance along the aim and one for the distance to the side. Its inputs are position, aim, aim height, and the distance along the aim to the first and second wall. Train one pair per map and ability, because walls differ. Alternatives: a physics simulation (no wall heights, no bounce rules) and one model for all maps.
 
 **Which label wins for a single throw:** confirmed, then "it hurt someone here", then an estimate from similar throws, then the ability's own label.
@@ -33,6 +41,14 @@ That test measured the distance to walls on Riot's minimap. We use our own outli
 **Confirmed landings are one JSON file** with map, ability, stance, aim, landing point, note and date. A confirmation applies to every throw within the lineup limits, in any match. It can be changed or removed.
 
 **Early signs need the plan and the lineup from the same game set.** They count gun rounds only, as in the prototype.
+
+**What the check of early signs showed** (#23): both examples came out at once, 10 of 13 and 8 of 9. Two things the rule doesn't see are on the page instead:
+- *Late throws.* The rule uses a lineup's usual time. In 4 of Viper's 13 rounds the smoke came after 10 seconds, after the moment that decides the plan. Over 70 random sets of a team and a map, 25 of 247 signs have such rounds, and 9 would not pass without them. The rule stays as written, and each sign says in how many rounds it came too late.
+- *Usual plans.* If a team plays one setup in most rounds, almost every lineup is a sign for it. The plan's own count stands next to its signs, and the text below says to compare them.
+
+**Which three signs show:** those that the plan followed most often, then those with fewer misses. Sorting by percentage would put 4 of 4 above 10 of 13.
+
+**Signs are on the Lineups page**, under the map, because they need the same games as the lineups. The plans on a match's own page count that match only, so they link there. The scouting report (#30) can use the same data.
 
 ## Risks / Trade-offs
 

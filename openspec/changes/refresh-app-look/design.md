@@ -37,7 +37,7 @@ Text needs 4.5 and marks need 3. Alternative: keep the prototype's blue-gray pag
 
 - The pictures come from Riot's public content catalog, which Riot's developer site calls "free to use". The version it links to is from patch 8.09, so newer maps come from valorant-api.com, where the app already gets the place names.
 - They are downloaded into the output folder, like the place names, and are never committed. The repo check looks for them.
-- Everything public uses our own drawing: the demo, screenshots, the video, and any build others can open, also if it would download the pictures itself. That changes only when Riot says yes, or a Riot license clearly covers these pictures and this use. The organizers can't decide it, because the pictures are Riot's. The made-up map and `mockup/` keep our own drawing too.
+- Everything public uses our own drawing: the demo, screenshots, the video, and any build others can open, also if it would download the pictures itself. That changes only if a Riot license clearly covers these pictures and this use. We decided on 1 January 2027 not to ask Riot. The organizers can't decide it, because the pictures are Riot's. The made-up map and `mockup/` keep our own drawing too.
 - The line at the foot of every page says that the pictures belong to Riot Games and that Riot does not endorse the project. The replay has no foot, so there it is a small line at the bottom left of the map, under "Faded: last seen more than 5 s ago".
 - `add-map-geometry` still builds shapes from recorded positions only. The picture is laid on top and never used to build. Guessed floor stays paler through it.
 
@@ -88,9 +88,19 @@ Matches, Scouting and Settings are on every page. Every count opens its rounds i
 
 **Economy on Summary** ([picture](mockup/economy.webp)). One line per team on the same axis, so a coach sees at once who had more and where a team bought low. Loadout has a dashed line at 10,000, where a gun round starts. The lines break at halftime, because money starts over. Circles and squares tell the teams apart without color. Pointing at a round shows both teams' numbers. "Both together" adds loadout and money left. On a phone each half is its own chart. Alternative: bars, tried first. With 24 rounds and two teams, that is 48 bars to compare one by one.
 
+The lines also break at round 25, where overtime starts. The dashed line shows only for loadout, because a gun round is not about the money left. The rounds are links, and the signs under them say who won.
+
+**Who was ahead** sits right above the signs of each round, so one look at a round shows both. Only the largest lead of each team has its score, and every round's text has the score after it. Alternative: a chart of its own, which would repeat every round number and link.
+
 **Lineups** ([picture](mockup/lineups.webp)). The map is in the middle. The list on the left sorts abilities by what to do about them: "Prepare for these spots", "Know the common spots", "They mix it up". The panel on the right shows up to four spots, numbered like on the map. Below them is one box for every round on that side, game by game, filled where the lineup was used, so a coach sees when a team dropped a habit. The landing label sits right under the spots. "rough position" is next to the spot's time, in the table and on the 3D view's label. "Watch 21 rounds" opens all 21, from every chosen game. The mockup can open only one of the four games, and says so. An ability without a repeated spot says that there is nothing to prepare for. All lineups are in a table under the map.
 
 The button "4 of 4 games" opens the list of games with date, opponent and score. Unchecking one changes every count, spot and box on the page at once ([picture](mockup/choosing-games.webp)). With fewer than two games the page says why it is empty, and the list and "Use all 4 games" bring it back. Alternative: only the table, which names 44 places on defense without showing one.
+
+What was built differs in five points (#22). The two teams are a switch under the title instead of a menu in it, so the other team is one click away. The list of games holds every game of the team on this map, with the usual six checked. All spots are listed, not only four. "Watch 21 rounds" sits right under the spots, because at the bottom it covered the rounds. Each spot has its own aim line, because several spots can share a place and differ only in the aim. "See it in 3D" and the landing label wait for #9 and #11.
+
+Below the map is also a table of the team's plans with their early signs (#23), which no mockup shows. A click on a sign shows its spot on the map above.
+
+**How a plan was beaten** (#27) opens as a panel over the page, from a button under the name of the plan, because no mockup shows it. Escape, "Close" and a click beside it lead back to the same place. In the replay, a box under the players names the plans of both teams. On a low screen it starts folded, so all ten players stay in view.
 
 **Confirming a landing** ([choosing](mockup/confirm-landing.webp), [saved](mockup/confirmed-landing.webp)) replaces the right panel until it is saved or canceled, so the map stays free to click. The map starts without a mark, and Save is off until the coach picks a point, so a guess can't be saved by accident. With the keyboard, the arrow keys move the point 1 m, or 5 m with Shift. The panel says how many throws the point will count for. Once saved, the map shows a ring with a check, and the panel shows "Confirmed", the date, the note, "Change" and "Remove". "Remove" brings the old label back. A landing that is not known, a line or near the player can be confirmed, and the confirmation wins over them. In 3D the same ring lies on the floor.
 
@@ -106,7 +116,7 @@ Below are the most used utility and one player's throws ([picture](mockup/player
 
 **Switching maps** ([Summary](mockup/map-switch.webp)). With more than one map, the names next to the title are the switch on Summary, Lineups and Utility, with each map's score or "not imported yet". In the replay they are in a menu under the clock, because the map needs the room. The choice stays when the coach moves between the four pages. Choosing a map that isn't imported starts the import at once, with progress on whichever of the four pages is open, and the first map stays one click away. With one map there is only its name.
 
-**Small windows.** At 1280 wide the panels get narrower and scroll, and the main button stays at the bottom of the Lineups panel. On a phone ([pictures](mockup/phone.webp)) Lineups shows the list, then the map, then the spots. Utility shows the map, then the filters. The plan loses its A4 shape on screen but still prints on one page.
+**Small windows.** At 1280 wide the panels get narrower and scroll. On a phone the bar at the top scrolls to the open page. On a phone ([pictures](mockup/phone.webp)) Lineups shows the list, then the map, then the spots. Utility shows the map, then the filters. The plan loses its A4 shape on screen but still prints on one page.
 
 ## States
 
@@ -129,7 +139,7 @@ Progress shows a bar only when the app knows how far it is. A page that is turne
 
 - [No coach has tried it] → Show the mockup to at least one coach or player before #5 is finished.
 - [See-through panels are slow on old laptops] → Fall back to solid panels if the replay drops below 30 frames per second. Not measured yet.
-- [Riot may not allow the minimaps] → Riot's fan policy says not to use its maps in games or apps, while its developer site calls the catalog free to use. Ask Riot. Until there is a clear yes, everything public shows our own drawing.
+- [Riot may not allow the minimaps] → Riot's fan policy says not to use its maps in games or apps, while its developer site calls the catalog free to use. Everything public shows our own drawing.
 - [The official picture may not line up with recorded positions] → Check it on every map before turning it on: at least 95% of recorded player positions must be on the picture's floor or within 50 cm of it, and a person looks over the doors and narrow paths once, because a share for the whole map can hide one wrong wall. Haven overlaps by 95% with our shape. Laying it on the 3D floor is not tried yet.
 - [The match list already uses the old look] → Only its styles change.
 - [add-match-import isn't archived yet] → Archive it first, because this change replaces one of its requirements.

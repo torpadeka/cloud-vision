@@ -4,10 +4,7 @@ import { fromHex, recolor } from './recolor';
 import type { FlatMap } from './useFlatMap';
 import { line, path, type View } from './view';
 
-/** Riot's own words, with our name in them. */
-export const RIOT_NOTICE =
-  "CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. " +
-  'Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.';
+export { NOTICE as RIOT_NOTICE } from '../ui/notice';
 
 /** The map behind the players: Riot's minimap, or our own drawing where there is none. */
 export const MapBack = memo(function MapBack({ flat, view }: { flat: FlatMap; view: View }) {

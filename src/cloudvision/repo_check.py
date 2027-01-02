@@ -7,12 +7,13 @@ library, so it stays fast.
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 import subprocess
 from collections.abc import Iterable, Set
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+
+from .maps.content import drawing_problem, map_problem
 
 DATA_ENDINGS = {
     ".zst", ".jsonl", ".ndjson", ".npz", ".npy", ".pkl", ".pickle", ".joblib", ".parquet",
@@ -27,10 +28,6 @@ GRID_KEYS = re.compile(
     rb'|seriesId|gameId|series_id|game_id)"\s*:'
 )
 GRID_TABLE = re.compile(rb"\A(?:\xef\xbb\xbf)?[^\n]*\b(?:series_id|game_id|player_id|team_id)\b[^\n]*,")
-MATCH_KEYS = {
-    "players", "player", "rounds", "round", "positions", "casts", "kills", "killer", "victim",
-    "seriesId", "gameId", "matches", "roundIds", "t", "time", "second",
-}
 KEYS = [
     ("an OpenRouter key", re.compile(rb"sk-or-v1-[0-9a-f]{32,}")),
     ("an Anthropic key", re.compile(rb"sk-ant-[A-Za-z0-9_-]{24,}")),
@@ -45,16 +42,39 @@ CODE = {".py", ".ts", ".tsx", ".js", ".mjs", ".md", ".css", ".html"}
 PASTED = 50
 """Code may mention GRID's field names. This many of them means pasted data."""
 TOO_BIG = 5_000_000
+SUBMODULE = "160000"
+"""The file mode of a link to another repository. It has no content here."""
 
 
 @dataclass(frozen=True)
 class Problem:
     path: str
     reason: str
+    commit: str = ""
+    """Where the file came into the history, if that is what was searched."""
 
 
 def check_file(path: str, content: bytes, pictures: Set[bytes] = frozenset()) -> str | None:
     """Say why this file must not be committed, or None if it is fine. `pictures` are hashes of Riot's images."""
+    if reason := never(path, content, pictures):
+        return reason
+    p = PurePosixPath(path)
+    folders = {part.lower() for part in p.parts[:-1]}
+    if p.suffix.lower() in CODE:
+        return "it holds pasted match data" if len(GRID_KEYS.findall(content)) > PASTED else None
+    if p.suffix.lower() in {".csv", ".tsv"} and GRID_TABLE.search(content):
+        return "it is a table with GRID IDs"
+    if GRID_KEYS.search(content):
+        return "it contains match data"
+    if p.suffix.lower() == ".json":
+        found = map_problem(content) if "maps" in folders else drawing_problem(content) if "drawings" in folders else None
+        if found:
+            return f"a map file must hold only the shape, but this one has {found}"
+    return None
+
+
+def never(path: str, content: bytes, pictures: Set[bytes] = frozenset()) -> str | None:
+    """Say why this file may be neither committed nor published, whatever it is for."""
     p = PurePosixPath(path)
     folders = {part.lower() for part in p.parts[:-1]}
     endings = {s.lower() for s in p.suffixes}
@@ -68,35 +88,11 @@ def check_file(path: str, content: bytes, pictures: Set[bytes] = frozenset()) ->
         return "it can hold your API key"
     if len(content) > TOO_BIG:
         return "it is larger than 5 MB, and nothing in this repo should be"
-    for name, pattern in KEYS:
-        if pattern.search(content):
-            return f"it contains {name}"
-    if p.suffix.lower() in CODE:
-        return "it holds pasted match data" if len(GRID_KEYS.findall(content)) > PASTED else None
-    if p.suffix.lower() in {".csv", ".tsv"} and GRID_TABLE.search(content):
-        return "it is a table with GRID IDs"
-    if GRID_KEYS.search(content):
-        return "it contains match data"
-    if p.suffix.lower() == ".json" and "maps" in folders and (found := _match_content(content)):
-        return f"a map file must hold only the shape, but this one has {found}"
-    return None
+    return _key_in(content)
 
 
-def _match_content(content: bytes) -> str | None:
-    """Look for players, times or match IDs in a map file."""
-    try:
-        todo = [json.loads(content)]
-    except ValueError:
-        return "text that isn't valid JSON"
-    while todo:
-        item = todo.pop()
-        if isinstance(item, dict):
-            if bad := sorted(MATCH_KEYS & item.keys()):
-                return f'"{bad[0]}"'
-            todo += item.values()
-        elif isinstance(item, list) and item and isinstance(item[0], dict | list):
-            todo += item
-    return None
+def _key_in(content: bytes) -> str | None:
+    return next((f"it contains {name}" for name, pattern in KEYS if pattern.search(content)), None)
 
 
 def check_staged(project: Path, *pictures: Path) -> list[Problem]:
@@ -109,29 +105,78 @@ def check_tracked(project: Path, *pictures: Path) -> list[Problem]:
     return _check(project, pictures, "ls-files", "-z")
 
 
+def check_history(project: Path, *pictures: Path, also: Iterable[str] = ()) -> list[Problem]:
+    """Check every version of every file in all commits of this clone, also on other branches and of files deleted since.
+
+    `also` are commits that no branch here points to. Each problem names the first commit that has it.
+    """
+    if _git(project, "rev-parse", "--is-shallow-repository").strip() == b"true":
+        raise RuntimeError("this clone has only a part of the history. Run: git fetch --unshallow")
+    known = picture_hashes(*pictures)
+    commits = _git(project, "rev-list", "--reverse", "--topo-order", "--ignore-missing", "HEAD", "--branches", "--remotes", "--tags", *also)
+    found = []
+    for commit, message in zip(commits.decode().split(), _contents(project, commits.decode().split()), strict=True):
+        if reason := _key_in(message):
+            found.append(Problem("(the text of the commit)", reason, commit))
+
+    # The same content can lie at two paths, and a path decides what is allowed. So this goes through the changes of every
+    # commit, for a merge those to each parent. `rev-list --objects` would name only one path for each content.
+    changes = iter(_git(project, "diff-tree", "--stdin", "--root", "-m", "-r", "--no-renames", "--raw", "--no-abbrev", "-z", stdin=commits).decode().split("\0"))
+    first: dict[tuple[str, str], str] = {}
+    commit = ""
+    for part in changes:
+        if part.startswith(":"):
+            _, mode, _, blob, change = part.split()
+            path = next(changes)
+            if change != "D" and mode != SUBMODULE:
+                first.setdefault((path, blob), commit)
+        elif part:
+            commit = part.split()[0]
+    for ((path, _), commit), content in zip(first.items(), _contents(project, [blob for _, blob in first]), strict=True):
+        if reason := check_file(path, content, known):
+            found.append(Problem(path, reason, commit))
+    return found
+
+
+def picture_hashes(*folders: Path) -> set[bytes]:
+    """What `check_file` needs to know Riot's images under any name."""
+    return {_hash(image.read_bytes()) for folder in folders for image in folder.glob("*.png")}
+
+
 def _hash(content: bytes) -> bytes:
     return hashlib.sha256(content).digest()
 
 
 def _check(project: Path, pictures: tuple[Path, ...], *list_files: str) -> list[Problem]:
-    known = {_hash(image.read_bytes()) for folder in pictures for image in folder.glob("*.png")}
+    known = picture_hashes(*pictures)
     paths = [p.decode() for p in _git(project, *list_files).split(b"\0") if p]
     return [Problem(path, reason) for path, content in _staged_content(project, paths) if (reason := check_file(path, content, known))]
 
 
+def tracked(project: Path, *inside: str) -> dict[str, bytes]:
+    """The files git knows in these folders, as git stores them."""
+    paths = [p.decode() for p in _git(project, "ls-files", "-z", "--", *inside).split(b"\0") if p]
+    return dict(_staged_content(project, paths))
+
+
 def _staged_content(project: Path, paths: list[str]) -> Iterable[tuple[str, bytes]]:
     """Read the files as git will store them, not as they are on disk."""
-    if not paths:
+    return zip(paths, _contents(project, [f":{p}" for p in paths]), strict=True)
+
+
+def _contents(project: Path, objects: list[str]) -> Iterable[bytes]:
+    """What git stores under each of these names."""
+    if not objects:
         return
-    out = _git(project, "cat-file", "--batch", stdin="".join(f":{p}\n" for p in paths).encode())
+    out = _git(project, "cat-file", "--batch", stdin="".join(f"{o}\n" for o in objects).encode())
     at = 0
-    for path in paths:
+    for name in objects:
         end = out.index(b"\n", at)
         header = out[at:end].split()
         if header[-1] == b"missing":
-            raise RuntimeError(f"git could not read {path}")
+            raise RuntimeError(f"git could not read {name.removeprefix(':')}")
         size = int(header[-1])
-        yield path, out[end + 1 : end + 1 + size]
+        yield out[end + 1 : end + 1 + size]
         at = end + 1 + size + 1
 
 

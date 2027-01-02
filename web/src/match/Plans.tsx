@@ -2,11 +2,12 @@ import { loadPlans } from '../data/load';
 import type { Match, PlanGroup } from '../data/types';
 import { BUY, count } from '../data/words';
 import { Sign } from '../replay/Teams';
-import { toRound, toRounds } from '../ui/route';
+import { HowBeaten } from '../tips/HowBeaten';
+import { toLineups, toRound, toRounds } from '../ui/route';
 import { useCounts } from './useCounts';
 
 /** Plans are read from where everyone stands at this moment, so their rounds open there. */
-const EARLY = 10;
+export const EARLY = 10;
 const SIDES = [
   { side: 'attack', title: 'On attack' },
   { side: 'defense', title: 'On defense' },
@@ -48,7 +49,8 @@ export function Plans({ match, order }: { match: Match; order: string[] }) {
               })}
             </div>
           ))}
-          <p className="hint">{explain(match.map, plans.sites)}</p>
+          <p className="hint">{explain(match.map, plans.sites, 'in this match')}</p>
+          <p className="hint"><a href={toLineups(match.id)}>Early signs of each plan</a> need several games of a team, so they are with its lineups.</p>
         </>
       )}
     </section>
@@ -75,7 +77,10 @@ function Group({ group, match }: { group: PlanGroup; match: Match }) {
       <tbody>
         {group.plans.map((p) => (
           <tr key={p.name}>
-            <th scope="row">{p.name}</th>
+            <th scope="row">
+              {p.name}
+              <HowBeaten game={match.id} team={group.team} side={group.side} buy={group.buy} plan={p.name} />
+            </th>
             <td>
               <a href={open(p.rounds)}>
                 {p.rounds.length} of {count(group.rounds, 'round')}
@@ -90,8 +95,9 @@ function Group({ group, match }: { group: PlanGroup; match: Match }) {
   );
 }
 
-function explain(map: string, sites: string[]): string {
-  const attack = 'A plan is where the five players stood 10 seconds after the barriers dropped, and what they did in this match, not what they will do. "Group up toward A" means 4 or 5 attackers in A, and "Lean A" means 3. "Spread out" is everything else.';
+/** `where` says which games were counted. */
+export function explain(map: string, sites: string[], where: string): string {
+  const attack = `A plan is where the five players stood 10 seconds after the barriers dropped, and what they did ${where}, not what they will do. "Group up toward A" means 4 or 5 attackers in A, and "Lean A" means 3. "Spread out" is everything else.`;
   if (map === 'haven') return `${attack} "Balanced" is 2 defenders in A, 1 in B and 2 in C. "One floating" is 2 in A, 2 in C and 1 in mid or elsewhere. "Heavy A" is 3 in A and 2 in C, and "Heavy C" is the other way around. "Other shapes" is everything else.`;
   const [shape, first, rest] = sites.length === 3 ? ['2-1-2', '2 defenders', '1 closest to B and 2 closest to C'] : ['3-2', '3 defenders', '2 closest to B'];
   return `${attack} "${shape}" means ${first} closest to A on foot, ${rest}. "Between" means about as close to two sites.`;

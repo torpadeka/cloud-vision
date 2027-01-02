@@ -6,7 +6,9 @@ import { readSelection, type Selection, writeSelection } from '../replay/selecti
 export type Route =
   | { page: 'matches' }
   | { page: 'match'; id: string; /** Open in the replay. */ round: number | null; /** Seconds after the barriers dropped. */ t: number; selected: Selection | null; /** The rounds it was opened with, see `writeList`, or empty. */ list: string }
+  | { page: 'lineups'; /** The game it was opened from. */ id: string; /** What is chosen there, see `lineups/asked.ts`. */ query: string }
   | { page: 'rounds'; ids: string[]; selected: Selection | null }
+  | { page: 'scouting'; /** What is chosen there, see `report/asked.ts`. */ query: string }
   | { page: 'settings' };
 
 /** A moment in a round and who is shown there. With a list, the next round is the next one of that list. */
@@ -20,10 +22,12 @@ export function parse(hash: string): Route {
   const [path = '', query] = hash.replace(/^#\/?/, '').split('?');
   const [page, id, part, n] = path.split('/');
   if (page === 'settings') return { page };
+  if (page === 'scouting') return { page, query: query ?? '' };
   const asked = new URLSearchParams(query);
   const selected = readSelection(asked.get('sel'));
   if (page === 'rounds') return { page, ids: readList(query), selected };
   if (page !== 'match' || !id) return { page: 'matches' };
+  if (part === 'lineups') return { page: 'lineups', id: decoded(id), query: query ?? '' };
   const t = Number(asked.get('t') ?? 0);
   const round = part === 'round' && /^\d+$/.test(n ?? '') ? Number(n) : null;
   return { page, id: decoded(id), round, t: Number.isFinite(t) ? t : 0, selected, list: writeList(readList(query)) };
@@ -55,6 +59,10 @@ export function toRounds(ids: readonly string[], time = 0, selected: Selection |
   return `#/rounds?${[writeList(ids), at !== 0 && `t=${at}`, selected && `sel=${writeSelection(selected)}`].filter(Boolean).join('&')}`;
 }
 
+export const toLineups = (id: string, query = '') => `${toMatch(id)}/lineups${query && `?${query}`}`;
+
+export const toScouting = (query = '') => `#/scouting${query && `?${query}`}`;
+
 export const TO_MATCHES = '#/';
 export const TO_SETTINGS = '#/settings';
 
@@ -62,6 +70,12 @@ const listen = (changed: () => void) => {
   window.addEventListener('hashchange', changed);
   return () => window.removeEventListener('hashchange', changed);
 };
+
+/** Change what the address says without a new step to go back through. */
+export function replaceAddress(href: string) {
+  window.history.replaceState(window.history.state, '', href);
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
 
 export function useRoute(): Route {
   return parse(useSyncExternalStore(listen, () => window.location.hash));

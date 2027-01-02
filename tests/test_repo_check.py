@@ -5,13 +5,19 @@ import sys
 import pytest
 
 from cloudvision import repo_check, settings
-from cloudvision.repo_check import check_file, check_staged, check_tracked
+from cloudvision.repo_check import (
+    check_file,
+    check_history,
+    check_staged,
+    check_tracked,
+)
 from cloudvision.settings import PROJECT
 from cloudvision.store import Store
 
+from .test_site_files import drawing, shape
+
 FAKE_KEY = "sk-or-v1-" + "0a" * 32  # joined here, so this file itself passes the check
 MATCH = json.dumps({"format": 1, "id": "123-1", "seriesId": "123", "rounds": []}).encode()
-SHAPE = {"format": 1, "map": "haven", "games": 396, "floor": [249, None], "sites": [{"name": "A", "pos": [1, 2]}]}
 
 
 @pytest.mark.parametrize("path", [
@@ -36,10 +42,18 @@ def test_match_content_is_blocked(path, content):
 
 def test_map_files_may_hold_only_the_shape():
     path = "src/cloudvision/maps/haven.json"
-    assert check_file(path, json.dumps(SHAPE).encode()) is None
+    assert check_file(path, json.dumps(shape("haven")).encode()) is None
     for key, value in {"players": [], "t": 3.5, "seriesId": "1"}.items():
-        assert check_file(path, json.dumps(SHAPE | {"check": [{key: value}]}).encode())
+        assert check_file(path, json.dumps(shape("haven", **{key: value})).encode())
+        assert check_file(path, json.dumps(shape("haven", check=shape("haven")["check"] | {key: value})).encode())
     assert check_file(path, b"not json")
+    assert check_file(path, json.dumps(shape("summit", games=3)).encode())
+
+
+def test_drawings_of_real_maps_may_not_hold_place_names():
+    path = "web/public/data/drawings/haven.json"
+    assert check_file(path, json.dumps(drawing("haven", names=[])).encode()) is None
+    assert "place names" in check_file(path, json.dumps(drawing("haven")).encode())
 
 
 @pytest.mark.parametrize("content", [
@@ -114,3 +128,87 @@ def test_riots_minimaps_are_blocked(git_repo, tmp_path):
         assert [p.path for p in check(repo, downloaded)] == ["docs/shot.png", "web/public/ability-icons/new.png", "web/public/data/minimaps/x.json"]
     assert "Riot" in check_staged(repo, downloaded)[0].reason
     assert [p.path for p in check_staged(repo, tmp_path / "never downloaded")] == ["web/public/ability-icons/new.png", "web/public/data/minimaps/x.json"]
+
+
+def found(repo, **more):
+    return [(p.path, p.commit) for p in check_history(repo, **more)]
+
+
+def test_a_deleted_file_is_still_in_the_history(git_repo, git):
+    repo = git_repo({"app.py": b"1"})
+    git(repo, "commit", "-qm", "one")
+    git_repo({"data/ü match.json": MATCH})
+    git(repo, "commit", "-qm", "two")
+    bad = git(repo, "rev-parse", "HEAD")
+    git(repo, "rm", "-q", "data/ü match.json")
+    git(repo, "commit", "-qm", "three")
+    assert check_tracked(repo) == []
+    assert found(repo) == [("data/ü match.json", bad)]
+
+
+def test_history_names_the_first_commit_and_each_bad_version_once(git_repo, git):
+    repo = git_repo({"match.json": MATCH})
+    git(repo, "commit", "-qm", "one")
+    first = git(repo, "rev-parse", "HEAD")
+    git(repo, "mv", "match.json", "moved.json")
+    git(repo, "commit", "-qm", "two")
+    second = git(repo, "rev-parse", "HEAD")
+    git_repo({"app.py": b"1"})
+    git(repo, "commit", "-qm", "three")
+    assert found(repo) == [("match.json", first), ("moved.json", second)]
+
+
+def test_the_same_content_is_checked_at_every_path(git_repo, git):
+    """Git stores it once, and here only the folder makes it wrong."""
+    repo = git_repo({"a.txt": b"harmless", "prototype/b.txt": b"harmless"})
+    git(repo, "commit", "-qm", "one")
+    assert [path for path, _ in found(repo)] == ["prototype/b.txt"]
+
+
+def test_history_has_other_branches_and_what_only_a_merge_holds(git_repo, git):
+    repo = git_repo({"app.py": b"1"})
+    git(repo, "commit", "-qm", "one")
+    git(repo, "switch", "-qc", "other")
+    git_repo({"b.py": b"1"})
+    git(repo, "commit", "-qm", "two")
+    git(repo, "switch", "-q", "-")
+    git_repo({"c.py": b"1"})
+    git(repo, "commit", "-qm", "three")
+    git(repo, "merge", "-q", "--no-commit", "other")
+    git_repo({"match.json": MATCH})
+    git(repo, "commit", "-qm", "merge")
+    merge = git(repo, "rev-parse", "HEAD")
+    git(repo, "switch", "-qc", "old", "HEAD~1")
+    git_repo({"x.npz": b"1"})
+    git(repo, "commit", "-qm", "on a branch")
+    branch = git(repo, "rev-parse", "HEAD")
+    git(repo, "switch", "-q", "other")
+    assert sorted(found(repo)) == [("match.json", merge), ("x.npz", branch)]
+
+
+def test_history_without_a_branch_is_searched_when_asked(git_repo, git):
+    """Like the last commit of a pull request whose branch is gone."""
+    repo = git_repo({"app.py": b"1"})
+    git(repo, "commit", "-qm", "one")
+    git(repo, "switch", "-q", "--detach")
+    git_repo({"match.json": MATCH})
+    git(repo, "commit", "-qm", "two")
+    lost = git(repo, "rev-parse", "HEAD")
+    git(repo, "switch", "-q", "-")
+    assert found(repo) == [] and found(repo, also=[lost]) == [("match.json", lost)]
+
+
+def test_a_key_in_the_text_of_a_commit_is_found(git_repo, git):
+    repo = git_repo({"app.py": b"1"})
+    git(repo, "commit", "-qm", f"used {FAKE_KEY}")
+    assert [p.reason for p in check_history(repo)] == ["it contains an OpenRouter key"]
+
+
+def test_a_part_of_the_history_is_not_enough(git_repo, git, tmp_path):
+    repo = git_repo({"match.json": MATCH})
+    git(repo, "commit", "-qm", "one")
+    git(repo, "rm", "-q", "match.json")
+    git(repo, "commit", "-qm", "two", "--allow-empty")
+    git(tmp_path, "clone", "-q", "--depth", "1", repo.as_uri(), "part")
+    with pytest.raises(RuntimeError, match="only a part of the history"):
+        check_history(tmp_path / "part")

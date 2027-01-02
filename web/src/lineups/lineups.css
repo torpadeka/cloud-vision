@@ -1,0 +1,74 @@
+.lineups > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 20px; }
+.lineups h1 + .made-up { margin-top: 10px; }
+.lineup-switches { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 14px; }
+
+.lineup-games { position: relative; }
+.lineup-games summary { padding: 8px 20px; border-radius: 99px; background: var(--band); font-weight: 600; list-style: none; cursor: pointer; }
+.lineup-games summary::-webkit-details-marker { display: none; }
+.lineup-games fieldset { position: absolute; top: calc(100% + 8px); right: 0; z-index: 4; display: grid; gap: 2px; width: 380px; max-width: calc(100vw - 32px); max-height: 60dvh; overflow-y: auto; padding: 14px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 8px 30px rgb(0 0 0 / .18); }
+.lineup-games legend { float: left; margin-bottom: 4px; padding: 0; font-weight: 600; }
+.lineup-games label { clear: both; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 0; }
+.lineup-games input { width: 18px; height: 18px; accent-color: var(--ink); }
+.lineup-games .hint { font-size: .88rem; }
+
+/* Wider than the text of other pages, because the map needs the room. */
+.lineup-board { display: grid; grid-template-columns: 320px minmax(0, 1fr) 344px; gap: 14px; width: min(1416px, 100vw - 40px); height: clamp(540px, 100dvh - 268px, 860px); margin: 24px 0 0 50%; padding: 16px; transform: translateX(-50%); border-radius: 28px; background: var(--around); }
+/* The margin keeps it clear of the bar at the top when the page scrolls to it. */
+.lineup-board .stage { grid-area: auto; border-radius: 20px; scroll-margin: 92px 0 16px; }
+.lineup-panel { min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 14px; border: 1px solid var(--edge); border-radius: 22px; background: var(--panel); }
+.lineup-panel .seg { display: flex; margin: 0; border-radius: 99px; background: var(--around); }
+.lineup-panel .seg > * { flex: 1; padding: 5px 8px; }
+.lineup-panel section { margin: 16px 0 0; }
+.lineup-panel h2 { margin: 0 6px 4px; font-size: 1rem; letter-spacing: 0; }
+.lineup-panel > h2 { margin: 2px 0 6px; font-size: 1.3rem; }
+.lineup-panel .hint { margin: 12px 0; font-size: .88rem; }
+.lineup-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.lineup-filters label { display: grid; gap: 3px; min-width: 0; color: var(--ink2); font-size: .88rem; }
+.lineup-filters select { width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.lineup-panel section button { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 5px 8px; border: 0; border-radius: 12px; background: none; text-align: left; }
+.lineup-panel section button span { overflow: hidden; color: var(--ink2); text-overflow: ellipsis; white-space: nowrap; }
+.lineup-panel section button b { color: var(--ink); font-weight: 600; }
+.lineup-panel section button > :last-child { color: var(--ink); font-variant-numeric: tabular-nums; }
+.lineup-panel button:hover { background: var(--line); }
+.lineup-panel button:focus-visible { outline-offset: -3px; }
+.lineup-panel :is(section, .lineup-spots) [aria-pressed="true"] { background: var(--around); box-shadow: inset 0 0 0 2px var(--ink); }
+
+.lineup-spots button { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 14px; background: none; text-align: left; }
+.lineup-spots i { grid-row: 1 / 3; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--ink); color: var(--around); font: 700 13px/1 var(--body); }
+.lineup-spots b { font-weight: 600; }
+.lineup-spots small { grid-column: 2 / 4; color: var(--ink2); font-size: .88rem; }
+
+.lineup-game p { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: .88rem; }
+.lineup-game p span { color: var(--ink2); }
+/* One box for each round. The link is taller than what it shows, so it is easy to hit. */
+.lineup-game div { display: flex; flex-wrap: wrap; gap: 0 3px; }
+.lineup-game div > * { width: 17px; height: 24px; padding: 7px 0; }
+.lineup-game div > *::before { content: ""; display: block; height: 10px; border: 1px solid var(--ink2); border-radius: 3px; }
+.lineup-game a::before { background: var(--ink); border-color: var(--ink); }
+.lineup-game a:hover::before { background: var(--ink2); }
+.lineup-panel > .go { display: block; margin-top: 12px; text-align: center; }
+
+.lineup-aim { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 6; opacity: .5; pointer-events: none; }
+.lineup-aim.chosen { stroke-width: 3; stroke-dasharray: 7 6; opacity: 1; }
+.lineup-board .spot.chosen :is(circle, rect) { stroke: var(--ink); stroke-width: 3.5; }
+.lineup-notes { margin-top: 14px; }
+.lineup-notes p { max-width: none; }
+.lineup-notes details { margin-top: 6px; }
+.lineup-notes summary { cursor: pointer; }
+
+/* Each sign is a line of its own next to its plan. */
+.plan-signs td, .plan-signs tbody th { vertical-align: top; white-space: normal; }
+.plan-signs td:last-child { width: 56%; }
+.plan-signs ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.plan-signs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.plan-signs li button { text-align: left; }
+.plan-signs li span, .plan-signs small { color: var(--ink2); }
+.plan-signs small { flex-basis: 100%; font-size: .88rem; }
+.scroll:has(.plan-signs) ~ .hint { margin-top: 12px; }
+
+@media (max-width: 1280px) { .lineup-board { grid-template-columns: 276px minmax(0, 1fr) 290px; } }
+@media (max-width: 980px) {
+  .lineup-board { grid-template-columns: minmax(0, 1fr); width: 100%; height: auto; margin-left: 0; padding: 10px; transform: none; }
+  .lineup-board .stage { height: min(92vw, 600px); }
+  .lineup-panel:first-child { max-height: 440px; }
+}

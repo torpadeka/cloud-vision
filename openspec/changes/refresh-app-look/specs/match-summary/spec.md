@@ -7,6 +7,14 @@ The system SHALL show one page per map with the score, who was ahead after every
 - **WHEN** a coach opens a match
 - **THEN** the sections come in this order: the score and who was ahead after every round, the rounds to watch, the AI summary, the scoreboard, economy, what each team kept doing, and the most used utility
 
+#### Scenario: Without a server
+- **WHEN** a made-up match is opened from plain files on any web server
+- **THEN** its summary shows the same as in the app on a PC
+
+#### Scenario: A part is off
+- **WHEN** a part can't be shown, such as the plans on a map that did not pass its test
+- **THEN** its heading stays, and the page says why
+
 ### Requirement: AI summary
 The page SHALL show up to six lines written by AI from the page's facts, through the checks in `ai-writer`, right after the rounds to watch.
 

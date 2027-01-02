@@ -5,7 +5,7 @@ import { App } from '../App';
 import type { Round } from '../data/types';
 import { cast, catalog, drawing, mapFile, match, played, players, series, serve } from '../testing';
 import { toCast } from '../ui/route';
-import { SHAPES } from './CastMark';
+import { placeSigns, SHAPES } from './CastMark';
 import { useClock } from './clock';
 
 const KILL = { with: 'blade-storm', kind: 'enemy' as const, assists: [], first: false };
@@ -182,11 +182,13 @@ it('shows the icon behind the player and in the list, where there is one', async
   const [icon, ...others] = page.querySelectorAll('.stage image');
   expect(others, 'the other one keeps our sign alone').toEqual([]);
   expect(icon?.getAttribute('href')).toBe('data/ability-icons/hunters-fury.png');
-  const y = (g: Element | null | undefined) => Number(g?.getAttribute('transform')?.match(/[\d.]+/g)?.[1]);
-  expect(y(icon?.closest('.icon')) - y(page.querySelector('[data-cast="c1"]')), 'the aim is up, so the icon is below').toBeCloseTo(27);
+  const sign = page.querySelector('[data-cast="c1"] .sign');
+  expect(sign?.getAttribute('transform'), 'the aim is up, so the icon is below').toBe('translate(0.0 22.0)');
+  expect(sign?.querySelector('.type'), 'one sign for each use').toBeNull();
+  expect(page.querySelector('[data-cast="c2"] .type')?.getAttribute('d')).toBe(SHAPES.other);
   const rows = list().getAllByRole('button');
   expect(rows.slice(0, 2).map((row) => !!row.querySelector('image'))).toEqual([true, false]);
-  fireEvent.click(icon?.closest('.icon') as Element);
+  fireEvent.click(icon as Element);
   expect(useClock.getState()).toMatchObject({ time: 5, event: 'c1' });
 });
 
@@ -264,4 +266,21 @@ it('opens the exact throw from a list link and respects the map quality check', 
   expect(useClock.getState()).toMatchObject({ time: 15, event: 'c2', playing: false });
   fireEvent.keyDown(document.body, { key: 'Escape' });
   expect(screen.queryByLabelText('Selected throw')).toBeNull();
+});
+
+it('keeps signs from the same spot apart, and each in one place the whole time', () => {
+  const casts = Array.from({ length: 12 }, (_, n) => cast(`c${n}`, 10 + n / 4, 'ann', 'recon-bolt', { view: [1, 0, 0] }));
+  const at = (): [number, number] => [300, 300];
+  const place = (some: typeof casts) => placeSigns(some, at, () => 11, 5);
+  const all = [...place(casts).values()];
+  all.forEach(([x, y], n) => {
+    expect(y, 'never in front of the player').toBeGreaterThan(-1);
+    expect(Math.hypot(x, y), 'not on the player').toBeGreaterThan(21);
+    for (const [x2, y2] of all.slice(0, n)) expect(Math.hypot(x - x2, y - y2)).toBeGreaterThan(21.9);
+  });
+  expect(place(casts.slice(0, 5)), 'a later sign moves none of the earlier ones').toEqual(new Map([...place(casts)].slice(0, 5)));
+  const late = cast('late', 60, 'ann', 'recon-bolt', { view: [1, 0, 0] });
+  expect(place([...casts, late]).get('late'), 'signs that are gone take no room').toEqual(all[0]);
+  const crowd = placeSigns([late], at, () => 11, 5, () => [[300, 322]]).get('late');
+  expect(Math.hypot(crowd![0], crowd![1] - 22), 'not behind another player').toBeGreaterThan(19);
 });

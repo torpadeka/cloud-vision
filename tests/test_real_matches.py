@@ -9,9 +9,10 @@ import numpy as np
 import pytest
 
 from cloudvision import catalog, settings
-from cloudvision.analysis import plans
+from cloudvision.analysis import lineups, plans, playbook, signs
 from cloudvision.importer.build import import_map
 from cloudvision.maps.areas import Areas, find_sites, site_of
+from cloudvision.maps.file import load as load_map
 from cloudvision.maps.positions import _round
 from cloudvision.store import Store, read_json
 
@@ -80,3 +81,67 @@ def test_every_round_can_be_replayed(havens):
             assert r["start"] < 0 < r["decided"] <= r["end"]
             assert all(r["start"] <= c["t"] <= r["end"] for c in r["casts"])
             assert [k["t"] for k in r["kills"]] == sorted(k["t"] for k in r["kills"])
+
+
+def test_lineups_of_the_report_set(havens):
+    """Section 14.6 in docs/haven-rules.md."""
+    found = lineups.find(havens[0], FLYQUEST_RED, None)
+    assert {side: len(rounds) for side, rounds in found["rounds"].items()} == {"attack": 67, "defense": 76}
+    assert Counter(a["side"] for a in found["abilities"] for _ in a["spots"]) == {"defense": 38, "attack": 43}
+    most = {a["ability"]: a["spots"][0] for a in found["abilities"] if a["side"] == "defense" and a["agent"] == "viper" and a["spots"]}
+    assert most["toxic-screen"]["rounds"] == 57
+    assert most["poison-cloud"]["rounds"] == 47
+    latest = found["games"][-1]
+    assert not any(t["round"].startswith(latest) for t in most["poison-cloud"]["throws"]), "gone in the latest game"
+    assert lineups.find(havens[0][::-1], FLYQUEST_RED, None) == found
+
+
+def test_early_signs_of_the_report_set(havens):
+    """Section 14.6 in docs/haven-rules.md."""
+    matches, game_map = havens[0], load_map(Store(settings.load().data), "haven")
+    if game_map is None:
+        pytest.skip("the map of Haven is not built")
+    found = lineups.find(matches, FLYQUEST_RED, game_map.place)
+    counted = signs.of_team(found, matches, "haven", game_map)
+    attack = next(g for g in counted["groups"] if g["side"] == "attack")
+    by_plan = {p["name"]: p for p in attack["plans"]}
+    toward_c = by_plan["Group up toward C"]
+    assert (attack["rounds"], len(toward_c["rounds"]), len(toward_c["won"])) == (57, 10, 4)
+
+    def sign(plan, ability):
+        one = next(s for s in by_plan[plan]["signs"] if s["ability"] == ability)
+        spot = next(a for a in found["abilities"] if a["side"] == "attack" and a["player"] == one["player"] and a["ability"] == ability)["spots"][one["spot"] - 1]
+        return spot["place"], len(one["followed"]), len(one["rounds"]), len(one["late"])
+
+    assert sign("Group up toward C", "poison-cloud") == ("C Lobby", 10, 13, 4)
+    assert sign("Group up toward A", "shrouded-step") == ("A Lobby", 8, 9, 0)
+    assert all(len(p["signs"]) <= 3 for g in counted["groups"] for p in g["plans"])
+
+
+def test_the_scouting_report_of_the_report_set(havens):
+    """The examples in the spec of `add-scouting-report`."""
+    matches, game_map = havens[0], load_map(Store(settings.load().data), "haven")
+    if game_map is None:
+        pytest.skip("the map of Haven is not built")
+    found = playbook.of_team(matches, FLYQUEST_RED, "haven", game_map)
+    assert {side: (len(s["rounds"]), len(s["won"]), len(s["buys"]["gun"]["rounds"])) for side, s in found["sides"].items()} == {"attack": (67, 31, 57), "defense": (76, 49, 63)}
+    attack = found["plans"]["groups"][0]
+    plan = next(p for p in attack["plans"] if p["name"] == "Group up toward C")
+    assert (len(plan["rounds"]), attack["rounds"], len(plan["won"])) == (10, 57, 4)
+    assert {p["site"]: len(p["rounds"]) for p in plan["plants"]} == {"C": 5, "A": 1} and len(plan["noPlant"]) == 4
+    assert all(len(g["players"]) == 5 for g in found["games"])
+
+    lost = {side: {row["plant"]: (len(row["rounds"]), len(row["bothFull"])) for row in s["lost"]} for side, s in found["sides"].items()}
+    assert {plant: n for plant, (n, _) in lost["defense"].items()} == {"A": 14, "B": 2, "C": 10, "none": 1}
+    assert {plant: n for plant, (n, _) in lost["attack"].items()} == {"A": 4, "B": 1, "C": 10, "none": 21}
+    assert (lost["defense"]["A"], lost["defense"]["C"]) == ((14, 9), (10, 5))
+
+    names = {p["id"]: p["name"] for g in found["games"] for p in g["players"]}
+    gone = [h for h in found["changes"]["defense"] if h["mark"] == "gone"]
+    assert [(names[h["player"]], h["ability"], h["place"], sum(map(len, h["games"]))) for h in gone] == [("melya", "poison-cloud", "C Link", 47), ("edith", None, None, 27)]
+    assert all(gone[0]["games"][:5]) and not gone[0]["games"][5] and all(gone[0]["played"])
+
+    fewer = playbook.of_team(matches[1:], FLYQUEST_RED, "haven", game_map)
+    gone = {r["id"] for r in matches[0]["rounds"]}
+    assert gone and not any(i in str(fewer) for i in gone), "a game that was left out is in no number"
+    assert sum(len(s["rounds"]) for s in fewer["sides"].values()) == 143 - len(gone)

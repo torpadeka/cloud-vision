@@ -274,6 +274,54 @@ export interface PlanGroup {
   plans: { name: string; rounds: string[]; won: string[] }[];
 }
 
+/** How plans were beaten. See src/cloudvision/analysis/beaten.py. */
+export const BEATEN_FORMAT = 2;
+
+export interface Beaten {
+  format: number;
+  id: string;
+  /** Why there are no plans, in a sentence for the page. */
+  why: string | null;
+  /** One for every plan of both teams, over the open match and their five latest others on this map. */
+  tips: PlanTip[];
+}
+
+export interface PlanTip {
+  team: string;
+  side: Side;
+  buy: Buy;
+  plan: string;
+  /** How many of the team's games are not imported yet. */
+  missing: number;
+  /** IDs of this team's beaten rounds: in this match, and in its other games, newest first. */
+  here: string[];
+  elsewhere: string[];
+  /** Where the facts come from, or null if there are too few rounds anywhere. The numbers below count these rounds. */
+  source: 'team' | 'others' | null;
+  beaten: number;
+  games: number;
+  worked: number;
+  did: BeatenFact[];
+  ended: BeatenFact[];
+  /** What held up for all teams on this map, in sentences. */
+  rules: string[];
+  /** A sentence if it was tested and nothing held up. */
+  noRule: string | null;
+  /** Without a source, every round that was found. */
+  watch: { round: string; date: string; teams: { id: string; name: string; agents: string[] }[] }[];
+}
+
+export interface BeatenFact {
+  id: string;
+  text: string;
+  /** Rounds in which it happened when the plan was beaten, and when it worked. */
+  beaten: number;
+  worked: number;
+  same: boolean;
+  /** Empty if there are too many to open together. */
+  rounds: string[];
+}
+
 /** Which utility each player used, from where and when. See src/cloudvision/analysis/utility.py. */
 export const UTILITY_FORMAT = 1;
 
@@ -300,6 +348,157 @@ export interface UtilityRow {
   /** All rounds the player was in on this side. */
   of: number;
   throws: At[];
+}
+
+export const LINEUPS_FORMAT = 2;
+
+/** What one team repeats over several games on one version of a map, from `/data/lineups`. */
+export interface Lineups {
+  format: number;
+  team: string;
+  /** IDs of the games, oldest first. */
+  games: string[];
+  hasPlaces: boolean;
+  /** Names by player ID. */
+  players: Record<string, string>;
+  /** IDs of every round the team played on each side, in order. */
+  rounds: Record<Side, string[]>;
+  /** What a coach can prepare for best comes first. */
+  abilities: RepeatedAbility[];
+  /** Plans in gun rounds only. `why` and `sites` are as in `TeamPlans`. */
+  plans: { why: string | null; sites: string[]; groups: PlanWithSigns[] };
+}
+
+export type PlanWithSigns = Omit<PlanGroup, 'plans'> & { plans: (PlanGroup['plans'][number] & { /** Three at most. */ signs: EarlySign[] })[] };
+
+export const PLAYBOOK_FORMAT = 2;
+
+/** What one team did over several games on one version of a map, from `/data/playbooks`. Every list of text is round IDs. */
+export interface Playbook {
+  format: number;
+  team: string;
+  hasPlaces: boolean;
+  /** Oldest first. */
+  games: { id: string; /** Of this team. */ players: { id: string; name: string; agent: string }[] }[];
+  sides: Record<Side, PlaybookSide>;
+  /** The marked habits first. Null with fewer than 3 games. */
+  changes: Record<Side, Habit[]> | null;
+  /** Plans in gun rounds only. `why` says why there are none on this map. */
+  plans: { why: string | null; groups: PlaybookPlans[] };
+}
+
+/** A lineup, or starting with the Operator, in each game of the report. See src/cloudvision/analysis/changes.py. */
+export interface Habit {
+  player: string;
+  /** Null for the Operator. */
+  agent: string | null;
+  ability: string | null;
+  /** The number of the spot in `RepeatedAbility`, from 1. Null for the Operator and for what is new. */
+  spot: number | null;
+  place: string | null;
+  t: number;
+  /** The rounds of each game, oldest game first. */
+  games: string[][];
+  /** Whether the player was in that game, on this agent. */
+  played: boolean[];
+  /** In the latest game. `close`: the player did not use it, but somebody on the team did almost the same. */
+  mark: 'gone' | 'new' | 'close' | null;
+  close: string[];
+}
+
+export interface PlaybookSide {
+  rounds: string[];
+  won: string[];
+  buys: Record<Buy, { rounds: string[]; won: string[] }>;
+  /** One row for each site, then `none` for no plant, then `unknown` if a plant has no site. `all` has the won rounds too. */
+  lost: { plant: string; rounds: string[]; bothFull: string[]; all: string[] }[];
+  /** The ten that were used in the most rounds. `of` is how many rounds the player was in, `t` the middle of all times. */
+  utility: { player: string; ability: string | null; place: string | null; part: UtilityRow['part']; rounds: string[]; of: number; t: number }[];
+  operator: {
+    holders: { player: string; rounds: string[]; won: string[] }[];
+    /** At 10 seconds. */
+    spots: { player: string; place: string | null; rounds: string[] }[];
+    /** Opening duels of the Operator player. */
+    won: { round: string; t: number; player: string }[];
+    lost: { round: string; t: number; player: string }[];
+  };
+}
+
+export interface PlaybookPlans {
+  side: Side;
+  rounds: number;
+  /** Gun rounds on this side of the teams they faced, in the same games. */
+  facedRounds: number;
+  /** The one used most comes first. */
+  plans: (PlanRounds & {
+    name: string;
+    lost: { reason: EndReason; rounds: string[] }[];
+    /** Where each player stood at 10 seconds, the spot with the most rounds first. */
+    spots: PlaybookSpot[];
+    /** The same plan of the teams they faced. */
+    faced: PlanRounds;
+  })[];
+}
+
+export interface PlanRounds {
+  rounds: string[];
+  won: string[];
+  /** `t` is the middle of the times. */
+  plants: { site: string; rounds: string[]; t: number }[];
+  noPlant: string[];
+  /** Planted, but the data doesn't say where. */
+  siteUnknown: string[];
+  /** Planted on another site than the one they grouped up toward. Null for a plan that names no site that clearly. */
+  elsewhere: string[] | null;
+}
+
+export interface PlaybookSpot {
+  player: string;
+  pos: Spot;
+  rounds: string[];
+}
+
+/** A lineup that the same plan often followed. See src/cloudvision/analysis/signs.py. */
+export interface EarlySign {
+  player: string;
+  agent: string;
+  ability: string;
+  /** The number of the spot in `RepeatedAbility`, from 1. */
+  spot: number;
+  /** IDs of the gun rounds with this lineup, and of those with the plan. */
+  rounds: string[];
+  followed: string[];
+  /** IDs of the rounds where it came after the 10 seconds at which the plan is read. */
+  late: string[];
+}
+
+export interface RepeatedAbility {
+  side: Side;
+  player: string;
+  agent: string;
+  ability: string;
+  /** IDs of the rounds it was used in, and of those where it came from one of the spots. */
+  used: string[];
+  repeated: string[];
+  /** Null if it was used in too few rounds to tell. */
+  label: 'prepare' | 'know' | 'mixed' | null;
+  /** The one used in the most rounds comes first. */
+  spots: LineupSpot[];
+}
+
+/** A lineup: the same ability from the same place with the same aim. */
+export interface LineupSpot {
+  /** Where the player stood. Never where the ability landed. */
+  pos: Vec3;
+  view: Vec3;
+  place: string | null;
+  /** The middle of all its times. */
+  t: number;
+  rounds: number;
+  games: number;
+  /** Every throw was recorded roughly. */
+  rough: boolean;
+  throws: { round: string; t: number }[];
 }
 
 /** Who started a round with an Operator, and what came of it. See src/cloudvision/analysis/operator.py. */

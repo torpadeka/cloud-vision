@@ -32,9 +32,15 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision build-map haven` | Builds the 3D map and our own flat drawing of it from all matches on it (also `--all`) |
 | `uv run cloudvision site-meter haven` | Tests the site meter on a map and saves its values for the replay (also `--all`) |
 | `uv run cloudvision win-chance` | Tests the win chance on all imported matches and saves their rounds to watch |
+| `uv run cloudvision find-rules` | Tests on all imported matches whether anything beats a plan for every team |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
+| `uv run cloudvision save-demo` | Saves the app with the made-up matches as plain files, for a web server without Python |
+| `uv run cloudvision collect-maps` | Collects the real maps for the public site and says how large they are |
+| `uv run cloudvision check-site FOLDER` | Stops a folder with match data, Riot's pictures or keys before it goes online |
+| `uv run cloudvision find-real-names FOLDER` | Stops a folder with real teams, players or match IDs before it goes online |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
+| `uv run cloudvision check-submission` | Checks everything before we submit, and lists what is left to do by hand |
 
 ## Replay
 
@@ -55,9 +61,9 @@ Where it gets crowded, zoom in with the mouse wheel, a pinch or the buttons on t
 
 A dot fades when its position is more than 5 seconds old. Point at a player, on the map or in the list, to see how old it is.
 
-**Events**, next to the map, lists every kill, plant, defuse and use of utility. Click one to go to its exact moment. A kill marks both players. Utility gets a sign where the player stood for 5 seconds: its shape is the type, the letter is the agent and the arrow is the aim. The data does not say where it landed. Abilities that are placed on a map screen or from far away, such as Omen's smokes, have no arrow, because the aim says nothing about them.
+**Events**, next to the map, lists every kill, plant, defuse and use of utility. Click one to go to its exact moment. A kill marks both players. Utility gets a sign where the player stood for 5 seconds: the icon is the ability, the small dot is where they stood and the arrow is the aim. Point at it for the type and the agent. The data does not say where it landed. Abilities that are placed on a map screen or from far away, such as Omen's smokes, have no arrow, because the aim says nothing about them.
 
-The app also loads Riot's ability icons onto your computer when it starts. They show in the list, and on the map behind the player. Without them, our own signs stand alone.
+The app also loads Riot's ability icons onto your computer when it starts. They show in the list and on the map. Without them, you see our own signs: the shape is the type and the letter is the agent.
 
 ### Open a throw in 3D
 
@@ -79,6 +85,10 @@ On attack rounds, the replay shows which site the attackers' positions point to,
 
 Run `uv run cloudvision site-meter --all` once after `build-map`, and again after adding matches. It takes about a minute. The meter shows only on maps where it beats counting the players near each site, on matches it never learned from. The made-up matches have it from the start.
 
+## Match summary
+
+The page of a match has, in this order: the score with how many rounds ahead each team was, the rounds to watch, the players and the Operator, the economy, what each team kept doing, the most used utility, and what the data is missing. Counts open their rounds or throws. A part that is off says why.
+
 ## Rounds to watch
 
 The page of a match lists the rounds to watch first: the three with the biggest swing in the chance to win, and every round won from under 20%. Each has one line on what happened and opens at that moment.
@@ -91,6 +101,10 @@ Below the rounds to watch, a table shows what each player did: round swing, open
 
 The numbers describe one match and are never added up to a rating. Round swing needs the win chance from above. The others are there for every imported match.
 
+## Economy
+
+One line per team shows its loadout in every round. Switch to the money left, or to both added up. From a loadout of 10,000, a round counts as a gun round. Point at a round for both teams' numbers, or click it to watch it. Below, a table shows who won when both had a gun round, when only one did, and when both bought low.
+
 ## Plans
 
 "What each team kept doing" names the plan of each team 10 seconds into every round, from where its five players stood. It counts how often they used each plan and how often they won, apart for attack, defense, gun rounds, low buys and pistol rounds. Click a count to open its rounds.
@@ -102,6 +116,39 @@ Haven follows its own rules, listed in `docs/haven-rules.md`. Other maps use the
 "Most used utility" shows what each team relied on, such as "Toxic Screen from B Site, before the round, 12 of 12 rounds". Open a count to see each throw, and click one to watch it in the replay. Below it is the damage each player did with abilities, apart from weapons.
 
 A place is where the player stood. The data records neither where utility landed nor who was flashed, and the page says so.
+
+## Lineups
+
+**Lineups** in the bar of a match shows the throws a team repeats on that map: who, which ability, from where, when and how often. It counts the open match and the team's five latest others. Choose other games at the top right, and every number changes with them. It needs at least two.
+
+Abilities are sorted by what a coach can do about them: "Prepare for these spots", "Know the common spots" or "They mix it up". Pick one to see its spots on the map and the rounds in which each was used. Click a round to watch the throw, or **Watch N rounds** to open all of them together. The exact rules are in `docs/haven-rules.md`, and they are the same for every team and map.
+
+Below the map, **Plans and their early signs** shows what the team did in gun rounds of these games, and up to three lineups that often came with each plan, such as "10 of 13 times". Click a sign to see it on the map, or its count to watch the rounds. It describes what they did, not what they will do. In some rounds the throw came too late to warn anyone, and the page says in how many.
+
+Games that were never opened are imported first. In the demo without a server, every choice of made-up games is saved as a file.
+
+## Scouting an opponent
+
+**Scouting** in the bar builds a report about any team on any map, from their six latest games there. Choose other games next to the map, and every number changes with them. The list shows the date, the opponent and the score of each game, and who played once it was read. The report is in the address, so a link opens the same one again.
+
+- **Plans:** the map shows where the players stood 10 seconds into the gun rounds of a plan. Below it is how often they did it and won, where and when the spike was planted, how they lost, and the early signs. Next to every count is the same plan of the teams they faced in these games, so you can see what is special about this team.
+- **Lost rounds:** on which site the spike was planted in the rounds they lost, how many of those were a full buy for both teams, and how many rounds like that they played in all.
+- **What changed:** each lineup and each Operator player game by game, and what is gone or new in the latest of the games. This needs at least 3 games. One game can't show if something is a new plan or a one-off.
+- **Everything else:** rounds by type, the most repeated lineups, the most used utility, and the Operator. Maps without plans have these too, and the page says why the plans are missing.
+
+On the map, a letter is a player and the number behind it is how many rounds they were there. Marks in a crowd are moved by up to 4 m so that all of them can be read, and if that isn't enough they become one mark with the number of players.
+
+A report says what a team did in these games, never what it will do. Similar rounds of other teams and the one-page player plan are not in it yet.
+
+## How a plan was beaten
+
+Every named plan has the button **How was this beaten?**: in the summary of a match, next to the early signs on the Lineups page, in a scouting report, and in the replay under the players. It lists the rounds in which the plan was beaten, this match first, and up to four to watch. They open at 10 seconds.
+
+Below that is what the other team did in those rounds, and apart from it how the rounds ended. Every line has two counts: when the plan was beaten, and when it worked. They need at least 6 beaten rounds from 2 games. If the team has too few, they come from other teams with the same plan on that map, and the panel says so. If those are too few as well, there is no clear answer, only the rounds.
+
+The panel doesn't say why a round was won, and it never promises that something works. We tested that, and past rounds can't tell. The numbers are in `openspec/changes/add-counter-tips/design.md`. The first look on a map with many imported games can take 15 seconds.
+
+Is there anything that helps against a plan for every team? `uv run cloudvision find-rules` tests 21 things and takes about a minute. A rule appears in the panel only if it held in older and in newer matches, also between teams with similar money. With our matches nothing did, and the panel says so. Run it again after adding many matches.
 
 ## Operator
 
@@ -128,10 +175,40 @@ npm --prefix web test
 
 They need no match data. Checks against real matches are skipped if the data is not there.
 
+## Files for the public site
+
+Only maps go from a PC to the site. `uv run cloudvision collect-maps` puts the real maps in `site-maps` in the output folder, laid out like the site, so its content goes on top of what `save-demo` made. The command uploads and commits nothing. A map from fewer than 10 matches stays out, such as Summit. Place names stay out too, because they come from a public list of Riot's names. Without them, the map shows only its sites.
+
+Win chances, site meter values and everything else made from one real match stay on the PC, and so do trained models. A match without them still opens, and its page says what is missing.
+
+Run `uv run cloudvision check-site FOLDER` on the finished folder before every deploy. It needs no match data, names each file that must not go online, and then ends with an error. It doesn't know the names of real teams. `uv run cloudvision find-real-names FOLDER` searches for those, and for real players and match IDs. It needs the small tables in `meta` of the GRID data repo.
+
+The current maps are in the [site-maps-1 release](https://github.com/torpadeka/cloud-vision/releases/tag/site-maps-1), for builds that have no match data. To take the real maps off the site, delete that release and publish the site without them. The made-up matches have their own map.
+
+## Publishing the demo
+
+GitHub Actions makes the demo with the made-up matches on every pull request and on `main` ([demo.yml](.github/workflows/demo.yml)). It runs both searches from above on the finished files. Only `main` is published, and only when nothing was found.
+
+Nothing goes online until the owner of the repo has set this up once:
+
+1. Make an empty project on Vercel. Don't connect it to the GitHub repo, or Vercel also builds the site itself, without our searches.
+2. In the GitHub repo, under Settings, Secrets and variables, Actions, add the variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`, and the secret `VERCEL_TOKEN`.
+3. Start the Demo workflow on `main` by hand, or wait for the next merge.
+
+To stop publishing, delete the variable `VERCEL_PROJECT_ID`. That doesn't take the site down. To do that, delete the deployment on Vercel.
+
 ## Never commit match data
 
 The match data is licensed and stays outside this folder. Every commit runs `uv run cloudvision check-repo`, which stops data files and API keys.
 
+Before we submit, `uv run cloudvision check-submission` looks at every file in every commit, also on other branches and in pull requests, and at files that were deleted later. It names the commit and the file. It also checks the license, this README and the shared PyCharm files, and runs all tests and the demo with its searches. That takes about 5 minutes, so `--quick` leaves out the tests and the demo. Only when all of it is fine does it list what a person has to look at.
+
 Match data is provided by GRID. Minimaps and ability icons belong to Riot Games, are loaded on your own computer and are not part of this repo.
 
 CloudVision isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+
+CloudVision was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
+
+## License
+
+The code is under the [MIT License](LICENSE). The license doesn't cover match data, map shapes built from it, the names and artwork of Riot Games, or the Mona Sans font, which has [its own license](web/public/licenses/mona-sans.txt).

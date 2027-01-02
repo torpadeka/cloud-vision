@@ -42,12 +42,12 @@
 
 ## 7. Summary page
 
-- [ ] 7.1 Build the page in the order from the spec
-- [ ] 7.2 Extend the sample matches with an Operator round, a clutch, a trade and a comeback, and train their win-chance model on extra made-up games
+- [x] 7.1 Build the page in the order from the spec
+- [x] 7.2 Extend the sample matches with an Operator round, a clutch, a trade and a comeback, and train their win-chance model on extra made-up games
 
 ## 8. Check
 
 - [x] 8.1 Confirm all ten Haven plan counts match section 14.6
 - [x] 8.2 Confirm the win-chance check passes on every map with at least 50 games
-- [ ] 8.3 Click every number on one match page and confirm it opens the right rounds
+- [x] 8.3 Click every number on one match page and confirm it opens the right rounds
 - [ ] 8.4 Turn off AI and confirm the page is complete

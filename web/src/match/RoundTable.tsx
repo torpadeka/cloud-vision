@@ -8,7 +8,7 @@ export function RoundTable({ match, order }: { match: Match; order: string[] }) 
   const teams = [...match.teams].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   return (
     <div className="scroll">
-      <table>
+      <table className="round-table">
         <thead>
           <tr>
             <th scope="col">Round</th>
@@ -40,7 +40,12 @@ export function RoundTable({ match, order }: { match: Match; order: string[] }) 
               <td>{teams.find((t) => r.teams[t.id]?.side === 'attack')?.name}</td>
               {teams.map((t) => {
                 const side = r.teams[t.id];
-                return <td key={t.id}>{side && BUY[side.buy]}</td>;
+                return (
+                  <td key={t.id}>
+                    {side && BUY[side.buy]}
+                    {side && <small>{side.loadout.toLocaleString('en-US')}, {side.money.toLocaleString('en-US')} left</small>}
+                  </td>
+                );
               })}
               <td>{r.plant ? clock(r.plant.t) : ''}</td>
               <td>{clock(r.decided)}</td>

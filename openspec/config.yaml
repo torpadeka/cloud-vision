@@ -9,7 +9,10 @@ context: |
   Stack
   - Import, maps and analysis: Python 3.13 with uv, zstandard, orjson, NumPy,
     SciPy, scikit-learn. Must run on Windows without WSL.
-  - Server: one FastAPI process on 127.0.0.1.
+  - Server: one FastAPI process on 127.0.0.1. It never runs online.
+  - Online: the page as plain files on Vercel,
+    plus two small functions for the access code and AI text. Real matches are
+    imported in the browser.
   - App: React, TypeScript, Vite, npm. SVG for 2D, plain three.js for 3D.
   - Storage: JSON files. No database, login or Docker.
   - AI text: any model behind an OpenAI-style address, picked in the app or in
@@ -36,14 +39,18 @@ context: |
   Never do this
   1. Never commit, upload or publish match data, anything that contains it or
      lets someone rebuild it, trained models or the prototype folder.
-  2. Never write data inside the project folder.
+     Files made from a single real match count too. A browser may load match
+     files straight from Cloud9's repo, never through our site.
+  2. Never write data inside the project folder. Only the demo build
+     may copy made-up matches, into web/dist, which git ignores.
   3. Never call a cast position a landing, and never draw an estimated landing
      as an exact point.
   4. Never show a percentage without its round count.
   5. Never say or hint that a counter works or raises the chance to win.
   6. Never invent data to fill a gap. Say "not known yet" or "too few rounds".
   7. Never let a model see the future, or test it on a series it learned from.
-  8. Never put an API key in the web page or in git.
+  8. Never put an API key in the web page or in git. The same goes
+     for the site's access code.
   9. Never use game files, 3D maps from other projects, bots in VALORANT, or
      AI-made images as evidence.
 

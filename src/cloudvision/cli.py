@@ -41,6 +41,10 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("--all", action="store_true", help="check every file git knows, not only the staged ones")
     check.set_defaults(run=_check_repo)
 
+    entry = commands.add_parser("check-submission", help="check everything before we submit, and list what is left to do by hand")
+    entry.add_argument("--quick", action="store_true", help="leave out the tests and the demo, which take about 5 minutes")
+    entry.set_defaults(run=_check_submission)
+
     many = commands.add_parser("import", help="import matches ahead of time")
     many.add_argument("ids", nargs="*", metavar="ID", help="maps such as 2934512-1, or whole series such as 2934512")
     many.add_argument("--map", help="every usable game on one map, such as haven")
@@ -65,11 +69,27 @@ def _parser() -> argparse.ArgumentParser:
     chance.add_argument("--workers", type=int, help="how many processes to run at the same time")
     chance.set_defaults(run=_win_chance)
 
+    general = commands.add_parser("find-rules", help="test on all imported matches whether anything beats a plan for every team")
+    general.add_argument("--workers", type=int, help="how many processes to run at the same time")
+    general.set_defaults(run=_find_rules)
+
     commands.add_parser("map-pictures", help="draw all built maps on one page, to look for mistakes").set_defaults(run=_map_pictures)
 
     made_up = commands.add_parser("samples", help="create the made-up matches")
     made_up.add_argument("--again", action="store_true", help="also if they are already there")
     made_up.set_defaults(run=_samples)
+
+    commands.add_parser("save-demo", help="save the app with the made-up matches as plain files, for a web server without Python").set_defaults(run=_save_demo, again=False)
+
+    commands.add_parser("collect-maps", help="collect the real maps for the public site, and say how large they are").set_defaults(run=_collect_maps)
+
+    publish = commands.add_parser("check-site", help="stop a folder with match data, Riot's pictures or keys from being published")
+    publish.add_argument("folder", type=Path, help="the folder that is about to go online")
+    publish.set_defaults(run=_check_site)
+
+    names = commands.add_parser("find-real-names", help="stop a folder with real teams, players or match IDs from being published")
+    names.add_argument("folder", type=Path, help="the folder that is about to go online")
+    names.set_defaults(run=_find_real_names)
     return parser
 
 
@@ -102,6 +122,29 @@ def _check_repo(args) -> int:
         print(f"  {p.path}\n      {p.reason}")
     print("\nTake a file out with: git restore --staged <file>")
     return 1
+
+
+def _check_submission(args) -> int:
+    from . import repo_check, submission
+
+    failed = 0
+    for step in submission.steps(repo_check.top_folder(Path.cwd()), settings_module.load(), args.quick):
+        print(f"{step.title} ... ", end="", flush=True)
+        result = step.run()
+        failed += bool(result.problems)
+        print("FIX" if result.problems else "ok" + (f" ({result.note})" if result.note else ""))
+        for problem in result.problems:
+            print(f"    {problem}", flush=True)
+    if failed:
+        print(f"\nNot ready. {failed} {'check' if failed == 1 else 'checks'} found something to fix.")
+        return 1
+    if args.quick:
+        print("\nNothing found so far. The tests and the demo were left out, so run it once more without --quick.")
+        return 0
+    print("\nEverything that a computer can check is fine. Look at these yourself before you submit:")
+    for item in submission.BY_HAND:
+        print(f"  - {item}")
+    return 0
 
 
 def _import(args) -> int:
@@ -295,6 +338,45 @@ def _chance_line(result: dict) -> str:
     )
 
 
+def _find_rules(args) -> int:
+    from concurrent.futures import ProcessPoolExecutor
+
+    from . import catalog
+    from .analysis import rules
+    from .importer.build import FORMAT as GAME_FORMAT
+    from .importer.bulk import clock, worker_count
+    from .store import Store, write_json
+
+    settings = settings_module.load()
+    store, began = Store(settings.data), time.perf_counter()
+    found = catalog.read((settings.grid, False))
+    imported = store.games(GAME_FORMAT)
+    ready = [g for g in found.usable() if g.id in imported]
+    if not ready:
+        print("No match is imported yet. Run: uv run cloudvision import --all", file=sys.stderr)
+        return 1
+    with ProcessPoolExecutor(worker_count(args.workers)) as pool:
+        result = rules.run(ready, {s.id: s.date for s in found.series}, store, pool)
+    write_json(store.rule_test("real"), result)
+    for why in result["off"].values():
+        print(why)
+    for side in result["sides"]:
+        print(f"\nAgainst plans on {side['side']}: {side['rounds']:,} rounds on {side['maps']} maps, {side['newer']:,} of them newer. Chance alone lets {side['byChance']:.2f} rules through.")
+        print(f"  {'':10}{'with it':>16}{'without':>16}{'older':>8}{'newer':>8}  95% range      same money")
+        for one in side["actions"]:
+            plain, money = one["all"], one["likeMoney"]
+            shares = "".join(f"{lost / max(1, rounds):>7.1%} of {rounds:>5}" for lost, rounds in (one["with"], one["without"]))
+            print(f"  {one['id']:10}{shares}{100 * plain['older']:+8.1f}{100 * plain['newer']:+8.1f}  {_range(plain)}  {100 * money['older']:+.1f}, {100 * money['newer']:+.1f} {_range(money)}{'  PASSED on ' + ', '.join(one['holdsOn']) if one['passed'] else ''}")
+    teams = result["teams"]
+    print(f"\nOne team and one plan, {teams['groups']} groups of about {teams['usual']} rounds: {teams['findings']} findings, and {teams['byChance']:.0f} with wins shuffled. {teams['held']} of {teams['older']} from older games pointed the same way in newer ones.")
+    print(f"Done in {clock(time.perf_counter() - began)}.")
+    return 0
+
+
+def _range(one: dict) -> str:
+    return "{:+.1f} to {:+.1f}".format(*(100 * n for n in one["range"]))
+
+
 def _map_pictures(args) -> int:
     from .maps import pictures
     from .store import Store
@@ -321,6 +403,75 @@ def _samples(args) -> int:
         make.find_key_rounds(settings.samples, Store(settings.data), args.again)
     print(progress.problem or f"The made-up matches are ready ({time.perf_counter() - began:.0f} s).")
     return 1 if progress.problem else 0
+
+
+def _save_demo(args) -> int:
+    from . import demo
+
+    if _samples(args):
+        return 1
+    settings = settings_module.load()
+    try:
+        matches = demo.save(settings)
+    except demo.NotSaved as error:
+        print(f"{error} Nothing was saved.", file=sys.stderr)
+        return 1
+    print(f"{len(matches)} made-up matches and the app are in {demo.folder_of(settings)}")
+    return 0
+
+
+def _collect_maps(args) -> int:
+    from . import site_files
+    from .store import Store
+
+    try:
+        done = site_files.collect(Store(settings_module.load().data))
+    except site_files.NotCollected as error:
+        print(f"{error}\nNothing was saved.", file=sys.stderr)
+        return 1
+    for name, size in done.maps.items():
+        print(f"  {name}: {_megabytes(size)}")
+    for name, why in done.left_out.items():
+        print(f"  {name} stays on this computer: {why}")
+    print(f"{len(done.maps)} real maps in {done.total.files} files, {_megabytes(done.total)}. A match loads only its own map.")
+    print(f"They are in {done.folder}. To take them off the site, publish it without this folder.")
+    return 0
+
+
+def _megabytes(size) -> str:
+    return f"{size.plain / 1e6:.1f} MB, about {size.packed / 1e6:.2f} MB to download"
+
+
+def _check_site(args) -> int:
+    from . import site_files
+    from .store import Store
+
+    data = settings_module.load().data
+    problems = site_files.check(args.folder, data / Store.MINIMAPS, data / Store.ABILITY_ICONS)
+    if not problems:
+        print(f"{args.folder} can be published.")
+        return 0
+    print("Stopped. These files must not be published:\n")
+    for p in problems:
+        print(f"  {p.path}\n      {p.reason}")
+    return 1
+
+
+def _find_real_names(args) -> int:
+    from . import real_names
+
+    try:
+        problems = real_names.search(args.folder, real_names.read(settings_module.load().grid))
+    except real_names.NoTables as error:
+        print(f"Stopped, because nothing was searched. {error}", file=sys.stderr)
+        return 1
+    if not problems:
+        print(f"{args.folder} names no real team, player or match.")
+        return 0
+    print("Stopped. These files must not be published:\n")
+    for p in problems:
+        print(f"  {p.path}\n      {p.reason}")
+    return 1
 
 
 def _wanted(args, found) -> list:

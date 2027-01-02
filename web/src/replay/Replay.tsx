@@ -2,6 +2,7 @@ import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'r
 import type { Match, Round } from '../data/types';
 import { countdown, HOW, mapName } from '../data/words';
 import { RoundStrip } from '../match/RoundStrip';
+import { NOTICE } from '../ui/notice';
 import { Choice, Message } from '../ui/parts';
 import { type At, readList, toMatch, toRound, toRounds } from '../ui/route';
 import { ThrowDrawer } from '../utility3d/ThrowDrawer';
@@ -9,11 +10,11 @@ import { useIcons } from './AbilityIcon';
 import { useClock } from './clock';
 import { Controls, jump } from './Controls';
 import { EventList } from './EventList';
-import { RIOT_NOTICE } from './MapBack';
 import { letters } from './letters';
 import { type Moment, moments, type Site, tell } from './moments';
 import './replay.css';
 import { involves } from './selection';
+import { RoundPlans } from './RoundPlans';
 import { SiteMeter } from './SiteMeter';
 import { Stage } from './Stage';
 import { stateAt, type Timer } from './state';
@@ -21,6 +22,7 @@ import { Teams } from './Teams';
 import { useAddress } from './useAddress';
 import { useFlatMap } from './useFlatMap';
 import { usePlaying } from './usePlaying';
+import { useSiteChances } from './useSiteChances';
 
 interface Props {
   match: Match;
@@ -67,6 +69,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
   const [panel, setPanel] = useState<'players' | 'events'>('players');
   const flat = useFlatMap(mapFile, match.madeUp);
   const icons = useIcons();
+  const chances = useSiteChances(match.id);
   const teams = useMemo(() => match.teams.map((t) => t.id).sort((a, b) => order.indexOf(a) - order.indexOf(b)), [match, order]);
   const marks = useMemo(() => letters(match.players), [match]);
   const shown = stateAt(match, round, time, selected);
@@ -122,7 +125,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
             </>
           )}
         </p>
-        <SiteMeter matchId={match.id} round={round} time={time} />
+        <SiteMeter chances={chances} round={round} time={time} />
       </div>
       {flat ? (
         <Stage match={match} round={round} shown={shown} flat={flat} teams={teams} letters={marks} icons={icons} pointed={pointed} onPoint={setPointed} />
@@ -143,15 +146,14 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
             There is no picture of this map yet.{canBuild && <> To make one, run <code>uv run cloudvision build-map {match.map}</code></>}
           </p>
         )}
+        {chances === null && !canBuild && <p>The site meter of this match is not on this page.</p>}
         <p>
           Match data by GRID.{pictures && ` The ${pictures} to Riot Games.`} This project is not endorsed by Riot Games.
         </p>
-        {pictures && (
-          <details>
-            <summary>Riot's notice</summary>
-            <p>{RIOT_NOTICE}</p>
-          </details>
-        )}
+        <details>
+          <summary>Riot's notice</summary>
+          <p>{NOTICE}</p>
+        </details>
       </div>
       {cast && <ThrowDrawer match={match} round={round} mapFile={mapFile} cast={cast} teams={teams} shown={shown} />}
       <div className="side">
@@ -161,6 +163,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
         ) : (
           <EventList match={match} round={round} time={time} teams={teams} sites={sites} icons={icons} selected={selected} />
         )}
+        <RoundPlans match={match} round={round} teams={teams} />
       </div>
       <Controls match={match} round={round} time={time} teams={teams} sites={sites} events={events} />
     </div>

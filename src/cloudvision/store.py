@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import threading
 import time
 from pathlib import Path
@@ -56,6 +57,10 @@ class Store:
     def win_test(self, name: str) -> Path:
         """How well the win chance did, for real or for made-up matches."""
         return self._path("win-tests", name)
+
+    def rule_test(self, name: str) -> Path:
+        """Which general rules held up, over all real matches. Only counts, nothing of a single match."""
+        return self._path("rule-tests", name)
 
     @property
     def map_pictures(self) -> Path:
@@ -118,6 +123,10 @@ class Store:
         """True if this game has round swings in the current file format, or a note that they are off."""
         return _starts_with_format(self.win_chances(map_id), file_format)
 
+    def has_rule_test(self, name: str, file_format: int) -> bool:
+        """True if the general rules were tested in the current file format."""
+        return _starts_with_format(self.rule_test(name), file_format)
+
     def games(self, file_format: int) -> set[str]:
         """IDs of all maps that can be opened right away."""
         folder = self.root / "games"
@@ -153,6 +162,16 @@ def write_json(path: Path, value: Any, private: bool = False) -> None:
                 time.sleep(wait)
     finally:
         half.unlink(missing_ok=True)
+
+
+def replace_folder(new: Path, folder: Path) -> None:
+    """Swap a finished folder in, so a stopped run never leaves half of it. On Windows, this fails while another program has it open."""
+    old = folder.with_name(f"{folder.name}-old")
+    shutil.rmtree(old, ignore_errors=True)
+    if folder.exists():
+        folder.rename(old)
+    new.rename(folder)
+    shutil.rmtree(old, ignore_errors=True)
 
 
 def remove_halves(root: Path) -> None:

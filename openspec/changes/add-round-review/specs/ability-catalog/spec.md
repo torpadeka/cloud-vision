@@ -16,11 +16,11 @@ The system SHALL give each of the 111 ability IDs in the data a readable name, i
 - **THEN** the app shows a readable name made from the ID, uses the type "other", and lists it in the import report
 
 ### Requirement: Signs and icons
-Every utility mark SHALL use our own shape for its type and the agent's letter. Where Riot's icon of the ability is on this computer, the app SHALL show it too, in the event list and on the map. Riot's icons MUST stay out of the repo, and the app SHALL say that they belong to Riot Games.
+Every utility mark SHALL have one sign: Riot's icon of the ability where it is on this computer, and otherwise our own shape for its type with the agent's letter. The event list and the map use the same one, and the card on the map SHALL always say the type and the agent. Riot's icons MUST stay out of the repo, and the app SHALL say that they belong to Riot Games.
 
 #### Scenario: Utility mark
 - **WHEN** a mark is drawn on the map
-- **THEN** it uses the shape for its type and the agent's letter, and the ability's icon lies on the side away from the aim
+- **THEN** it shows only the ability's icon, on the side away from the aim, in the color and shape of the team
 
 #### Scenario: No icon
 - **WHEN** an ability has no icon on this computer

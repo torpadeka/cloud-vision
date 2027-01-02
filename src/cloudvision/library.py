@@ -3,17 +3,29 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Iterable
 from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
-from .analysis import operator, plans, players, utility
+from .analysis import (
+    beaten,
+    lineups,
+    operator,
+    plans,
+    playbook,
+    players,
+    rules,
+    signs,
+    utility,
+)
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
 from .importer.build import FORMAT, ImportFailed, import_map
 from .maps import minimaps
 from .maps.file import FORMAT as MAP_FORMAT
+from .maps.file import GameMap
 from .maps.file import load as load_map
 from .maps.flat import FORMAT as DRAWING_FORMAT
 from .maps.versions import file_of
@@ -38,6 +50,8 @@ class Library:
         self.samples = sample.Progress()
         self._jobs: dict[str, Job] = {}
         self._lock = threading.Lock()
+        self._seen: dict[str, tuple[tuple[float, float], list[beaten.Seen]]] = {}
+        self._seeing = threading.Lock()
         self._sampling: threading.Thread | None = None
         self._pool = ThreadPoolExecutor(2, thread_name_prefix="import")
         self._ready = self.store.games(FORMAT)
@@ -48,6 +62,9 @@ class Library:
 
     def for_page(self) -> dict:
         return self._catalog.for_page(self._ready)
+
+    def usable_samples(self) -> list[Game]:
+        return self._catalog.usable(made_up=True)
 
     def is_ready(self, map_id: str) -> bool:
         return self.store.has_game(map_id, FORMAT)
@@ -86,6 +103,61 @@ class Library:
         match = read_json(self.store.game(map_id))
         game_map = load_map(self.store, file_of(match["map"], match["date"]))
         return operator.profile(match, game_map.place if game_map else None)
+
+    def beaten(self, map_id: str) -> dict:
+        """How the plans of both teams of this imported match were beaten. Counted when asked.
+
+        The first time on a map this reads every imported game on it, which can take 15 seconds. Later it is quick.
+        """
+        game = self._catalog.games[map_id]
+        game_map = load_map(self.store, game.map_file)
+        match = read_json(self.store.game(map_id))
+        if plans.why_off(match["map"], game_map):
+            return beaten.of_match(match, game.map_file, game_map, {}, {}, list)
+        alike = [g for g in self._catalog.usable(game.map, game.made_up) if g.map_file == game.map_file]
+        ready = [g for g in alike if self.is_ready(g.id)]
+        dates = {s.id: s.date for s in self._catalog.series}
+        own, missing = {}, {}
+        for team in game.team_ids:
+            usual = usual_games(alike, team, game, dates)
+            here = [g for g in usual if g in ready]
+            missing[team] = len(usual) - len(here)
+            own[team] = [one for g in here for one in self._seen_in(g, game_map) if one.team == team]
+        found = beaten.of_match(match, game.map_file, game_map, own, missing, lambda: (one for g in ready for one in self._seen_in(g, game_map)))
+        # Made-up matches say nothing about the real game, and the other way round.
+        tested = read_json(self.store.rule_test("real")) if not game.made_up and self.store.has_rule_test("real", rules.FORMAT) else None
+        return rules.add(found, tested, game.map_file, game_map.areas.names)
+
+    def _seen_in(self, game: Game, game_map: GameMap) -> list[beaten.Seen]:
+        """The plans of one game with what the other team did. Kept until the game or its map is made again."""
+        with self._seeing:
+            made = self.store.game(game.id).stat().st_mtime, self.store.map(game.map_file).stat().st_mtime
+            if game.id not in self._seen or self._seen[game.id][0] != made:
+                self._seen[game.id] = made, beaten.read_match(read_json(self.store.game(game.id)), game.map_file, game_map.areas)
+            return self._seen[game.id][1]
+
+    def lineups(self, team: str, map_ids: Iterable[str]) -> dict | None:
+        """What this team repeats over several imported matches, and which plans followed. Counted when asked.
+
+        None if that can't be counted: fewer than two matches, one that isn't imported or without this team, or different versions of a map.
+        """
+        if (several := self._several(team, map_ids)) is None:
+            return None
+        matches, map_file, game_map = several
+        found = lineups.find(matches, team, game_map.place if game_map else None)
+        return found | {"plans": signs.of_team(found, matches, map_file, game_map)}
+
+    def playbook(self, team: str, map_ids: Iterable[str]) -> dict | None:
+        """What this team did over several imported matches, for the scouting report. None in the same cases as `lineups`."""
+        several = self._several(team, map_ids)
+        return None if several is None else playbook.of_team(several[0], team, *several[1:])
+
+    def _several(self, team: str, map_ids: Iterable[str]) -> tuple[list[dict], str, GameMap | None] | None:
+        """The matches of this team, and the version of the map they were all played on."""
+        games = [self._catalog.games.get(i) for i in sorted(set(map_ids))]
+        if len(games) < lineups.GAMES or not all(g and team in g.team_ids and self.is_ready(g.id) for g in games) or len({g.map_file for g in games}) > 1:
+            return None
+        return [read_json(self.store.game(g.id)) for g in games], games[0].map_file, load_map(self.store, games[0].map_file)
 
     def start_import(self, map_id: str) -> Job:
         """Import a map in the background. Asking twice doesn't start it twice."""
@@ -157,6 +229,15 @@ class Library:
 
     def close(self) -> None:
         self._pool.shutdown(wait=False, cancel_futures=True)
+
+
+def usual_games(games: list[Game], team: str, game: Game, dates: dict[str, str]) -> list[Game]:
+    """The open game and the team's five latest others on this version of the map. The same rule as `usualGames` in the web app.
+
+    `dates` are those of the series. A game after midnight has another one.
+    """
+    others = sorted((g for g in games if team in g.team_ids and g.id != game.id), key=lambda g: (dates[g.series], g.id), reverse=True)
+    return [game, *others[:5]]
 
 
 def as_dict(job: Job) -> dict:
