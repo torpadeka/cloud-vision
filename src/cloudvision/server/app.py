@@ -138,6 +138,12 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
             raise HTTPException(404)
         return Response(orjson.dumps(library.operator(name)), media_type="application/json", headers=FRESH)
 
+    @app.get("/data/similar/{name}.json")
+    def read_similar(name: str) -> Response:
+        if not SAFE_ID.fullmatch(name) or not library.is_ready(name):
+            raise HTTPException(404)
+        return Response(orjson.dumps(library.similar(name)), media_type="application/json", headers=FRESH)
+
     @app.get("/data/beaten/{name}.json")
     def read_beaten(name: str) -> Response:
         if not SAFE_ID.fullmatch(name) or not library.is_ready(name):
@@ -153,6 +159,11 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
     def read_playbook(name: str) -> Response:
         """The scouting report of one team over several matches, named like its lineups."""
         return over_several(library.playbook, name)
+
+    @app.get("/data/similar-plans/{name}.json")
+    def read_similar_plans(name: str) -> Response:
+        """Similar rounds for each plan of one team over several matches, named like its lineups."""
+        return over_several(library.similar_plans, name)
 
     def over_several(count: Callable[[str, list[str]], dict | None], name: str) -> Response:
         team, *games = name.split("_")

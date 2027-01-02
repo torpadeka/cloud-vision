@@ -7,6 +7,7 @@ import { placeOf, whenOf } from '../lineups/words';
 import { EARLY, explain } from '../match/Plans';
 import { RIOT_NOTICE } from '../replay/MapBack';
 import { useFlatMap } from '../replay/useFlatMap';
+import { SimilarRounds } from '../similar/SimilarRounds';
 import { HowBeaten } from '../tips/HowBeaten';
 import { Choice } from '../ui/parts';
 import { ON, Open, SIDES } from './open';
@@ -85,7 +86,7 @@ export function Plays({ name, map, mapFile, madeUp, lineups, playbook, side, cho
         <>
           <OnePlan plan={plan} group={group} name={name} team={playbook.team} map={map}>
             <Signs signs={lineups.plans.groups.find((g) => g.side === side)?.plans.find((p) => p.name === plan.name)?.signs ?? []} lineups={lineups} side={side} nameOf={nameOf} />
-            <p><HowBeaten key={plan.name} game={game} team={playbook.team} side={side} buy="gun" plan={plan.name} ownChoice={ownChoice} latest /></p>
+            <p><HowBeaten key={plan.name} game={game} team={playbook.team} side={side} buy="gun" plan={plan.name} ownChoice={ownChoice} latest /><SimilarRounds asked={{ of: 'plan', team: playbook.team, side, plan: plan.name, games: playbook.games.map((g) => g.id) }} /></p>
           </OnePlan>
           <AllPlans group={group} team={playbook.team} name={name} />
           <div className="scout-notes">

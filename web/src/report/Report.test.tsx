@@ -317,3 +317,11 @@ it('opens from the lineups with the same games', async () => {
   await map();
   expect(href('Scouting report of these games')).toEqual(['#/scouting?team=1&map=haven&side=attack&g=s3-1&g=s2-1&g=s1-1']);
 });
+
+it('asks for similar rounds of the chosen plan, over the games of the report', async () => {
+  const asked = await open();
+  await map();
+  expect(asked.filter((path) => path.includes('similar'))).toEqual([]);
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Find similar rounds of other teams: Group up toward C' })));
+  expect(asked.at(-1)).toBe('data/similar-plans/1_s1-1_s2-1_s3-1.json');
+});

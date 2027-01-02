@@ -31,6 +31,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision import --map haven` | Imports many matches ahead of time (also `--all`, or IDs) |
 | `uv run cloudvision build-map haven` | Builds the 3D map and our own flat drawing of it from all matches on it (also `--all`) |
 | `uv run cloudvision site-meter haven` | Tests the site meter on a map and saves its values for the replay (also `--all`) |
+| `uv run cloudvision similar-rounds haven` | Tests similar rounds on a map and saves the places they are searched in (also `--all`) |
 | `uv run cloudvision win-chance` | Tests the win chance on all imported matches and saves their rounds to watch |
 | `uv run cloudvision find-rules` | Tests on all imported matches whether anything beats a plan for every team |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
@@ -130,7 +131,17 @@ Games that were never opened are imported first. In the demo without a server, e
 
 On the map, a letter is a player and the number behind it is how many rounds they were there. Marks in a crowd are moved by up to 4 m so that all of them can be read, and if that isn't enough they become one mark with the number of players.
 
-A report says what a team did in these games, never what it will do. Similar rounds of other teams and the one-page player plan are not in it yet.
+A report says what a team did in these games, never what it will do. The one-page player plan is not in it yet.
+
+## Similar rounds
+
+One opponent lost only a few rounds with each plan. **Find similar rounds of other teams**, below a plan in a scouting report, looks for rounds in which other teams stood in nearly the same places, and shows how those ended. It starts from the most typical round of the plan. In the replay, **Find similar rounds** does the same for each team in a gun round.
+
+The panel shows the 4 closest lost rounds and the 2 closest won ones, with how far apart the players stood. It also counts how many of the 50 closest were lost, next to how often teams usually lose on that side. Every game of the team itself is left out. Open all six together with the round they are compared to, and the map shows how alike they are.
+
+Run `uv run cloudvision similar-rounds --all` once after `build-map`, and again after importing matches. It takes less than a minute. Rounds imported later are not found before that. A map has similar rounds only if the 15 closest attack rounds agree on the plant site at least 10 points more often than always naming the most common one. The panel shows both numbers. Defense has no test of its own. The made-up matches have it from the start.
+
+The result shows what happened to others, not what an opponent will do. The exact rule is in `docs/haven-rules.md`.
 
 ## How a plan was beaten
 

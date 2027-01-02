@@ -329,6 +329,20 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - A lineup needs two games, so nothing in the latest game alone could ever be new. What is left of that game is now searched for itself. In 198 reports, 61 of 383 things that looked new were almost the same as something earlier, so those are left out.
 - Of 42 lineups that were gone, 22 were back in the next game. The page says that one game can't show if something is a new plan or a one-off.
 
+## 1 January 2027: similar rounds of other teams (issue #32)
+
+**Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet 5.6 for the first version of the code).
+
+**Built**
+- A panel with the closest rounds of other teams, for a plan in the scouting report and for a gun round in the replay. A command tests each map first.
+
+**What the agent's own checks found**
+- On Haven the 15 closest rounds agree on the site in 59.5% of 4,926 rounds, against 43.1%. Separate code gave the same numbers on 13 maps.
+- A recount that tries all 120 ways to pair the players, on six maps, agreed in 14,179 facts. At first 108 were different, because it didn't round positions to whole centimeters as the app does.
+- Abyss passes the test by one round. Leaving out only the same match, as the prototype did, would switch it off.
+- The first answer of a newly started server took 0.1 seconds, and the slowest of all 0.3.
+- Pictures showed that the button's text took two lines in the replay and pushed players out of view. It is shorter there now.
+
 ## 2 January 2027: one command that checks the entry (issue #37)
 
 **Tools:** Claude Code (Claude Opus 5.6).

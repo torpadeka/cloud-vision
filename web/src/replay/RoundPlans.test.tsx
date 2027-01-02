@@ -35,13 +35,50 @@ it('names the plan of both teams in this round, and pauses to show how one was b
   expect(asked.at(-1)).toBe('data/beaten/s1-1.json');
 });
 
-it('shows only what is known', async () => {
+const rows = () => [...document.querySelectorAll('.round-plans p')].map((p) => [p.querySelector('span')!.textContent, ...[...p.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))]);
+const summary = () => document.querySelector('.round-plans summary')?.textContent;
+
+it('offers similar rounds next to a gun round only', async () => {
+  await show(2, plans());
+  expect(summary()).toBe('Plans at 10 seconds');
+  expect(rows()).toEqual([
+    ['Lean A', 'How was this beaten? Lean A', 'Find similar rounds: this round, Red'],
+    ['Heavy C', 'How was this beaten? Heavy C'],
+  ]);
+});
+
+it('asks for the similar rounds of the match, and pauses the clock', async () => {
+  const asked = await show(2, plans());
+  useClock.setState({ playing: true });
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Find similar rounds: this round, Red' })));
+  expect(useClock.getState().playing).toBe(false);
+  expect(screen.getByRole('dialog')).toBeTruthy();
+  expect(asked).toEqual(['data/plans/s1-1.json', 'data/similar/s1-1.json']);
+});
+
+it('shows a gun round without a known plan', async () => {
   await show(1, plans());
-  expect(document.querySelectorAll('.round-plans p')).toHaveLength(1);
+  expect(rows()).toEqual([
+    ['Spread out', 'How was this beaten? Spread out', 'Find similar rounds: this round, Red'],
+  ]);
   cleanup();
   await show(3, plans());
-  expect(document.querySelector('.round-plans')).toBeNull();
+  expect(summary()).toBe('At 10 seconds');
+  expect(rows()).toEqual([['No plan known', 'Find similar rounds: this round, Red']]);
   cleanup();
   await show(2, plans({ why: 'Plans are off.', groups: [] }));
+  expect(summary()).toBe('At 10 seconds');
+  expect(rows()).toEqual([['No plan known', 'Find similar rounds: this round, Red']]);
+});
+
+it('stays away without a plan or a gun round, and while the plans load', async () => {
+  const low = { side: 'attack' as const, buy: 'low' as const, loadout: 3000, money: 900 };
+  const one = round(3, { teams: { '1': low, '2': low } });
+  vi.stubGlobal('fetch', vi.fn(serve({ 'data/plans/s1-1.json': plans() }).answer));
+  await act(async () => void render(<RoundPlans match={match({ rounds: [one] })} round={one} teams={['1', '2']} />));
+  expect(document.querySelector('.round-plans')).toBeNull();
+  cleanup();
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})));
+  render(<RoundPlans match={match({ id: 's9-1' })} round={round(1)} teams={['1', '2']} />);
   expect(document.querySelector('.round-plans')).toBeNull();
 });
