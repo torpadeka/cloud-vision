@@ -1,0 +1,493 @@
+{
+ "model": "Claude Opus 5.6",
+ "lines": [
+  {
+   "counted": "Copper Foxes had 4 or 5 players toward C at 10 seconds in 16 of 40 gun rounds.",
+   "ai": "In 16 of 40 gun rounds, Copper Foxes had 4 or 5 players toward C at 10 seconds."
+  },
+  {
+   "counted": "Copper Foxes had fewer than 3 players toward A or C at 10 seconds in 14 of 40 gun rounds.",
+   "ai": "Copper Foxes also had fewer than 3 players toward A or C at 10 seconds in 14 of 40 gun rounds."
+  },
+  {
+   "counted": "When kindle (Sova) used Owl Drone near B, usually as the barriers dropped, the team had fewer than 3 players toward A or C at 10 seconds in 5 of 5 gun rounds.",
+   "ai": "kindle (Sova) used Owl Drone near B, usually as the barriers dropped. In 5 of 5 gun rounds with it, the team had fewer than 3 players toward A or C at 10 seconds."
+  },
+  {
+   "counted": "When kindle (Sova) used Owl Drone near C, usually as the barriers dropped, the team had 4 or 5 players toward C at 10 seconds in 5 of 7 gun rounds.",
+   "ai": "kindle (Sova) used Owl Drone near C, usually as the barriers dropped. In 5 of 7 gun rounds with it, the team had 4 or 5 players toward C at 10 seconds."
+  },
+  {
+   "counted": "They planted on C in 24, on A in 8 and on B in 2 of 40 gun rounds.",
+   "ai": "The team planted on C in 24, on A in 8 and on B in 2 of 40 gun rounds."
+  },
+  {
+   "counted": "rustle started with an Operator in 6 of 48 rounds. At 10 seconds they were near C in 4 of them.",
+   "ai": "In 6 of 48 rounds, rustle started with an Operator. At 10 seconds they were near C in 4 of them."
+  },
+  {
+   "counted": "Copper Foxes had 2 players near A, 1 near B and 2 near C at 10 seconds in 22 of 31 gun rounds.",
+   "ai": "In 22 of 31 gun rounds, Copper Foxes had 2 players near A, 1 near B and 2 near C at 10 seconds."
+  },
+  {
+   "counted": "Copper Foxes had 2 players near A, 2 near C and 1 elsewhere at 10 seconds in 9 of 31 gun rounds.",
+   "ai": "Copper Foxes also had 2 players near A, 2 near C and 1 elsewhere at 10 seconds in 9 of 31 gun rounds."
+  },
+  {
+   "counted": "When marl (Killjoy) used Alarmbot near C, usually 8 s before the barriers dropped, the team had 2 players near A, 1 near B and 2 near C at 10 seconds in 12 of 18 gun rounds.",
+   "ai": "marl (Killjoy) used Alarmbot near C, usually 8 s before the barriers dropped. In 12 of 18 gun rounds with it, the team had 2 players near A, 1 near B and 2 near C at 10 seconds."
+  },
+  {
+   "counted": "When rustle (Raze) used Boom Bot near A, usually 8 s before the barriers dropped, the team had 2 players near A, 1 near B and 2 near C at 10 seconds in 11 of 16 gun rounds. In 2 of those 16 rounds the lineup came after 10 seconds, too late to be a sign.",
+   "ai": "rustle (Raze) used Boom Bot near A, usually 8 s before the barriers dropped. In 11 of 16 gun rounds with it, they had 2 players near A, 1 near B and 2 near C at 10 seconds. In 2 of those 16 rounds the lineup came after 10 seconds, too late to be a sign."
+  },
+  {
+   "counted": "rustle started with an Operator in 10 of 41 rounds. At 10 seconds they were near A in 10 of them.",
+   "ai": "In 10 of 41 rounds, rustle started with an Operator. At 10 seconds they were near A in 10 of them."
+  },
+  {
+   "counted": "kindle (Sova) used Owl Drone from the same spot near A, usually 8 s before the barriers dropped, in 15 of 41 rounds.",
+   "ai": "In 15 of 41 rounds, kindle (Sova) used Owl Drone from the same spot near A, usually 8 s before the barriers dropped."
+  },
+  {
+   "counted": "Night Harbor had fewer than 3 players toward A or C at 10 seconds in 19 of 32 gun rounds.",
+   "ai": "In 19 of 32 gun rounds, Night Harbor had fewer than 3 players toward A or C at 10 seconds."
+  },
+  {
+   "counted": "Night Harbor had 3 players toward C at 10 seconds in 6 of 32 gun rounds.",
+   "ai": "Night Harbor also had 3 players toward C at 10 seconds in 6 of 32 gun rounds."
+  },
+  {
+   "counted": "When tidepool (Fade) used Prowler near B, usually as the barriers dropped, the team had fewer than 3 players toward A or C at 10 seconds in 8 of 10 gun rounds. In 1 of those 10 rounds the lineup came after 10 seconds, too late to be a sign.",
+   "ai": "tidepool (Fade) used Prowler near B, usually as the barriers dropped. In 8 of 10 gun rounds with it, they had fewer than 3 players toward A or C at 10 seconds. In 1 of those 10 rounds the lineup came after 10 seconds, too late to be a sign."
+  },
+  {
+   "counted": "When lanternfish (Brimstone) used Sky Smoke near B, usually as the barriers dropped, the team had fewer than 3 players toward A or C at 10 seconds in 4 of 4 gun rounds.",
+   "ai": "lanternfish (Brimstone) used Sky Smoke near B, usually as the barriers dropped. In 4 of 4 gun rounds with it, the team had fewer than 3 players toward A or C at 10 seconds."
+  },
+  {
+   "counted": "They planted on A in 12, on B in 7 and on C in 4 of 32 gun rounds.",
+   "ai": "The team planted on A in 12, on B in 7 and on C in 4 of 32 gun rounds."
+  },
+  {
+   "counted": "skiffle started with an Operator in 9 of 44 rounds. At 10 seconds they were near A in 3 of them.",
+   "ai": "In 9 of 44 rounds, skiffle started with an Operator. At 10 seconds they were near A in 3 of them."
+  },
+  {
+   "counted": "Night Harbor had 2 players near A and 3 near C at 10 seconds in 21 of 30 gun rounds.",
+   "ai": "In 21 of 30 gun rounds, Night Harbor had 2 players near A and 3 near C at 10 seconds."
+  },
+  {
+   "counted": "Night Harbor had 2 players near A, 2 near C and 1 elsewhere at 10 seconds in 7 of 30 gun rounds.",
+   "ai": "Night Harbor also had 2 players near A, 2 near C and 1 elsewhere at 10 seconds in 7 of 30 gun rounds."
+  },
+  {
+   "counted": "When brine (Cypher) used Trapwire near C, usually 8 s before the barriers dropped, the team had 2 players near A and 3 near C at 10 seconds in 13 of 13 gun rounds.",
+   "ai": "brine (Cypher) used Trapwire near C, usually 8 s before the barriers dropped. In 13 of 13 gun rounds with it, the team had 2 players near A and 3 near C at 10 seconds."
+  },
+  {
+   "counted": "When tidepool (Fade) used Prowler near C, usually 1 s into the round, the team had 2 players near A and 3 near C at 10 seconds in 10 of 15 gun rounds. In 1 of those 15 rounds the lineup came after 10 seconds, too late to be a sign.",
+   "ai": "tidepool (Fade) used Prowler near C, usually 1 s into the round. In 10 of 15 gun rounds with it, they had 2 players near A and 3 near C at 10 seconds. In 1 of those 15 rounds the lineup came after 10 seconds, too late to be a sign."
+  },
+  {
+   "counted": "skiffle started with an Operator in 10 of 42 rounds. At 10 seconds they were near A in 10 of them.",
+   "ai": "In 10 of 42 rounds, skiffle started with an Operator. At 10 seconds they were near A in 10 of them."
+  },
+  {
+   "counted": "tidepool (Fade) used Seize from the same spot near C, usually 28 s into the round, in 16 of 42 rounds.",
+   "ai": "In 16 of 42 rounds, tidepool (Fade) used Seize from the same spot near C, usually 28 s into the round."
+  },
+  {
+   "counted": "Paper Comets had fewer than 3 players toward A or C at 10 seconds in 16 of 29 gun rounds.",
+   "ai": "In 16 of 29 gun rounds, Paper Comets had fewer than 3 players toward A or C at 10 seconds."
+  },
+  {
+   "counted": "Paper Comets had 4 or 5 players toward C at 10 seconds in 6 of 29 gun rounds.",
+   "ai": "Paper Comets also had 4 or 5 players toward C at 10 seconds in 6 of 29 gun rounds."
+  },
+  {
+   "counted": "When vellum (Omen) used Dark Cover near B, usually 2 s into the round, the team had fewer than 3 players toward A or C at 10 seconds in 4 of 4 gun rounds.",
+   "ai": "vellum (Omen) used Dark Cover near B, usually 2 s into the round. In 4 of 4 gun rounds with it, the team had fewer than 3 players toward A or C at 10 seconds."
+  },
+  {
+   "counted": "When quire (Neon) used Fast Lane near B, usually 18 s before the barriers dropped, the team had fewer than 3 players toward A or C at 10 seconds in 4 of 4 gun rounds.",
+   "ai": "quire (Neon) used Fast Lane near B, usually 18 s before the barriers dropped. In 4 of 4 gun rounds with it, the team had fewer than 3 players toward A or C at 10 seconds."
+  },
+  {
+   "counted": "They planted on C in 13, on A in 6 and on B in 6 of 29 gun rounds.",
+   "ai": "The team planted on C in 13, on A in 6 and on B in 6 of 29 gun rounds."
+  },
+  {
+   "counted": "quire started with an Operator in 7 of 40 rounds. At 10 seconds they were near C in 4 of them.",
+   "ai": "In 7 of 40 rounds, quire started with an Operator. At 10 seconds they were near C in 4 of them."
+  },
+  {
+   "counted": "Paper Comets had 2 players near A, 1 near B and 2 near C at 10 seconds in 12 of 24 gun rounds.",
+   "ai": "In 12 of 24 gun rounds, Paper Comets had 2 players near A, 1 near B and 2 near C at 10 seconds."
+  },
+  {
+   "counted": "Paper Comets had 2 players near A and 3 near C at 10 seconds in 12 of 24 gun rounds.",
+   "ai": "Paper Comets also had 2 players near A and 3 near C at 10 seconds in 12 of 24 gun rounds."
+  },
+  {
+   "counted": "When quire (Neon) used Fast Lane near A, usually 9 s before the barriers dropped, the team had 2 players near A and 3 near C at 10 seconds in 10 of 14 gun rounds. In 1 of those 14 rounds the lineup came after 10 seconds, too late to be a sign.",
+   "ai": "quire (Neon) used Fast Lane near A, usually 9 s before the barriers dropped. In 10 of 14 gun rounds with it, they had 2 players near A and 3 near C at 10 seconds. In 1 of those 14 rounds the lineup came after 10 seconds, too late to be a sign."
+  },
+  {
+   "counted": "When inkling (Killjoy) used Alarmbot near C, usually 6 s before the barriers dropped, the team had 2 players near A, 1 near B and 2 near C at 10 seconds in 7 of 11 gun rounds.",
+   "ai": "inkling (Killjoy) used Alarmbot near C, usually 6 s before the barriers dropped. In 7 of 11 gun rounds with it, the team had 2 players near A, 1 near B and 2 near C at 10 seconds."
+  },
+  {
+   "counted": "quire started with an Operator in 5 of 38 rounds. At 10 seconds they were near A in 5 of them.",
+   "ai": "In 5 of 38 rounds, quire started with an Operator. At 10 seconds they were near A in 5 of them."
+  },
+  {
+   "counted": "quire (Neon) used Relay Bolt from the same spot near A, usually 12 s into the round, in 16 of 38 rounds.",
+   "ai": "In 16 of 38 rounds, quire (Neon) used Relay Bolt from the same spot near A, usually 12 s into the round."
+  },
+  {
+   "counted": "Velvet Anvil had fewer than 3 players toward A or C at 10 seconds in 20 of 25 gun rounds.",
+   "ai": "In 20 of 25 gun rounds, Velvet Anvil had fewer than 3 players toward A or C at 10 seconds."
+  },
+  {
+   "counted": "When satinet (Sage) used Barrier Orb near B, usually 15 s before the barriers dropped, the team had fewer than 3 players toward A or C at 10 seconds in 6 of 6 gun rounds.",
+   "ai": "satinet (Sage) used Barrier Orb near B, usually 15 s before the barriers dropped. In 6 of 6 gun rounds with it, the team had fewer than 3 players toward A or C at 10 seconds."
+  },
+  {
+   "counted": "When hemline (Cypher) used Trapwire near B, usually 17 s before the barriers dropped, the team had fewer than 3 players toward A or C at 10 seconds in 6 of 6 gun rounds.",
+   "ai": "hemline (Cypher) used Trapwire near B, usually 17 s before the barriers dropped. In 6 of 6 gun rounds with it, the team had fewer than 3 players toward A or C at 10 seconds."
+  },
+  {
+   "counted": "They planted on B in 10, on A in 5 and on C in 1 of 25 gun rounds.",
+   "ai": "The team planted on B in 10, on A in 5 and on C in 1 of 25 gun rounds."
+  },
+  {
+   "counted": "corduroy started with an Operator in 11 of 37 rounds. At 10 seconds they were near B in 8 of them.",
+   "ai": "In 11 of 37 rounds, corduroy started with an Operator. At 10 seconds they were near B in 8 of them."
+  },
+  {
+   "counted": "corduroy (Phoenix) used Curveball from the same spot near B, usually 44 s into the round, in 9 of 37 rounds.",
+   "ai": "In 9 of 37 rounds, corduroy (Phoenix) used Curveball from the same spot near B, usually 44 s into the round."
+  },
+  {
+   "counted": "Velvet Anvil had 3 players near A and 2 near C at 10 seconds in 21 of 38 gun rounds.",
+   "ai": "In 21 of 38 gun rounds, Velvet Anvil had 3 players near A and 2 near C at 10 seconds."
+  },
+  {
+   "counted": "Velvet Anvil had 2 players near A, 2 near C and 1 elsewhere at 10 seconds in 10 of 38 gun rounds.",
+   "ai": "Velvet Anvil also had 2 players near A, 2 near C and 1 elsewhere at 10 seconds in 10 of 38 gun rounds."
+  },
+  {
+   "counted": "When tongs (Viper) used Snake Bite near A, usually 11 s before the barriers dropped, the team had 3 players near A and 2 near C at 10 seconds in 11 of 13 gun rounds. In 2 of those 13 rounds the lineup came after 10 seconds, too late to be a sign.",
+   "ai": "tongs (Viper) used Snake Bite near A, usually 11 s before the barriers dropped. In 11 of 13 gun rounds with it, they had 3 players near A and 2 near C at 10 seconds. In 2 of those 13 rounds the lineup came after 10 seconds, too late to be a sign."
+  },
+  {
+   "counted": "When satinet (Sage) used Barrier Orb near A, usually 13 s before the barriers dropped, the team had 3 players near A and 2 near C at 10 seconds in 9 of 9 gun rounds.",
+   "ai": "satinet (Sage) used Barrier Orb near A, usually 13 s before the barriers dropped. In 9 of 9 gun rounds with it, the team had 3 players near A and 2 near C at 10 seconds."
+  },
+  {
+   "counted": "corduroy started with an Operator in 15 of 48 rounds. At 10 seconds they were near A in 15 of them.",
+   "ai": "In 15 of 48 rounds, corduroy started with an Operator. At 10 seconds they were near A in 15 of them."
+  },
+  {
+   "counted": "hemline (Cypher) used Trapwire from the same spot near C, usually 11 s before the barriers dropped, in 26 of 48 rounds.",
+   "ai": "In 26 of 48 rounds, hemline (Cypher) used Trapwire from the same spot near C, usually 11 s before the barriers dropped."
+  },
+  {
+   "counted": "Look for Sova using Owl Drone near C. This team used the plan in 5 of 7 gun rounds with that lineup.",
+   "ai": "Check for Sova using Owl Drone near C. This team used the plan in 5 of 7 gun rounds with that lineup."
+  },
+  {
+   "counted": "In these rounds, at least 2 defenders were near C at 10 seconds. This happened in all 6 rounds the attackers lost and in all 10 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, at least 2 defenders were near C at 10 seconds. This happened in all 6 rounds the attackers lost and in all 10 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used stun near C in the first 20 seconds. This happened in all 6 rounds the attackers lost and in 3 of the 10 rounds the attackers won.",
+   "ai": "Across these rounds, defenders used stun near C in the first 20 seconds. This happened in all 6 rounds the attackers lost and in 3 of the 10 rounds the attackers won."
+  },
+  {
+   "counted": "Compare the defenders in the first 20 seconds.",
+   "ai": "Review the defenders in the first 20 seconds."
+  },
+  {
+   "counted": "Try having at least 2 defenders near C at 10 seconds.",
+   "ai": "Rehearse having at least 2 defenders near C at 10 seconds."
+  },
+  {
+   "counted": "Try using stun near C in the first 20 seconds.",
+   "ai": "Practice using stun near C in the first 20 seconds."
+  },
+  {
+   "counted": "Look for Sova using Owl Drone near B. This team fell into the \"Spread out\" group in 5 of 5 gun rounds with that lineup. That group covers several setups.",
+   "ai": "Check for Sova using Owl Drone near B. This team fell into the \"Spread out\" group in 5 of 5 gun rounds with that lineup. That group covers several setups."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near C before the barriers dropped. This happened in all 7 rounds the attackers lost and in all 7 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used utility near C before the barriers dropped. This happened in all 7 rounds the attackers lost and in all 7 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near A before the barriers dropped. This happened in 5 of the 7 rounds the attackers lost and in 4 of the 7 rounds the attackers won.",
+   "ai": "Across these rounds, defenders used utility near A before the barriers dropped. This happened in 5 of the 7 rounds the attackers lost and in 4 of the 7 rounds the attackers won."
+  },
+  {
+   "counted": "Try using utility near C before the barriers drop.",
+   "ai": "Practice using utility near C before the barriers drop."
+  },
+  {
+   "counted": "Try using utility near A before the barriers drop.",
+   "ai": "Practice using utility near A before the barriers drop."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near C before the barriers dropped. This happened in all 6 rounds the attackers lost and in all 5 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used utility near C before the barriers dropped. This happened in all 6 rounds the attackers lost and in all 5 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near A before the barriers dropped. This happened in 3 of the 6 rounds the attackers lost and in 1 of the 5 rounds the attackers won.",
+   "ai": "Across these rounds, defenders used utility near A before the barriers dropped. This happened in 3 of the 6 rounds the attackers lost and in 1 of the 5 rounds the attackers won."
+  },
+  {
+   "counted": "Look for Killjoy using Alarmbot near C. This team used the plan in 12 of 18 gun rounds with that lineup.",
+   "ai": "Check for Killjoy using Alarmbot near C. This team used the plan in 12 of 18 gun rounds with that lineup."
+  },
+  {
+   "counted": "In these rounds, one of the attackers started with an Operator. This happened in 4 of the 9 rounds the defenders lost and in 3 of the 13 rounds the defenders won.",
+   "ai": "Across these rounds, one of the attackers started with an Operator. This happened in 4 of the 9 rounds the defenders lost and in 3 of the 13 rounds the defenders won."
+  },
+  {
+   "counted": "In these rounds, attackers used recon near A in the first 20 seconds. This happened in 2 of the 9 rounds the defenders lost and in 2 of the 13 rounds the defenders won (just as common when it worked).",
+   "ai": "Across these rounds, attackers used recon near A in the first 20 seconds. This happened in 2 of the 9 rounds the defenders lost and in 2 of the 13 rounds the defenders won (just as common when it worked)."
+  },
+  {
+   "counted": "Compare the attackers in the first 20 seconds.",
+   "ai": "Review the attackers in the first 20 seconds."
+  },
+  {
+   "counted": "Try starting the round with an Operator.",
+   "ai": "Practice starting the round with an Operator."
+  },
+  {
+   "counted": "Try using recon near A in the first 20 seconds.",
+   "ai": "Practice using recon near A in the first 20 seconds."
+  },
+  {
+   "counted": "Look for the \"One floating\" shape at 10 seconds.",
+   "ai": "Pick out the \"One floating\" shape at 10 seconds."
+  },
+  {
+   "counted": "In these rounds, at least 3 attackers were near C at 10 seconds. This happened in 3 of the 6 rounds the defenders lost and in 1 of the 11 rounds the defenders won.",
+   "ai": "Across these rounds, at least 3 attackers were near C at 10 seconds. This happened in 3 of the 6 rounds the defenders lost and in 1 of the 11 rounds the defenders won."
+  },
+  {
+   "counted": "In these rounds, attackers used smoke near C in the first 20 seconds. This happened in 3 of the 6 rounds the defenders lost and in 1 of the 11 rounds the defenders won.",
+   "ai": "Across these rounds, attackers used smoke near C in the first 20 seconds. This happened in 3 of the 6 rounds the defenders lost and in 1 of the 11 rounds the defenders won."
+  },
+  {
+   "counted": "Try having at least 3 attackers near C at 10 seconds.",
+   "ai": "Rehearse having at least 3 attackers near C at 10 seconds."
+  },
+  {
+   "counted": "Try using smoke near C in the first 20 seconds.",
+   "ai": "Practice using smoke near C in the first 20 seconds."
+  },
+  {
+   "counted": "In these rounds, attackers used utility near C before the barriers dropped. This happened in 6 of the 7 rounds the defenders lost and in the only round the defenders won.",
+   "ai": "Across these rounds, attackers used utility near C before the barriers dropped. This happened in 6 of the 7 rounds the defenders lost and in the only round the defenders won."
+  },
+  {
+   "counted": "In these rounds, at least 3 attackers were near C at 10 seconds. This happened in 5 of the 7 rounds the defenders lost and in the only round the defenders won.",
+   "ai": "Across these rounds, at least 3 attackers were near C at 10 seconds. This happened in 5 of the 7 rounds the defenders lost and in the only round the defenders won."
+  },
+  {
+   "counted": "Look for at least 4 attackers toward A at 10 seconds.",
+   "ai": "Check for at least 4 attackers toward A at 10 seconds."
+  },
+  {
+   "counted": "In these rounds, at least 2 defenders were near A at 10 seconds. This happened in all 6 rounds the attackers lost and in the only round the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, at least 2 defenders were near A at 10 seconds. This happened in all 6 rounds the attackers lost and in the only round the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used smoke near A in the first 20 seconds. This happened in 5 of the 6 rounds the attackers lost and in the only round the attackers won.",
+   "ai": "Across these rounds, defenders used smoke near A in the first 20 seconds. This happened in 5 of the 6 rounds the attackers lost and in the only round the attackers won."
+  },
+  {
+   "counted": "Try having at least 2 defenders near A at 10 seconds.",
+   "ai": "Rehearse having at least 2 defenders near A at 10 seconds."
+  },
+  {
+   "counted": "Look for at least 4 attackers toward C at 10 seconds.",
+   "ai": "Check for at least 4 attackers toward C at 10 seconds."
+  },
+  {
+   "counted": "In these rounds, at least 2 defenders were near C at 10 seconds. This happened in all 7 rounds the attackers lost and in all 15 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, at least 2 defenders were near C at 10 seconds. This happened in all 7 rounds the attackers lost and in all 15 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near C before the barriers dropped. This happened in all 7 rounds the attackers lost and in 13 of the 15 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used utility near C before the barriers dropped. This happened in all 7 rounds the attackers lost and in 13 of the 15 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "Look for Brimstone using Sky Smoke near B. This team fell into the \"Spread out\" group in 4 of 4 gun rounds with that lineup. That group covers several setups.",
+   "ai": "Check for Brimstone using Sky Smoke near B. This team fell into the \"Spread out\" group in 4 of 4 gun rounds with that lineup. That group covers several setups."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near C before the barriers dropped. This happened in all 9 rounds the attackers lost and in 9 of the 10 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used utility near C before the barriers dropped. This happened in all 9 rounds the attackers lost and in 9 of the 10 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near A before the barriers dropped. This happened in 7 of the 9 rounds the attackers lost and in 6 of the 10 rounds the attackers won.",
+   "ai": "Across these rounds, defenders used utility near A before the barriers dropped. This happened in 7 of the 9 rounds the attackers lost and in 6 of the 10 rounds the attackers won."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near C before the barriers dropped. This happened in all 7 rounds the attackers lost and in all 4 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used utility near C before the barriers dropped. This happened in all 7 rounds the attackers lost and in all 4 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used smoke near A in the first 20 seconds. This happened in 3 of the 7 rounds the attackers lost and in 1 of the 4 rounds the attackers won.",
+   "ai": "Across these rounds, defenders used smoke near A in the first 20 seconds. This happened in 3 of the 7 rounds the attackers lost and in 1 of the 4 rounds the attackers won."
+  },
+  {
+   "counted": "Try using smoke near A in the first 20 seconds.",
+   "ai": "Practice using smoke near A in the first 20 seconds."
+  },
+  {
+   "counted": "Look for the \"Balanced\" shape at 10 seconds.",
+   "ai": "Pick out the \"Balanced\" shape at 10 seconds."
+  },
+  {
+   "counted": "In these rounds, one of the attackers started with an Operator. This happened in 9 of the 20 rounds the defenders lost and in 3 of the 14 rounds the defenders won.",
+   "ai": "Across these rounds, one of the attackers started with an Operator. This happened in 9 of the 20 rounds the defenders lost and in 3 of the 14 rounds the defenders won."
+  },
+  {
+   "counted": "In these rounds, attackers used utility near C before the barriers dropped. This happened in 7 of the 20 rounds the defenders lost. It didn't happen in any of the 14 rounds the defenders won.",
+   "ai": "Across these rounds, attackers used utility near C before the barriers dropped. This happened in 7 of the 20 rounds the defenders lost. It didn't happen in any of the 14 rounds the defenders won."
+  },
+  {
+   "counted": "Look for Cypher using Trapwire near C. This team used the plan in 13 of 13 gun rounds with that lineup.",
+   "ai": "Check for Cypher using Trapwire near C. This team used the plan in 13 of 13 gun rounds with that lineup."
+  },
+  {
+   "counted": "In these rounds, at least 3 attackers were near C at 10 seconds. This happened in 5 of the 9 rounds the defenders lost and in 2 of the 12 rounds the defenders won.",
+   "ai": "Across these rounds, at least 3 attackers were near C at 10 seconds. This happened in 5 of the 9 rounds the defenders lost and in 2 of the 12 rounds the defenders won."
+  },
+  {
+   "counted": "In these rounds, attackers used damage utility near C in the first 20 seconds. This happened in 4 of the 9 rounds the defenders lost. It didn't happen in any of the 12 rounds the defenders won.",
+   "ai": "Across these rounds, attackers used damage utility near C in the first 20 seconds. This happened in 4 of the 9 rounds the defenders lost. It didn't happen in any of the 12 rounds the defenders won."
+  },
+  {
+   "counted": "Try using damage utility near C in the first 20 seconds.",
+   "ai": "Practice using damage utility near C in the first 20 seconds."
+  },
+  {
+   "counted": "In these rounds, attackers used utility near C before the barriers dropped. This happened in 4 of the 8 rounds the defenders lost. It didn't happen in the only round the defenders won.",
+   "ai": "Across these rounds, attackers used utility near C before the barriers dropped. This happened in 4 of the 8 rounds the defenders lost. It didn't happen in the only round the defenders won."
+  },
+  {
+   "counted": "In these rounds, at least 3 attackers were near C at 10 seconds. This happened in 3 of the 8 rounds the defenders lost. It didn't happen in the only round the defenders won.",
+   "ai": "Across these rounds, at least 3 attackers were near C at 10 seconds. This happened in 3 of the 8 rounds the defenders lost. It didn't happen in the only round the defenders won."
+  },
+  {
+   "counted": "In these rounds, at least 2 defenders were near C at 10 seconds. This happened in all 6 rounds the attackers lost and in all 11 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, at least 2 defenders were near C at 10 seconds. This happened in all 6 rounds the attackers lost and in all 11 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used stun near C in the first 20 seconds. This happened in all 6 rounds the attackers lost and in 3 of the 11 rounds the attackers won.",
+   "ai": "Across these rounds, defenders used stun near C in the first 20 seconds. This happened in all 6 rounds the attackers lost and in 3 of the 11 rounds the attackers won."
+  },
+  {
+   "counted": "Look for 3 attackers toward A at 10 seconds.",
+   "ai": "Check for 3 attackers toward A at 10 seconds."
+  },
+  {
+   "counted": "In these rounds, at least 2 defenders were near A at 10 seconds. This happened in 5 of the 6 rounds the attackers lost and in the only round the attackers won.",
+   "ai": "Across these rounds, at least 2 defenders were near A at 10 seconds. This happened in 5 of the 6 rounds the attackers lost and in the only round the attackers won."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near A before the barriers dropped. This happened in 3 of the 6 rounds the attackers lost. It didn't happen in the only round the attackers won.",
+   "ai": "Across these rounds, defenders used utility near A before the barriers dropped. This happened in 3 of the 6 rounds the attackers lost. It didn't happen in the only round the attackers won."
+  },
+  {
+   "counted": "Look for Omen using Dark Cover near B. This team fell into the \"Spread out\" group in 4 of 4 gun rounds with that lineup. That group covers several setups.",
+   "ai": "Check for Omen using Dark Cover near B. This team fell into the \"Spread out\" group in 4 of 4 gun rounds with that lineup. That group covers several setups."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near C before the barriers dropped. This happened in all 6 rounds the attackers lost and in 9 of the 10 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used utility near C before the barriers dropped. This happened in all 6 rounds the attackers lost and in 9 of the 10 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near A before the barriers dropped. This happened in 4 of the 6 rounds the attackers lost and in 8 of the 10 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used utility near A before the barriers dropped. This happened in 4 of the 6 rounds the attackers lost and in 8 of the 10 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near C before the barriers dropped. This happened in all 6 rounds the attackers lost and in all 4 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used utility near C before the barriers dropped. This happened in all 6 rounds the attackers lost and in all 4 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used smoke near A in the first 20 seconds. This happened in 2 of the 6 rounds the attackers lost and in 1 of the 4 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used smoke near A in the first 20 seconds. This happened in 2 of the 6 rounds the attackers lost and in 1 of the 4 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "Look for Killjoy using Alarmbot near C. This team used the plan in 7 of 11 gun rounds with that lineup.",
+   "ai": "Check for Killjoy using Alarmbot near C. This team used the plan in 7 of 11 gun rounds with that lineup."
+  },
+  {
+   "counted": "In these rounds, attackers used utility near C before the barriers dropped. This happened in 5 of the 11 rounds the defenders lost. It didn't happen in the only round the defenders won.",
+   "ai": "Across these rounds, attackers used utility near C before the barriers dropped. This happened in 5 of the 11 rounds the defenders lost. It didn't happen in the only round the defenders won."
+  },
+  {
+   "counted": "In these rounds, one of the attackers started with an Operator. This happened in 5 of the 11 rounds the defenders lost. It didn't happen in the only round the defenders won.",
+   "ai": "Across these rounds, one of the attackers started with an Operator. This happened in 5 of the 11 rounds the defenders lost. It didn't happen in the only round the defenders won."
+  },
+  {
+   "counted": "Look for Killjoy using Nanoswarm near C. This team used the plan in 6 of 9 gun rounds with that lineup.",
+   "ai": "Check for Killjoy using Nanoswarm near C. This team used the plan in 6 of 9 gun rounds with that lineup."
+  },
+  {
+   "counted": "In these rounds, attackers used utility near C before the barriers dropped. This happened in 3 of the 6 rounds the defenders lost and in 2 of the 6 rounds the defenders won.",
+   "ai": "Across these rounds, attackers used utility near C before the barriers dropped. This happened in 3 of the 6 rounds the defenders lost and in 2 of the 6 rounds the defenders won."
+  },
+  {
+   "counted": "In these rounds, one of the attackers started with an Operator. This happened in 3 of the 6 rounds the defenders lost and in 1 of the 6 rounds the defenders won.",
+   "ai": "Across these rounds, one of the attackers started with an Operator. This happened in 3 of the 6 rounds the defenders lost and in 1 of the 6 rounds the defenders won."
+  },
+  {
+   "counted": "In these rounds, at least 2 defenders were near A at 10 seconds. This happened in all 6 rounds the attackers lost and in all 3 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, at least 2 defenders were near A at 10 seconds. This happened in all 6 rounds the attackers lost and in all 3 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used smoke near A in the first 20 seconds. This happened in 5 of the 6 rounds the attackers lost and in 2 of the 3 rounds the attackers won.",
+   "ai": "Across these rounds, defenders used smoke near A in the first 20 seconds. This happened in 5 of the 6 rounds the attackers lost and in 2 of the 3 rounds the attackers won."
+  },
+  {
+   "counted": "In these rounds, at least 2 defenders were near A at 10 seconds. This happened in 6 of the 7 rounds the attackers lost and in the only round the attackers won.",
+   "ai": "Across these rounds, at least 2 defenders were near A at 10 seconds. This happened in 6 of the 7 rounds the attackers lost and in the only round the attackers won."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near A before the barriers dropped. This happened in 4 of the 7 rounds the attackers lost and in the only round the attackers won.",
+   "ai": "Across these rounds, defenders used utility near A before the barriers dropped. This happened in 4 of the 7 rounds the attackers lost and in the only round the attackers won."
+  },
+  {
+   "counted": "Look for Sage using Barrier Orb near B. This team fell into the \"Spread out\" group in 6 of 6 gun rounds with that lineup. That group covers several setups.",
+   "ai": "Check for Sage using Barrier Orb near B. This team fell into the \"Spread out\" group in 6 of 6 gun rounds with that lineup. That group covers several setups."
+  },
+  {
+   "counted": "In these rounds, defenders used utility near C before the barriers dropped. This happened in all 8 rounds the attackers lost and in all 12 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used utility near C before the barriers dropped. This happened in all 8 rounds the attackers lost and in all 12 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "In these rounds, defenders used smoke near A in the first 20 seconds. This happened in 5 of the 8 rounds the attackers lost and in 8 of the 12 rounds the attackers won (just as common when it worked).",
+   "ai": "Across these rounds, defenders used smoke near A in the first 20 seconds. This happened in 5 of the 8 rounds the attackers lost and in 8 of the 12 rounds the attackers won (just as common when it worked)."
+  },
+  {
+   "counted": "Look for Sage using Barrier Orb near A. This team used the plan in 9 of 9 gun rounds with that lineup.",
+   "ai": "Check for Sage using Barrier Orb near A. This team used the plan in 9 of 9 gun rounds with that lineup."
+  },
+  {
+   "counted": "In these rounds, attackers used smoke near C in the first 20 seconds. This happened in 3 of the 7 rounds the defenders lost and in 2 of the 14 rounds the defenders won.",
+   "ai": "Across these rounds, attackers used smoke near C in the first 20 seconds. This happened in 3 of the 7 rounds the defenders lost and in 2 of the 14 rounds the defenders won."
+  },
+  {
+   "counted": "In these rounds, at least 3 attackers were near C at 10 seconds. This happened in 2 of the 7 rounds the defenders lost and in 3 of the 14 rounds the defenders won (just as common when it worked).",
+   "ai": "Across these rounds, at least 3 attackers were near C at 10 seconds. This happened in 2 of the 7 rounds the defenders lost and in 3 of the 14 rounds the defenders won (just as common when it worked)."
+  }
+ ]
+}

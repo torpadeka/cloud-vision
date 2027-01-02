@@ -447,3 +447,15 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 
 **What Cavinee's review found**
 - Defenders chose a site 4 seconds into most rounds, often the wrong one, and never changed their mind. The balance had looked right, and no test looked at where defenders stood. Now they count attackers by the way on foot and turn around when they were wrong, and a test checks it.
+
+## 2 January 2027: AI text for the demo (issue #36)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- 122 AI lines for the short tips and player plans of the made-up matches, saved in the repo and marked as written by AI. The demo asks no AI service.
+
+**What the agent's own checks found**
+- Five lines were 4 characters too long for the app's own rule and were dropped, while the command said that all 122 fit. They are shorter now, and the command counts only lines that are really on a page.
+- A separate check of the finished files found the same numbers in every line and its counted sentence.
+- None of us has read the lines yet.

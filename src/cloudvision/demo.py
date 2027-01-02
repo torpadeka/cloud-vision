@@ -12,6 +12,7 @@ from itertools import combinations
 from pathlib import Path
 
 from . import start
+from .ai.prepared import Prepared
 from .ai.tips import brief
 from .catalog import Game
 from .library import Library
@@ -52,8 +53,9 @@ def on_map(settings: Settings, name: str) -> Settings:
     return replace(settings, data=settings.data / f"demo-on-{name}")
 
 
-def save(settings: Settings, folder: Path | None = None) -> list[str]:
+def save(settings: Settings, folder: Path | None = None, prepared: Prepared | None = None) -> list[str]:
     """Write everything the page reads, and return the IDs of the matches in it. What was there before is replaced."""
+    prepared = prepared or Prepared()
     if not (settings.web / "index.html").is_file():
         raise NotSaved("The web app is not built yet.")
     folder = folder or folder_of(settings)
@@ -75,12 +77,16 @@ def save(settings: Settings, folder: Path | None = None) -> list[str]:
             data_file = getattr(library, kind)(game.id)
             if kind == "beaten":
                 for tip in data_file["tips"]:
-                    tip["brief"] = brief(tip)
+                    tip["brief"] = brief(tip, prepared)
+                    prepared.note(tip["brief"]["lines"] if tip["brief"] else ())
             write_json(data / kind / f"{game.id}.json", data_file)
     for team, some in choices(games):
+        plan = library.planned(team, some)
+        plan = plan and plan.for_page(prepared)
+        prepared.note(line for side in (plan["sides"].values() if plan else ()) for line in side)
         write_json(data / "lineups" / f"{choice_name(team, some)}.json", library.lineups(team, some))
         write_json(data / "playbooks" / f"{choice_name(team, some)}.json", library.playbook(team, some))
-        write_json(data / "player-plans" / f"{choice_name(team, some)}.json", library.player_plan(team, some))
+        write_json(data / "player-plans" / f"{choice_name(team, some)}.json", plan)
         write_json(data / "similar-plans" / f"{choice_name(team, some)}.json", library.similar_plans(team, some))
     files = [path(g.id) for g in games for path in (store.game, store.report, store.site_chances, store.win_chances)]
     files += [path(name) for name in {g.map_file for g in games} for path in (store.map, store.places, store.drawing)]

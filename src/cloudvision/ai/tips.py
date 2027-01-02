@@ -9,6 +9,7 @@ from ..abilities import ABILITIES
 from ..analysis.beaten import TYPES
 from .check import check
 from .facts import Fact, Line, fingerprint, own_sentences
+from .prepared import Prepared
 from .service import Off
 from .writer import Writer
 
@@ -148,7 +149,7 @@ def validate(text: str, cites: Sequence[str], facts: Sequence[Fact]) -> str | No
     return "The line changed the evidence."
 
 
-def brief(tip: dict, writer: Writer | None = None, *, write: bool = False) -> dict | None:
+def brief(tip: dict, writer: Writer | Prepared | None = None, *, write: bool = False) -> dict | None:
     facts = facts_for(tip)
     if not facts:
         return None

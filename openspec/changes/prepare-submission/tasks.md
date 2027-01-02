@@ -2,7 +2,7 @@
 
 - [x] 1.1 Let the generator use the Haven map file and make the demo matches there. If the organizers said no, keep the made-up map
 - [ ] 1.2 Build the app as plain files with these matches, and publish them on Vercel (GitHub Pages is the backup)
-- [ ] 1.3 Prepare and save AI text for the made-up matches, and read every line
+- [ ] 1.3 Prepare and save AI text for the made-up matches, and read every line (written and checked by code, one of us still has to read it)
 - [ ] 1.4 Add the "Start here" screen with four links and the video link (the screen is done, and the video's address goes in `web/src/start/video.ts`)
 - [x] 1.5 Search the published files for real IDs, names and keys
 - [ ] 1.6 Let GitHub Actions build, search the files and deploy, and stop if the search finds something

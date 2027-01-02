@@ -150,7 +150,7 @@ def test_the_demo_on_a_real_map_never_touches_the_real_matches(settings, haven, 
     used = {}
     monkeypatch.setattr(make, "make", lambda folder, store, progress, again, map_file: used.update(folder=folder, store=store, map_file=map_file))
     monkeypatch.setattr(make, "find_key_rounds", lambda folder, store, again, map_file: used.update(rounds=store))
-    monkeypatch.setattr(demo, "save", lambda own, folder: used.update(saved=folder) or [])
+    monkeypatch.setattr(demo, "save", lambda own, folder, prepared: used.update(saved=folder) or [])
     write_json(demo.folder_of(settings) / "data" / "start.json", dict.fromkeys(("round", "throw", "summary", "tip"), {"match": "demo-1-1"}))
     assert cli.main(["save-demo", "--map", "haven"]) == 0
     own = settings.data / "demo-on-haven"
