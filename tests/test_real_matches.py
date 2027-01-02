@@ -131,6 +131,16 @@ def test_the_scouting_report_of_the_report_set(havens):
     assert {p["site"]: len(p["rounds"]) for p in plan["plants"]} == {"C": 5, "A": 1} and len(plan["noPlant"]) == 4
     assert all(len(g["players"]) == 5 for g in found["games"])
 
+    lost = {side: {row["plant"]: (len(row["rounds"]), len(row["bothFull"])) for row in s["lost"]} for side, s in found["sides"].items()}
+    assert {plant: n for plant, (n, _) in lost["defense"].items()} == {"A": 14, "B": 2, "C": 10, "none": 1}
+    assert {plant: n for plant, (n, _) in lost["attack"].items()} == {"A": 4, "B": 1, "C": 10, "none": 21}
+    assert (lost["defense"]["A"], lost["defense"]["C"]) == ((14, 9), (10, 5))
+
+    names = {p["id"]: p["name"] for g in found["games"] for p in g["players"]}
+    gone = [h for h in found["changes"]["defense"] if h["mark"] == "gone"]
+    assert [(names[h["player"]], h["ability"], h["place"], sum(map(len, h["games"]))) for h in gone] == [("melya", "poison-cloud", "C Link", 47), ("edith", None, None, 27)]
+    assert all(gone[0]["games"][:5]) and not gone[0]["games"][5] and all(gone[0]["played"])
+
     fewer = playbook.of_team(matches[1:], FLYQUEST_RED, "haven", game_map)
     gone = {r["id"] for r in matches[0]["rounds"]}
     assert gone and not any(i in str(fewer) for i in gone), "a game that was left out is in no number"

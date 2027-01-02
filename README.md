@@ -41,6 +41,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision check-site FOLDER` | Stops a folder with match data, Riot's pictures or keys before it goes online |
 | `uv run cloudvision find-real-names FOLDER` | Stops a folder with real teams, players or match IDs before it goes online |
 | `uv run cloudvision check-repo --all` | Looks for match data and keys in the whole repository |
+| `uv run cloudvision check-submission` | Checks everything before we submit, and lists what is left to do by hand |
 
 ## Replay
 
@@ -124,11 +125,13 @@ Games that were never opened are imported first. In the demo without a server, e
 **Scouting** in the bar builds a report about any team on any map, from their six latest games there. Choose other games next to the map, and every number changes with them. The list shows the date, the opponent and the score of each game, and who played once it was read. The report is in the address, so a link opens the same one again.
 
 - **Plans:** the map shows where the players stood 10 seconds into the gun rounds of a plan. Below it is how often they did it and won, where and when the spike was planted, how they lost, and the early signs. Next to every count is the same plan of the teams they faced in these games, so you can see what is special about this team.
+- **Lost rounds:** on which site the spike was planted in the rounds they lost, how many of those were a full buy for both teams, and how many rounds like that they played in all.
+- **What changed:** each lineup and each Operator player game by game, and what is gone or new in the latest of the games. This needs at least 3 games. One game can't show if something is a new plan or a one-off.
 - **Everything else:** rounds by type, the most repeated lineups, the most used utility, and the Operator. Maps without plans have these too, and the page says why the plans are missing.
 
 On the map, a letter is a player and the number behind it is how many rounds they were there. Marks in a crowd are moved by up to 4 m so that all of them can be read, and if that isn't enough they become one mark with the number of players.
 
-A report says what a team did in these games, never what it will do. What changed in the latest game, the lost rounds and the one-page player plan are not in it yet.
+A report says what a team did in these games, never what it will do. The one-page player plan is not in it yet.
 
 ## Similar rounds
 
@@ -200,6 +203,8 @@ To stop publishing, delete the variable `VERCEL_PROJECT_ID`. That doesn't take t
 ## Never commit match data
 
 The match data is licensed and stays outside this folder. Every commit runs `uv run cloudvision check-repo`, which stops data files and API keys.
+
+Before we submit, `uv run cloudvision check-submission` looks at every file in every commit, also on other branches and in pull requests, and at files that were deleted later. It names the commit and the file. It also checks the license, this README and the shared PyCharm files, and runs all tests and the demo with its searches. That takes about 5 minutes, so `--quick` leaves out the tests and the demo. Only when all of it is fine does it list what a person has to look at.
 
 Match data is provided by GRID. Minimaps and ability icons belong to Riot Games, are loaded on your own computer and are not part of this repo.
 

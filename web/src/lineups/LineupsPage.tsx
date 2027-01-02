@@ -97,7 +97,7 @@ function Opened({ series, game, query, catalog, canImport, onImported }: Omit<Pr
   );
 }
 
-const rival = ({ series }: Played, team: string) => series.teams.find((t) => t.id !== team)?.name ?? 'an unknown team';
+export const rival = ({ series }: Played, team: string) => series.teams.find((t) => t.id !== team)?.name ?? 'an unknown team';
 
 /** The team's own rounds come first. */
 function scoreOf({ series, game }: Played, team: string): string {

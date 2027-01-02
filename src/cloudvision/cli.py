@@ -41,6 +41,10 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("--all", action="store_true", help="check every file git knows, not only the staged ones")
     check.set_defaults(run=_check_repo)
 
+    entry = commands.add_parser("check-submission", help="check everything before we submit, and list what is left to do by hand")
+    entry.add_argument("--quick", action="store_true", help="leave out the tests and the demo, which take about 5 minutes")
+    entry.set_defaults(run=_check_submission)
+
     many = commands.add_parser("import", help="import matches ahead of time")
     many.add_argument("ids", nargs="*", metavar="ID", help="maps such as 2934512-1, or whole series such as 2934512")
     many.add_argument("--map", help="every usable game on one map, such as haven")
@@ -124,6 +128,29 @@ def _check_repo(args) -> int:
         print(f"  {p.path}\n      {p.reason}")
     print("\nTake a file out with: git restore --staged <file>")
     return 1
+
+
+def _check_submission(args) -> int:
+    from . import repo_check, submission
+
+    failed = 0
+    for step in submission.steps(repo_check.top_folder(Path.cwd()), settings_module.load(), args.quick):
+        print(f"{step.title} ... ", end="", flush=True)
+        result = step.run()
+        failed += bool(result.problems)
+        print("FIX" if result.problems else "ok" + (f" ({result.note})" if result.note else ""))
+        for problem in result.problems:
+            print(f"    {problem}", flush=True)
+    if failed:
+        print(f"\nNot ready. {failed} {'check' if failed == 1 else 'checks'} found something to fix.")
+        return 1
+    if args.quick:
+        print("\nNothing found so far. The tests and the demo were left out, so run it once more without --quick.")
+        return 0
+    print("\nEverything that a computer can check is fine. Look at these yourself before you submit:")
+    for item in submission.BY_HAND:
+        print(f"  - {item}")
+    return 0
 
 
 def _import(args) -> int:

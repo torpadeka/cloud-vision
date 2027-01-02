@@ -315,6 +315,20 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - A last read before merging found that plants without a recorded position, 1.8% of all, were counted as "No plant". The recount had made the same mistake, so it had agreed.
 - In 16 of 52 real reports two players had the same letter. The rule came from the replay, where a team has five players and not ten.
 
+## 1 January 2027: lost rounds and what changed (issue #31)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- Two more parts of the scouting report: lost rounds by plant site, and every habit game by game, with a mark for what is gone or new in the latest game.
+
+**What the agent's own checks found**
+- FlyQuest Red on Haven has the numbers of the prototype, and Viper's smoke from C Link is marked as gone. A recount with separate code gave the same 30,050 facts in 124 reports on 12 maps.
+- It also found a second habit that is gone and that nobody had written down: edith started with the Operator on defense in all five earlier games and never in the latest.
+- The importer's constant for a full loadout is 10,000, which is the line for a gun round. "Both full buy" means 20,000, so it has its own number.
+- A lineup needs two games, so nothing in the latest game alone could ever be new. What is left of that game is now searched for itself. In 198 reports, 61 of 383 things that looked new were almost the same as something earlier, so those are left out.
+- Of 42 lineups that were gone, 22 were back in the next game. The page says that one game can't show if something is a new plan or a one-off.
+
 ## 1 January 2027: similar rounds of other teams (issue #32)
 
 **Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet 5.6 for the first version of the code).
@@ -328,3 +342,15 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Abyss passes the test by one round. Leaving out only the same match, as the prototype did, would switch it off.
 - The first answer of a newly started server took 0.1 seconds, and the slowest of all 0.3.
 - Pictures showed that the button's text took two lines in the replay and pushed players out of view. It is shorter there now.
+
+## 2 January 2027: one command that checks the entry (issue #37)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- `uv run cloudvision check-submission`: every file, the whole git history, license, README, shared PyCharm files, all tests and the demo with its searches. Then the list of what a person has to check.
+
+**What the agent's own checks found**
+- The history is clean. A count with another method confirmed that all 1,196 versions of files in 126 commits were looked at. Test data that was added to a copy and deleted again was found.
+- The shared PyCharm files named a folder on one of our PCs. They now name the interpreter `uv (cloudvision)`. Everyone may have to pick the interpreter once.
+- The README still lacks screenshots, the steps for the GRID data, limits and credits, and `docs/method.md` doesn't exist. The command says so until #38 is done.
