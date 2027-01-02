@@ -28,7 +28,7 @@ export function StartHere({ catalog, video = VIDEO }: { catalog: Catalog; video?
 
 function Links({ start: { round, throw: thrown, summary, tip }, catalog }: { start: Start; catalog: Catalog }) {
   const steps: { title: string; href: string; text: ReactNode }[] = [];
-  if (round) steps.push({ title: 'Watch a round', href: toRound(round.match, round.n, { t: round.t }), text: `The moment that changed the most: ${round.text}` });
+  if (round) steps.push({ title: 'Watch a round', href: toRound(round.match, round.n, { t: round.t }), text: `The round with the biggest swing: ${round.text} The chance comes from ${count(round.learned, 'round')} of other matches.` });
   if (thrown) {
     steps.push({
       title: 'Open a throw in 3D', href: toRound(thrown.match, thrown.n, { t: thrown.t, cast: thrown.cast }),
@@ -42,7 +42,7 @@ function Links({ start: { round, throw: thrown, summary, tip }, catalog }: { sta
   if (tip) {
     steps.push({
       title: 'See how a plan was beaten', href: toScouting(writeAsked({ team: tip.team, map: tip.map, side: tip.side, plan: tip.plan, tip: true })),
-      text: `${tip.name} played "${tip.plan}" on ${mapName(tip.map)} and lost ${count(tip.beaten, 'round')} with it. See what the other teams did, and what to test in practice.`,
+      text: `${tip.name} played "${tip.plan}" on ${mapName(tip.map)} and lost ${tip.beaten} of ${count(tip.beaten + tip.worked, 'gun round')} with it. See what the other teams did, and what to test in practice.`,
     });
   }
   return (

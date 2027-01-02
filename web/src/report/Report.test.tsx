@@ -331,10 +331,10 @@ it('opens how a plan was beaten from a link, and not again after another choice'
   HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')); };
   await open('#/scouting?team=1&map=haven&side=attack&plan=Lean+A&tip=true');
   expect(await screen.findByRole('dialog', { name: 'How "Lean A" was beaten' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Close' })));
   expect(screen.queryByRole('dialog')).toBeNull();
+  expect(window.location.hash).toBe('#/scouting?team=1&map=haven&side=attack&plan=Lean+A');
   await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^Group up toward C/ })));
-  expect(window.location.hash).not.toContain('tip');
   expect(screen.queryByRole('dialog')).toBeNull();
   await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^Lean A/ })));
   expect(screen.queryByRole('dialog')).toBeNull();

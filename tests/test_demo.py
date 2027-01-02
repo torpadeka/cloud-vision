@@ -115,7 +115,7 @@ def test_it_says_what_is_missing(settings):
 def test_the_first_screen_is_saved_and_the_command_says_what_it_lacks(settings, monkeypatch, capsys):
     monkeypatch.setattr(cli, "_samples", lambda args: 0)
     monkeypatch.setattr(cli.settings_module, "load", lambda: settings)
-    assert cli.main(["save-demo"]) == 0
+    assert cli.main(["save-demo"]) == 1, "the build must not publish a first screen with a gap"
     found = read_json(demo.folder_of(settings) / "data" / "start.json")
     assert found == {"format": 1, "round": None, "throw": None, "summary": {"match": "demo-1-1"}, "tip": None}
     assert "no link to: round, throw, tip." in capsys.readouterr().err
@@ -152,7 +152,7 @@ def first(tmp_path):
             write_json(tmp_path / "games" / f"demo-{n}-1.json", {"id": f"demo-{n}-1", "teams": TEAMS, "players": PLAYERS, "rounds": casts})
             write_json(tmp_path / "beaten" / f"demo-{n}-1.json", {"tips": list(tried)})
         for n, keys in enumerate(chances, 1):
-            write_json(tmp_path / "win-chances" / f"demo-{n}-1.json", {"on": keys is not None, "keyRounds": keys or []})
+            write_json(tmp_path / "win-chances" / f"demo-{n}-1.json", {"on": keys is not None, "learned": 900, "keyRounds": keys or []})
         write_json(tmp_path / "maps" / "foundry.json", {"check": {"use3d": use3d}})
         return start.pick(tmp_path, [a_game(1), a_game(2)])
     return pick
@@ -163,7 +163,7 @@ def test_the_first_screen_opens_the_biggest_swing_and_its_match(first):
         return {"n": n, "t": 12.5, "swing": swing, "text": f"Round {n}."}
 
     found = first(chances=([key(3, .2), key(4, .4)], [key(5, .3)]))
-    assert found["round"] == {"match": "demo-1-1", "n": 4, "t": 12.5, "text": "Round 4."} and found["summary"] == {"match": "demo-1-1"}
+    assert found["round"] == {"match": "demo-1-1", "n": 4, "t": 12.5, "text": "Round 4.", "learned": 900} and found["summary"] == {"match": "demo-1-1"}
     found = first(chances=(None, None))
     assert found["round"] is None and found["summary"] == {"match": "demo-2-1"}, "without a round, the latest match"
 
@@ -179,6 +179,7 @@ def test_the_throw_is_one_that_surely_did_the_damage(first):
         ("a teammate", [cast("c1", 10)], [hit(12, 90, to="c")]),
         ("no aim", [cast("c1", 10, view=[0, 0, 0])], [hit(12, 90)]),
         ("rough", [cast("c1", 10, precision="rough")], [hit(12, 90)]),
+        ("aim says nothing", [cast("c1", 10, ability="orbital-strike")], [hit(12, 90, ability="orbital-strike")]),
         ("a gun", [cast("c1", 10)], [hit(12, 90, ability="spectre")]),
     ):
         assert first([(casts, hits), good])["throw"]["n"] == 2, why
@@ -186,7 +187,7 @@ def test_the_throw_is_one_that_surely_did_the_damage(first):
 
 
 def test_the_tip_is_a_clear_one_from_the_latest_match(first):
-    expected = {"team": "demo-t1", "name": "Foxes", "map": "foundry", "side": "attack", "plan": "Lean A", "beaten": 8}
+    expected = {"team": "demo-t1", "name": "Foxes", "map": "foundry", "side": "attack", "plan": "Lean A", "beaten": 8, "worked": 10}
     assert first(tips=[a_tip(6, plan="Lean B"), a_tip(8)], older=[a_tip(20)])["tip"] == expected
     assert first(tips=[a_tip(9, side="defense", plan="2-3"), a_tip(8)])["tip"] == expected, "attack plans explain themselves"
     assert first(tips=[a_tip(9, side="defense", plan="2-3")])["tip"]["plan"] == "2-3"

@@ -173,7 +173,7 @@ def _catalog_problem(catalog: Any) -> str | None:
 
 def _start_problem(content: Any, files: dict[str, Path]) -> str | None:
     """The first screen names matches and a team, and all of them must be made up."""
-    if not isinstance(content, dict) or set(content) != {"format", *LINKS} or not all(isinstance(content[k], dict | None) for k in LINKS):
+    if not isinstance(content, dict) or set(content) != {"format", *LINKS} or not all(content[k] is None or isinstance(content[k], dict) and set(content[k]) == fields for k, fields in LINKS.items()):
         return "it is not the list of links of the first screen"
     links = [content[k] for k in LINKS if content[k]]
     matches = [str(link["match"]) for link in links if "match" in link]

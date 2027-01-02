@@ -13,7 +13,13 @@ from .catalog import Game
 from .store import read_json
 
 FORMAT = 1
-LINKS = ("round", "throw", "summary", "tip")
+LINKS = {
+    "round": {"match", "n", "t", "text", "learned"},
+    "throw": {"match", "n", "cast", "t", "player", "ability", "amount", "hurt"},
+    "summary": {"match"},
+    "tip": {"team", "name", "map", "side", "plan", "beaten", "worked"},
+}
+"""The four links and what each holds. `check-site` lets nothing else through."""
 SOON = 10.0
 """Seconds. Damage this long after a throw is taken to be from it, if the player used that ability only once in the round."""
 MIXED = ("Spread out", "Other shapes")
@@ -39,11 +45,11 @@ def _round(data: Path, games: list[Game]) -> dict | None:
     for game in games:
         chances = _read(data / "win-chances" / f"{game.id}.json")
         if chances.get("on"):
-            found += [(key["swing"], game.id, key) for key in chances["keyRounds"]]
+            found += [(key["swing"], game.id, key, chances["learned"]) for key in chances["keyRounds"]]
     if not found:
         return None
-    _, match, key = max(found, key=lambda f: f[0])
-    return {"match": match, "n": key["n"], "t": key["t"], "text": key["text"]}
+    _, match, key, learned = max(found, key=lambda f: f[0])
+    return {"match": match, "n": key["n"], "t": key["t"], "text": key["text"], "learned": learned}
 
 
 def _throw(data: Path, games: list[Game]) -> dict | None:
@@ -60,7 +66,9 @@ def _throws(match: dict) -> Iterator[dict]:
             player, ability = cast["player"], cast["ability"]
             # With two of them, nobody can tell which one it was.
             alone = sum((c["player"], c["ability"]) == (player, ability) for c in rnd["casts"]) == 1
-            if not alone or player not in players or ability not in ABILITIES or cast["precision"] != "good" or not cast["pos"] or not any(cast["view"] or ()):
+            if not alone or player not in players or ability not in ABILITIES or ABILITIES[ability].get("landing") == "not_possible":
+                continue
+            if cast["precision"] != "good" or not cast["pos"] or not any(cast["view"] or ()):
                 continue
             hurt = [
                 d for d in rnd["damage"]
@@ -92,7 +100,7 @@ def _tip(data: Path, games: list[Game]) -> dict | None:
         return None
     _, tip, game = max(found, key=lambda f: f[0])
     names = {t["id"]: t["name"] for t in _read(data / "games" / f"{game.id}.json")["teams"]}
-    return {"team": tip["team"], "name": names[tip["team"]], "map": game.map_file, "side": tip["side"], "plan": tip["plan"], "beaten": tip["beaten"]}
+    return {"team": tip["team"], "name": names[tip["team"]], "map": game.map_file, "side": tip["side"], "plan": tip["plan"], "beaten": tip["beaten"], "worked": tip["worked"]}
 
 
 def _is_clear(tip: dict) -> bool:

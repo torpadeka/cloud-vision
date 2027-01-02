@@ -414,3 +414,8 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - The first tip it picked was for a defense called "2-3", which says nothing to a newcomer. Attack plans come first now.
 - The demo is still on the made-up map. A trial on Haven showed that the generator's defenders can't hold three sites: attackers won 132 of 173 rounds.
 - Nobody outside the team has tried the demo yet.
+
+**What Cavinee's review found**
+- The card of the round showed a chance of 5% without saying how many rounds it comes from, and called its moment the biggest change, which it wasn't.
+- Closing the tip left it in the address, so it opened again on the way back.
+- A first screen with a missing link could have been published. `save-demo` now ends with an error.

@@ -9,10 +9,10 @@ import { StartHere } from './StartHere';
 const MADE_UP = catalog(series('demo-1', { madeUp: true, games: [{ id: 'demo-1-1', n: 1, map: 'foundry', mapFile: 'foundry', score: [13, 7], ready: true, whyNot: null }] }));
 const START: Start = {
   format: 1,
-  round: { match: 'demo-1-1', n: 13, t: 20.504, text: 'Red won from 19%, in a 3v4.' },
+  round: { match: 'demo-1-1', n: 13, t: 20.504, text: 'Red won from 19%, in a 3v4.', learned: 4807 },
   throw: { match: 'demo-1-1', n: 2, cast: 'c7', t: 31.2, player: 'ann', ability: 'Snake Bite', amount: 50, hurt: 2 },
   summary: { match: 'demo-1-1' },
-  tip: { team: '1', name: 'Red', map: 'foundry', side: 'attack', plan: 'Lean A', beaten: 8 },
+  tip: { team: '1', name: 'Red', map: 'foundry', side: 'attack', plan: 'Lean A', beaten: 6, worked: 1 },
 };
 
 beforeEach(() => vi.stubGlobal('scrollTo', vi.fn()));
@@ -40,8 +40,9 @@ it('leads to four things in the public demo, each at its moment', async () => {
     '#/match/demo-1-1',
     '#/scouting?team=1&map=foundry&side=attack&plan=Lean+A&tip=true',
   ]);
+  expect(links[0]!.textContent).toContain('The round with the biggest swing: Red won from 19%, in a 3v4. The chance comes from 4,807 rounds of other matches.');
   expect(links[1]!.textContent).toContain('Snake Bite by ann, which hurt 2 opponents.');
-  expect(links[3]!.textContent).toContain('Red played "Lean A" on Foundry and lost 8 rounds with it.');
+  expect(links[3]!.textContent).toContain('Red played "Lean A" on Foundry and lost 6 of 7 gun rounds with it.');
   expect(screen.getByRole('heading', { level: 2, name: 'All matches' })).toBeTruthy();
 });
 

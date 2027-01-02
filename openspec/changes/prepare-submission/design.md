@@ -85,7 +85,7 @@ Two things a trial on 2 January 2027 showed, before this can be built:
 
 **The links of "Start here" are picked by rule when the demo is made** (#36), so they can't break when the made-up matches change:
 - The round has the biggest swing in win chance of all matches, and the summary is of the same match.
-- The throw did the most damage. It counts only if the player used that ability once in the round and the damage came within 10 seconds, because GRID doesn't say which throw hurt somebody. That limit is a guess.
+- The throw did the most damage. It counts only if the player used that ability once in the round and the damage came within 10 seconds, because GRID doesn't say which throw hurt somebody. That limit is a guess. Abilities whose aim says nothing are left out.
 - The tip is the plan with the most beaten rounds of the team itself. Attack plans come first, because "Lean B" explains itself and "2-3" doesn't. A tip is left out if one of its practice ideas was more common when the plan worked.
 
 Alternative: fixed links in the page. They would break without a word the next time the generator changes.
