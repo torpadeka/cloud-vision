@@ -1,13 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { abilityOf } from '../data/abilities';
-import { loadMap, LoadError } from '../data/load';
-import type { Cast, Landing, Landings, MapFile, Match, Round } from '../data/types';
+import type { Cast, Landing, Landings, Match, Round } from '../data/types';
 import { useClock } from '../replay/clock';
 import { aimOf } from '../replay/events';
 import { estimateOf, landingOf, tellLanding } from '../replay/landing';
 import { timeOf } from '../replay/say';
 import type { Shown } from '../replay/state';
-import type { View } from './scene';
+import { CameraHelp, cameraKey, useScene } from './useScene';
 import './drawer.css';
 
 interface Props {
@@ -18,23 +17,6 @@ interface Props {
   teams: string[];
   shown: Shown;
   landings: Landings | null | undefined;
-}
-
-let lastMap: Promise<MapFile> | undefined;
-let lastName: string;
-
-/** Share one pending request and retain just the last map's data after closing. */
-function mapFor(name: string) {
-  if (lastMap && lastName === name) return lastMap;
-  lastName = name;
-  const request = loadMap(name);
-  function forget() {
-    if (lastMap === request) lastMap = undefined;
-  }
-  // A missing or incomplete map can be rebuilt while the replay is open.
-  void request.then((map) => { if (!map.check.use3d) forget(); }, forget);
-  lastMap = request;
-  return request;
 }
 
 export function ThrowDrawer(props: Props) {
@@ -81,47 +63,12 @@ function Scene({ match, mapFile, cast, teams, round, shown, landing }: Props & {
   const estimate = useMemo(() => estimateOf(cast, landing), [cast, landing]);
   const isFirst = match.players.find((p) => p.id === cast.player)?.team === firstTeam;
   const time = useClock((state) => state.time);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [view, setView] = useState<View | null>(null);
-  const [problem, setProblem] = useState('');
   const [eyes, setEyes] = useState(false);
   const aim = aimOf(cast);
-
-  useEffect(() => {
-    let closed = false;
-    let scene: View | undefined;
-    const element = canvas.current!;
-    function fail(message: string) {
-      if (closed) return;
-      element.removeEventListener('webglcontextlost', lost);
-      scene?.dispose();
-      scene = undefined;
-      setView(null);
-      setProblem(message);
-    }
-    function lost() {
-      fail('The browser lost its 3D connection.');
-    }
-    async function open() {
-      const map = await mapFor(mapFile);
-      if (closed) return;
-      if (!map.check.use3d) return fail(map.check.why2d || 'This map has too little measured floor.');
-      const { start } = await import('./scene');
-      if (closed) return;
-      scene = start(element, map, round, firstTeam);
-      element.addEventListener('webglcontextlost', lost);
-      setView(scene);
-    }
-    void open().catch((error) => {
-      if (error instanceof LoadError) fail(error.failure === 'missing' ? 'This map has no 3D shape.' : 'The map file could not be read.');
-      else fail('The browser could not start the 3D view. Check WebGL 2 support.');
-    });
-    return () => {
-      closed = true;
-      element.removeEventListener('webglcontextlost', lost);
-      scene?.dispose();
-    };
-  }, [mapFile, round, firstTeam]);
+  const { canvas, view, problem } = useScene(mapFile, async () => {
+    const { start } = await import('./scene');
+    return (element, map) => start(element, map, round, firstTeam);
+  }, [round, firstTeam]);
 
   useLayoutEffect(() => setEyes(false), [cast]);
   useLayoutEffect(() => view?.update(cast, shown, time), [view, cast, shown, time]);
@@ -137,12 +84,7 @@ function Scene({ match, mapFile, cast, teams, round, shown, landing }: Props & {
     <>
       <div className="throw-map">
         <canvas ref={canvas} tabIndex={0} aria-label="3D map of the throw" aria-describedby="camera-help"
-          onKeyDown={(event) => {
-            if (!view || event.ctrlKey || event.metaKey || event.altKey) return;
-            if (event.key === '0') camera(false);
-            else if (!view.key(event.key, event.shiftKey)) return;
-            event.preventDefault();
-          }}
+          onKeyDown={(event) => cameraKey(event, view, () => camera(false))}
         />
         {!view && <p role="status">Opening 3D…</p>}
         {view && !eyes && aim && Math.hypot(...aim) > 0 && <p className="aim-key">aim, not the flight path</p>}
@@ -158,10 +100,7 @@ function Scene({ match, mapFile, cast, teams, round, shown, landing }: Props & {
           </div>
           <p>Pale floor is estimated. Wall heights are illustrative.</p>
           {eyes && <p>Eye height and field of view are approximate.</p>}
-          <details id="camera-help">
-            <summary>Camera controls</summary>
-            <p>Drag or use arrows to orbit. Right-drag, use two fingers or hold Shift with arrows to move. Scroll, pinch or use + and − to zoom. Press 0 to reset.</p>
-          </details>
+          <CameraHelp id="camera-help" />
         </>
       )}
     </>
