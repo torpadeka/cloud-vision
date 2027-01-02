@@ -42,6 +42,7 @@ That test measured the distance to walls on Riot's minimap. We use our own outli
 
 - *Whose stance is saved.* A group is every throw within the limits of one throw, and that one is saved. The stance on the page is another throw, the one closest to all others. In 60 sets of a team and a map, 393 of 1,424 lineups have a throw outside the limits around it, so those would have been confirmed only in part.
 - *Several that fit.* The nearest one counts, with distance and aim each measured against its limit.
+- *A landing from a lineup close by*, or from another choice of games, can cover only some throws of a lineup. The page then counts them, and the lineup can get its own.
 - *Only the server compares throws with them*, so the limits stay in one language. The page gets the label.
 - *The map file counts, not the map's name.* A rebuilt map has other walls, so its older version keeps its own.
 - *Not for abilities placed on a map screen.* Their stance says nothing about where they land.

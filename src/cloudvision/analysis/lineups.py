@@ -98,7 +98,7 @@ def _ability(key: tuple[str, str, str, str], throws: list[Throw], place: Place |
     """One ability of one player on one side: its repeated spots, and how much of its use they explain."""
     side, player, agent, ability = key
     groups = group(throws, limits_of(ability))
-    entries = nearest([seed for seed, _ in groups], [c for c in confirmed if c.ability == ability], limits_of(ability))
+    known = [c for c in confirmed if c.ability == ability]
     used = list(dict.fromkeys(t.round for t in throws))
     repeated = {t.round for _, found in groups for t in found}
     return {
@@ -106,14 +106,23 @@ def _ability(key: tuple[str, str, str, str], throws: list[Throw], place: Place |
         "used": used,
         "repeated": [r for r in used if r in repeated],
         "label": label(len(repeated), len(used), len(groups)),
-        "spots": [describe(found, place) | _confirmed(seed, entry) for (seed, found), entry in zip(groups, entries, strict=True)],
+        "spots": [describe(found, place) | _confirmed(seed, found, known, limits_of(ability)) for seed, found in groups],
     }
 
 
-def _confirmed(seed: Throw, entry: Saved | None) -> dict:
-    """A landing is saved for the seed's stance, because the stance that is shown may not be close to every throw of the lineup."""
-    stance = entry or seed
-    return {"stance": {"pos": list(stance.pos), "view": list(stance.view)}, "confirmed": entry.shown() if entry else None}
+def _confirmed(seed: Throw, throws: list[Throw], entries: Sequence[Saved], limits: tuple[float, float]) -> dict:
+    """A landing is saved for the seed's stance, because the stance that is shown may not be close to every throw of the lineup.
+
+    An entry saved for a lineup nearby, or for other games, can cover only some of the throws, so those are counted.
+    """
+    [entry] = nearest([seed], entries, limits)
+    return {"stance": _stance(seed), "confirmed": entry and entry.shown() | {
+        "stance": _stance(entry), "covers": sum(one is not None for one in nearest(throws, [entry], limits)),
+    }}
+
+
+def _stance(one: Stance) -> dict:
+    return {"pos": list(one.pos), "view": list(one.view)}
 
 
 def _order(ability: dict) -> tuple:

@@ -78,6 +78,14 @@ class Confirmed:
         except Unreadable:
             return []
 
+    def problem(self) -> str | None:
+        """Why no entry shows, if the file is there but can't be read. In a sentence for the page."""
+        try:
+            self._read()
+        except Unreadable as error:
+            return str(error)
+        return None
+
     def save(self, landing: Landing) -> str:
         """Replaces the entry for the same map, ability and stance, so saving twice changes nothing."""
         key = hashlib.sha256(orjson.dumps([landing.map, landing.ability, landing.pos, landing.view])).hexdigest()[:16]
@@ -100,7 +108,7 @@ class Confirmed:
         except FileNotFoundError:
             return []
         except (OSError, ValueError) as error:
-            raise Unreadable(f"Your confirmed landings could not be read, so nothing was changed. The file is {self.path}.") from error
+            raise Unreadable(f"Your confirmed landings could not be read. Nothing in the file was changed. It is {self.path}.") from error
 
     def _write(self, landings: list[Saved]) -> None:
         write_json(self.path, {"format": 1, "landings": [one.model_dump(mode="json") for one in landings]})

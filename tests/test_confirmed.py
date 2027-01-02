@@ -120,7 +120,7 @@ def test_saved_changed_and_removed(settings, server):
         else:
             hurt = [{"player": "b3", "amount": 45}, {"player": "b2", "amount": 20}] if (game, n, player) == ("demo-1-1", 1, "a1") else []
             assert known == shown | {"hurt": hurt}
-    assert spot_of(server, "a1")["confirmed"] == shown
+    assert spot_of(server, "a1")["confirmed"] == shown | {"stance": {"pos": sent["pos"], "view": sent["view"]}, "covers": 4}
     assert spot_of(server, "a1")["stance"] == {"pos": sent["pos"], "view": sent["view"]}
     assert spot_of(server, "a2")["confirmed"] is None
 
@@ -169,6 +169,7 @@ def test_a_damaged_file_is_never_written_over(settings, server, content):
         assert refused.status_code == 500 and str(path) in refused.json()["problem"]
     assert path.read_bytes() == content
     assert read_labels(server) == before, "the app still opens"
+    assert str(path) in server.get(LINEUPS).json()["confirmedProblem"]
 
 
 def test_the_public_demo_holds_none_and_cannot_be_given_one(settings, server):
@@ -257,9 +258,22 @@ def test_every_throw_of_a_lineup_is_confirmed_even_if_the_shown_stance_is_not_cl
     assert spot["confirmed"]["id"] == "one"
 
 
-def test_a_spot_shows_the_stance_of_the_entry_that_covers_it():
-    matches = [row_of_throws(1, 0, 0), row_of_throws(2, 0)]
-    [spot] = lineups.find(matches, "red", None, [entry(50)])["abilities"][0]["spots"]
-    assert spot["stance"]["pos"] == [50.0, 0.0, 0.0] and spot["confirmed"]["id"] == "one"
-    [spot] = lineups.find(matches, "red", None, [entry(101)])["abilities"][0]["spots"]
-    assert spot["stance"]["pos"] == [0.0, 0.0, 0.0] and spot["confirmed"] is None
+def test_an_entry_of_a_lineup_close_by_counts_what_it_covers_and_does_not_stop_this_one_from_having_its_own():
+    matches = [row_of_throws(1, 90, 150, 180), row_of_throws(2, 90, 160)]
+    def spot(*confirmed):
+        return lineups.find(matches, "red", None, confirmed)["abilities"][0]["spots"][0]
+
+    near = spot(entry(0))
+    assert near["stance"]["pos"] == [90.0, 0.0, 0.0]
+    assert near["confirmed"]["stance"]["pos"] == [0.0, 0.0, 0.0] and near["confirmed"]["covers"] == 2
+    own = spot(entry(0), entry(90, key="own"))["confirmed"]
+    assert (own["id"], own["covers"]) == ("own", 5)
+    assert spot(entry(-11))["confirmed"] is None
+
+
+def test_someone_who_comes_back_counts_for_the_area_they_came_back_to():
+    casts = [{"id": f"c{i}", "t": t, "player": "r1", "ability": "snake-bite", "pos": [0.0, 0.0, 0.0], "view": aim(0)} for i, t in ((1, 5.0), (2, 6.0))]
+    damage = [{"t": t, "from": "r1", "to": to, "with": "snake-bite", "amount": a, "pos": [x, 0]} for t, to, a, x in ((7, "b1", 10, 1000), (9, "b2", 20, 2100), (11, "b3", 30, 1200))]
+    known = landings.of_round({"casts": casts, "damage": damage}, [entry()])
+    hurt = {i: [v["player"] for v in k["hurt"]] for i, k in known.items()}
+    assert sorted(hurt.values()) == [["b1", "b3"], ["b2"]]

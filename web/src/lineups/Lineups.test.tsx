@@ -283,7 +283,7 @@ describe('early signs', () => {
 });
 
 describe('where it lands', () => {
-  const SAVED = { label: 'confirmed' as const, id: 'l1', at: [2000, 3000] as [number, number], note: 'Lands behind the box.', date: '2026-12-30' };
+  const SAVED = { label: 'confirmed' as const, id: 'l1', at: [2000, 3000] as [number, number], note: 'Lands behind the box.', date: '2026-12-30', stance: { pos: [900, 950, 10] as [number, number, number], view: [0, 1, 0] as [number, number, number] }, covers: 3 };
   const FAR = { pos: [2000, 3000, 0] as [number, number, number] };
 
   /** A server that keeps what is saved for the first spot, like the real one. */
@@ -301,7 +301,7 @@ describe('where it lands', () => {
         const body = JSON.parse(options.body as string);
         sent.push(body);
         if (refuse) return refused();
-        saved = { label: 'confirmed', id: 'l1', at: body.at, note: body.note, date: body.date };
+        saved = { label: 'confirmed', id: 'l1', at: body.at, note: body.note, date: body.date, stance: { pos: body.pos, view: body.view }, covers: 3 };
         return { id: 'l1' };
       },
       'DELETE api/confirmed-landings/l1': () => {
@@ -367,6 +367,72 @@ describe('where it lands', () => {
     await act(async () => void fireEvent.click(save()));
     expect(sent).toMatchObject([{ at: [2000, 3000], note: '', date: '2026-12-30' }]);
     expect(part().getByText('Confirmed.').parentElement?.textContent).toBe('Confirmed. Marked by hand on 30 Dec 2026.');
+  });
+
+  it('can have its own landing where one of a lineup close by covers only some throws', async () => {
+    const near = { ...SAVED, stance: { pos: [800, 950, 10] as [number, number, number], view: [0, 1, 0] as [number, number, number] }, covers: 2 };
+    const { files, sent } = server({ confirmed: near });
+    await open(files);
+    await board();
+    expect(part().getByText('It was saved for a lineup close to this one and covers 2 of the 3 throws here.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^1 B Site.*landing partly confirmed/ })).toBeTruthy();
+    await press('Change');
+    await act(async () => void fireEvent.click(save()));
+    expect(sent.at(-1), 'a change stays with the other lineup').toMatchObject({ pos: [800, 950, 10], at: [2000, 3000] });
+    cleanup();
+    await open(server({ confirmed: near }).files);
+    await board();
+    await press('Mark for this lineup');
+    expect([note().value, save().disabled]).toEqual(['', true]);
+    expect(markOn(await board())).toBeNull();
+  });
+
+  it('saves a landing of its own for the stance of this lineup', async () => {
+    const { files, sent } = server({ confirmed: { ...SAVED, stance: { pos: [800, 950, 10], view: [0, 1, 0] }, covers: 2 } });
+    await open(files);
+    const map = await board();
+    await press('Mark for this lineup');
+    clickOn(map, [300, 200]);
+    await act(async () => void fireEvent.click(save()));
+    expect(sent).toMatchObject([{ pos: [900, 950, 10] }]);
+    expect(part().queryByText(/covers/)).toBeNull();
+  });
+
+  it('takes no changes while it is being saved', async () => {
+    const { files } = server();
+    let answer = (_: unknown) => {};
+    await open({ ...files, 'PUT api/confirmed-landings': () => new Promise((done) => (answer = done)) });
+    const map = await board();
+    await press('Mark where it landed');
+    clickOn(map, [300, 200]);
+    const before = place(markOn(map)!);
+    await act(async () => void fireEvent.click(save()));
+    clickOn(map, [400, 300]);
+    expect(place(markOn(map)!)).toEqual(before);
+    expect([note().disabled, date().disabled]).toEqual([true, true]);
+    await act(async () => answer(new Response('{"problem":"No."}', { status: 500 })));
+    expect(note().disabled).toBe(false);
+  });
+
+  it('keeps the map on screen after saving when a game could not be read', async () => {
+    const { files } = server();
+    const asked = await open({
+      ...files,
+      'data/catalog.json': catalog(played(3, {}, { ready: false }), played(2), played(1)),
+      'POST api/games/s3-1/import': { state: 'failed', progress: 0, problem: 'It is damaged.' },
+    });
+    await board();
+    await press('Mark where it landed');
+    clickOn(await board(), [300, 200]);
+    await act(async () => void fireEvent.click(save()));
+    expect(part().getByText('Confirmed.')).toBeTruthy();
+    expect(asked.filter((path) => path.includes('import')), 'the import is not tried again').toHaveLength(1);
+  });
+
+  it('says when the saved landings cannot be read', async () => {
+    await open({ ...FILES, 'data/lineups/1_s1-1_s2-1.json': lineups(['s1-1', 's2-1'], { confirmedProblem: 'The file is damaged.' }) });
+    await board();
+    expect(screen.getByRole('alert').textContent).toBe('The file is damaged.');
   });
 
   it('is removed only after asking once more, and the old label comes back', async () => {

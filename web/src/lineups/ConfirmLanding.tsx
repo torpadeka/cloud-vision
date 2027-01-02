@@ -1,16 +1,21 @@
 import { type Dispatch, type FormEvent, type SetStateAction, useState } from 'react';
 import { abilityOf } from '../data/abilities';
 import { removeLanding, saveLanding } from '../data/load';
-import type { Lineups, LineupSpot, Spot } from '../data/types';
+import { count } from '../data/words';
+import type { Lineups, LineupSpot, Spot, Stance } from '../data/types';
 import { tellLanding } from '../replay/landing';
 
 /** A landing that is being marked. The map and the form share it. */
 export interface Draft {
   /** Which spot it is for, so it is dropped with that spot. */
   key: string;
+  /** What it will be saved for: this spot, or what the landing that is changed was saved for. */
+  stance: Stance;
   at: Spot | null;
   note: string;
   date: string;
+  /** What was entered is on its way, so it can't be changed. */
+  sending?: boolean;
   /** Set once it was saved: the counts of that moment. The form stays until newer ones are there. */
   sentFrom?: Lineups;
 }
@@ -40,15 +45,16 @@ interface Props {
 export function ConfirmLanding({ id, spot, ability, mapFile, canChange, draft, setDraft, lineups, onStart, onChanged }: Props) {
   const { landing } = abilityOf(ability);
   const { label, why } = tellLanding(spot.confirmed ?? { label: landing });
-  const start = () => {
-    const { at = null, note = '', date = today() } = spot.confirmed ?? {};
-    setDraft({ key: id, at, note, date });
+  const partly = spot.confirmed && spot.confirmed.covers < spot.throws.length;
+  const start = (from: LineupSpot['confirmed']) => {
+    setDraft({ key: id, stance: from?.stance ?? spot.stance, at: from?.at ?? null, note: from?.note ?? '', date: from?.date ?? today() });
     onStart();
   };
   return (
     <div className="lands" role="group" aria-label="Where it lands">
       <h3>Where it lands</h3>
       <p><b>{label}.</b> {why}</p>
+      {partly && <p>It was saved for a lineup close to this one and covers {spot.confirmed!.covers} of the {count(spot.throws.length, 'throw')} here.</p>}
       {/* A map screen places it, so where the player stood says nothing about the landing. */}
       {canChange && landing !== 'not_possible' && (
         draft ? (
@@ -57,7 +63,7 @@ export function ConfirmLanding({ id, spot, ability, mapFile, canChange, draft, s
             change={(part) => setDraft((now) => (now?.key === id ? { ...now, ...part } : now))}
             onCancel={() => setDraft(null)}
             onSave={async (at) => {
-              const problem = await saveLanding({ map: mapFile, ability, pos: spot.stance.pos, view: spot.stance.view, at, note: draft.note.trim(), date: draft.date });
+              const problem = await saveLanding({ map: mapFile, ability, ...draft.stance, at, note: draft.note.trim(), date: draft.date });
               if (!problem) {
                 setDraft((now) => (now?.key === id ? { ...now, sentFrom: lineups } : now));
                 onChanged();
@@ -67,12 +73,13 @@ export function ConfirmLanding({ id, spot, ability, mapFile, canChange, draft, s
           />
         ) : spot.confirmed ? (
           <div className="lands-buttons">
-            <button type="button" onClick={start}>Change</button>
+            {partly && <button type="button" onClick={() => start(null)}>Mark for this lineup</button>}
+            <button type="button" onClick={() => start(spot.confirmed)}>Change</button>
             <RemoveLanding key={spot.confirmed.id} id={spot.confirmed.id} onRemoved={onChanged} />
           </div>
         ) : (
           <div className="lands-buttons">
-            <button type="button" onClick={start}>Mark where it landed</button>
+            <button type="button" onClick={() => start(null)}>Mark where it landed</button>
           </div>
         )
       )}
@@ -81,28 +88,28 @@ export function ConfirmLanding({ id, spot, ability, mapFile, canChange, draft, s
 }
 
 function MarkForm({ draft, change, onCancel, onSave }: { draft: Draft; change: (part: Partial<Draft>) => void; onCancel: () => void; onSave: (at: Spot) => Promise<string | null> }) {
-  const [sending, setSending] = useState(false);
+  const { sending } = draft;
   const [problem, setProblem] = useState<string | null>(null);
   async function save(e: FormEvent) {
     e.preventDefault();
     if (!draft.at || !draft.date || sending) return;
-    setSending(true);
+    change({ sending: true });
     setProblem(null);
     const refused = await onSave(draft.at);
     if (!refused) return;
     setProblem(refused);
-    setSending(false);
+    change({ sending: false });
   }
   return (
     <form onSubmit={save}>
       <p className="hint">Copy the lineup in a custom game, then click the map where it landed.</p>
       <label>
         Note
-        <input value={draft.note} maxLength={200} onChange={(e) => change({ note: e.target.value })} />
+        <input disabled={sending} value={draft.note} maxLength={200} onChange={(e) => change({ note: e.target.value })} />
       </label>
       <label>
         Date
-        <input type="date" required value={draft.date} onChange={(e) => change({ date: e.target.value })} />
+        <input type="date" required disabled={sending} value={draft.date} onChange={(e) => change({ date: e.target.value })} />
       </label>
       {problem && <p role="alert">{problem}</p>}
       <div className="lands-buttons">

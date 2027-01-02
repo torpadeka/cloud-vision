@@ -406,6 +406,8 @@ export interface Lineups {
   abilities: RepeatedAbility[];
   /** Plans in gun rounds only. `why` and `sites` are as in `TeamPlans`. */
   plans: { why: string | null; sites: string[]; groups: PlanWithSigns[] };
+  /** Why no confirmed landing shows, if the saved file can't be read. */
+  confirmedProblem?: string | null;
 }
 
 export type PlanWithSigns = Omit<PlanGroup, 'plans'> & { plans: (PlanGroup['plans'][number] & { /** Three at most. */ signs: EarlySign[] })[] };
@@ -526,6 +528,11 @@ export interface RepeatedAbility {
 }
 
 /** A lineup: the same ability from the same place with the same aim. */
+export interface Stance {
+  pos: Vec3;
+  view: Vec3;
+}
+
 export interface LineupSpot {
   /** Where the player stood. Never where the ability landed. */
   pos: Vec3;
@@ -539,8 +546,9 @@ export interface LineupSpot {
   rough: boolean;
   throws: { round: string; t: number }[];
   /** What a landing of this spot is saved for. It is not always `pos` and `view`. */
-  stance: { pos: Vec3; view: Vec3 };
-  confirmed: ConfirmedLanding | null;
+  stance: Stance;
+  /** `stance` is what it was saved for, which can be a lineup nearby. Then it may cover only some of the throws. */
+  confirmed: (ConfirmedLanding & { stance: Stance; covers: number }) | null;
 }
 
 /** Who started a round with an Operator, and what came of it. See src/cloudvision/analysis/operator.py. */

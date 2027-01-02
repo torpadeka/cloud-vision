@@ -98,7 +98,7 @@ def _hurt(rnd: dict) -> tuple[dict[str, list[int]], dict[str, list[dict]], set[t
         own = [c for c in rnd["casts"] if (c["player"], c["ability"]) == _source(hits[0])]
         again = [c for c in own if c["id"] in areas and hits[0]["t"] - c["t"] <= LIMITS[c["ability"]] and math.dist(areas[c["id"]], hits[0]["pos"]) <= APART]
         if again:  # somebody came back into the same one
-            hurt[max(again, key=lambda c: c["t"])["id"]] += hits
+            hurt[min(again, key=lambda c: (math.dist(areas[c["id"]], hits[0]["pos"]), -c["t"]))["id"]] += hits
         elif cast := _thrown([c for c in own if c["id"] not in areas], hits[0]):
             first = [hit["pos"] for hit in hits if hit["t"] - hits[0]["t"] <= FIRST_HITS]
             areas[cast["id"]] = [round(median(axis)) for axis in zip(*first, strict=True)]

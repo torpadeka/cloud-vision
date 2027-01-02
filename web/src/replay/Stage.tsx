@@ -93,7 +93,6 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, landin
       <MapBack flat={flat} view={view} />
       <svg className="marks" width={size.width} height={size.height}>
         {about && estimate && <LandingMark estimate={estimate} label={about.landing.label} team={team!} view={view} />}
-        {exact && <ConfirmedMark at={exact} team={team!} view={view} />}
         {onTop.map(used)}
         {order.filter((p) => p.died !== null).map(mark)}
         {shown.spike?.pos && <Spike state={shown.spike.state} at={view.at(shown.spike.pos)} />}
@@ -101,6 +100,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, landin
           <Shot key={`${k.t} ${k.victim}`} kill={k} view={view} team={shape(match.players.find((p) => p.id === k.killer)?.team ?? '')} />
         ))}
         {order.filter((p) => p.died === null).map(mark)}
+        {exact && <ConfirmedMark at={exact} team={team!} view={view} />}
       </svg>
       {card?.pos && about && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={38} clear={estimate ? { at: view.at(estimate.to), radius: estimate.radius * view.scale } : exact ? { at: view.at(exact), radius: MARKED } : undefined} tall={!!exact} {...about} />}
       {!card && label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}

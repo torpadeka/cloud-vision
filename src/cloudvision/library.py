@@ -206,7 +206,8 @@ class Library:
             return None
         matches, map_file, game_map = several
         found = lineups.find(matches, team, game_map.place if game_map else None, self._confirmed(map_file))
-        return found | {"plans": signs.of_team(found, matches, map_file, game_map)}
+        problem = self.confirmed.problem() if self._with_confirmed else None
+        return found | {"plans": signs.of_team(found, matches, map_file, game_map), "confirmedProblem": problem}
 
     def playbook(self, team: str, map_ids: Iterable[str]) -> dict | None:
         """What this team did over several imported matches, for the scouting report. None in the same cases as `lineups`."""

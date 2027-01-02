@@ -45,7 +45,7 @@ function Opened({ series, game, query, catalog, canImport, onImported }: Omit<Pr
   const all = useMemo(() => gamesOf(catalog, team.id, game.mapFile, canImport), [catalog, team.id, game.mapFile, canImport]);
   const usual = useMemo(() => usualGames(all, game.id), [all, game.id]);
   const chosen = all.filter((played) => (asked.games ?? usual).includes(played.game.id));
-  const { state, last, tryAgain } = useLineups(team.id, chosen, canImport, onImported);
+  const { state, last, tryAgain, recount } = useLineups(team.id, chosen, canImport, onImported);
   const enough = chosen.length >= 2;
   // A choice of other games keeps the board on screen, so the map doesn't flash.
   const shown = state.step === 'ready' ? state : state.step === 'counting' ? last : null;
@@ -91,7 +91,7 @@ function Opened({ series, game, query, catalog, canImport, onImported }: Omit<Pr
               <button type="button" className="link" onClick={tryAgain}>Try again</button>
             </p>
           )}
-          <Board lineups={shown.lineups} game={game} madeUp={series.madeUp} all={all} asked={asked} shape={series.teams.indexOf(team) ? 'two' : 'one'} onChange={change} canImport={canImport} reload={tryAgain} />
+          <Board lineups={shown.lineups} game={game} madeUp={series.madeUp} all={all} asked={asked} shape={series.teams.indexOf(team) ? 'two' : 'one'} onChange={change} canImport={canImport} reload={recount} />
         </div>
       )}
     </div>
@@ -221,7 +221,7 @@ function Board({ lineups, game, madeUp, all, asked, shape, onChange, canImport, 
         </div>
 
         {flat ? <LineupMap map={game.map} flat={flat} ability={open} chosen={number} shape={shape} onChoose={(spot) => onChange({ open: open && keyOf(open), spot })}
-          marking={marking && { at: marking.at, onMark: (at) => setDraft((now) => now && { ...now, at }) }} /> : <p role="status">Opening the map…</p>}
+          marking={marking && { at: marking.at, onMark: (at) => setDraft((now) => now && !now.sending ? { ...now, at } : now) }} /> : <p role="status">Opening the map…</p>}
 
         <div className="lineup-panel">
           {open && <Spots key={`${side} ${keyOf(open)}`} ability={open} player={nameOf(open.player)} number={number} rounds={lineups.rounds[side]} all={all} team={lineups.team} onChoose={(spot) => onChange({ open: keyOf(open), spot })}
@@ -230,6 +230,7 @@ function Board({ lineups, game, madeUp, all, asked, shape, onChange, canImport, 
       </div>
 
       <div className="lineup-notes">
+        {lineups.confirmedProblem && <p role="alert">{lineups.confirmedProblem}</p>}
         <p className="hint">
           A mark is where the player stood, and a dashed line shows where they aimed. The data doesn't record where anything landed, and a landing is only shown if somebody marked it in a custom game.
           {!lineups.hasPlaces && ' Places have no names until the map is built.'}
@@ -320,7 +321,7 @@ function Spots({ ability, player, number, rounds, all, team, onChoose, lands }: 
         {ability.spots.map((s, i) => (
           <button key={i} type="button" aria-pressed={s === spot} onClick={() => onChoose(i + 1)}>
             <i>{i + 1}</i> <b>{placeOf(s)}</b> <b>{s.rounds} of {rounds.length}</b>{' '}
-            <small>{whenOf(s.t)}{s.rough && ', rough position'}{s.confirmed && ', landing confirmed'}</small>
+            <small>{whenOf(s.t)}{s.rough && ', rough position'}{s.confirmed && (s.confirmed.covers < s.throws.length ? ', landing partly confirmed' : ', landing confirmed')}</small>
           </button>
         ))}
       </div>

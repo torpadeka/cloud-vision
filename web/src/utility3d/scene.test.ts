@@ -59,6 +59,7 @@ it("puts a pin on the floor nearest the thrower's height, and hides it in the th
   expect(view.land(picked, null, true, [25, 75]), 'two floors there').toBe(true);
   // Up is y in the picture.
   expect(drawn.pins[0]?.position.y).toBeCloseTo(288);
+  expect(view.land(picked, null, true, [900, 900]), 'no floor is known there').toBe(true);
   view.setEyes(true);
   expect(drawn.pins).toHaveLength(0);
   view.setEyes(false);

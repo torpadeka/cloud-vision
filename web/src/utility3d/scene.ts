@@ -43,12 +43,13 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
   /** The middle of an estimated area, so the first view shows it together with the thrower. */
   let area: THREE.Vector3 | null = null;
   let landed = false;
-  // A confirmed landing is a point: a ring and a dot on the floor, and a post that is seen over walls.
+  // A confirmed landing is a point: a ring and a dot on the floor, and a post with a head, large enough to find from across the map.
   const pin = new THREE.Group();
   const paint = new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
-  const flat = [new THREE.RingGeometry(32, 40, 40), new THREE.CircleGeometry(10, 20)].map((shape) => new THREE.Mesh(shape.rotateX(-Math.PI / 2), paint));
-  const post = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 200, 8).translate(0, 100, 0), paint);
-  pin.add(...flat, post);
+  const flat = [new THREE.RingGeometry(75, 95, 40), new THREE.CircleGeometry(24, 20)].map((shape) => new THREE.Mesh(shape.rotateX(-Math.PI / 2), paint));
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 300, 8).translate(0, 150, 0), paint);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(42).translate(0, 320, 0), paint);
+  pin.add(...flat, post, head);
   for (const part of pin.children) part.renderOrder = 3;
   pin.visible = false;
   let pinned = false;
@@ -146,8 +147,8 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
       if (Math.hypot(exact[0] - cast.pos![0], exact[1] - cast.pos![1]) > 500) area = pin.position.clone();
     }
     setEyes(eyes);
-    // It was marked on a flat map, which can't say on which of two floors.
-    return !!exact && floor(exact, -1e9) !== floor(exact, 1e9);
+    // It was marked on a flat map, which can't say on which of two floors. Where no floor is known, it is a guess too.
+    return !!exact && (floor(exact) === undefined || floor(exact, -1e9) !== floor(exact, 1e9));
   }
 
   function update(cast: Cast, shown: Shown, time: number) {
