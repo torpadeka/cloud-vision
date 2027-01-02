@@ -58,7 +58,7 @@ def test_signs_stand_next_to_the_plans_of_the_same_games():
         made = rounds_of(*[(ALL_A, TWO_THREE, {"red": buy}) for buy in rounds])
         made |= {"id": f"g{n}-1", "date": f"2026-01-0{n}"}
         made["players"] = [p | {"name": p["id"], "agent": "viper"} for p in made["players"]]
-        cast = {"t": 1.0, "player": "r0", "ability": "poison-cloud", "slot": "GRENADE", "pos": [0.0, 0.0, 0.0], "view": [1.0, 0.0, 0.0], "precision": "good"}
+        cast = {"id": "c1", "t": 1.0, "player": "r0", "ability": "poison-cloud", "slot": "GRENADE", "pos": [0.0, 0.0, 0.0], "view": [1.0, 0.0, 0.0], "precision": "good"}
         for r in made["rounds"]:
             r |= {"id": f"g{n}-1:{r['n']}", "decided": 90.0, "casts": [cast]}
         return made

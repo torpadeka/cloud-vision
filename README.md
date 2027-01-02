@@ -82,7 +82,7 @@ The app also loads Riot's ability icons onto your computer when it starts. They 
 
 ### Open a throw in 3D
 
-Click a utility sign, its event or a throw in the match summary. The replay pauses at that throw. The white ring marks the recorded spot and the dashed line shows the aim. Drag the time bar to move both views. Close the drawer or press Escape to keep watching from there.
+Click a utility sign, its event, a throw in the match summary or a round on the Lineups page. The replay pauses at that throw. The white ring marks the recorded spot and the dashed line shows the aim. Drag the time bar to move both views. Close the drawer or press Escape to keep watching from there.
 
 Drag to orbit, right-drag or drag with two fingers to move, and scroll or pinch to zoom. With keyboard focus on the 3D map, use the arrows to orbit, Shift and arrows to move, + and − to zoom and 0 to reset. **Thrower's view** looks along the recorded direction with an approximate eye height and field of view.
 
@@ -136,7 +136,7 @@ A place is where the player stood. The data records neither where utility landed
 
 **Lineups** in the bar of a match shows the throws a team repeats on that map: who, which ability, from where, when and how often. It counts the open match and the team's five latest others. Choose other games at the top right, and every number changes with them. It needs at least two.
 
-Abilities are sorted by what a coach can do about them: "Prepare for these spots", "Know the common spots" or "They mix it up". Pick one to see its spots on the map and the rounds in which each was used. Click a round to watch the throw, or **Watch N rounds** to open all of them together. The exact rules are in `docs/haven-rules.md`, and they are the same for every team and map.
+Abilities are sorted by what a coach can do about them: "Prepare for these spots", "Know the common spots" or "They mix it up". Pick one to see its spots on the map and the rounds in which each was used. Click a round to open the throw in the replay and in 3D, or **Watch N rounds** to open all of them together. The exact rules are in `docs/haven-rules.md`, and they are the same for every team and map.
 
 **Where it lands** says what is known about the landing of the chosen spot. To find out more, copy the lineup in a custom game, choose **Mark where it landed**, click that place on the map and save it with a note and the date. Every throw within the lineup's limits then shows "Confirmed", in every match, on the flat map and in 3D. You can change or remove it there, or remove it from the card of any throw that it covers. Then the old label is back, unless another one covers the throw too. If a landing was saved for a lineup close by, the page says how many throws it covers here, and you can mark this lineup on its own. Abilities that are placed on a map screen can't be confirmed, because where the player stood says nothing about where they land.
 
