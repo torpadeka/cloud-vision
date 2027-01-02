@@ -341,7 +341,19 @@ export interface CounterBrief {
 export const LANDINGS_FORMAT = 1;
 
 /** What is known about where a throw landed. `hurtNobody` is there for abilities whose damage would have shown it. */
-export type Landing = { label: OwnLanding; hurtNobody?: boolean } | { label: 'estimated_area'; at: Spot; radius: number };
+export type Landing = { label: OwnLanding; hurtNobody?: boolean } | { label: 'estimated_area'; at: Spot; radius: number } | ConfirmedLanding;
+
+/** Where somebody saw it land in a custom game and marked it by hand. */
+export interface ConfirmedLanding {
+  label: 'confirmed';
+  id: string;
+  at: Spot;
+  note: string;
+  /** "2026-01-02". */
+  date: string;
+  /** What this throw did, in the order it hit. Only the labels of a match have it. */
+  hurt?: { player: string; amount: number }[];
+}
 
 /** What is known about where each throw landed, by round and by the throw's ID. */
 export interface Landings {
@@ -394,6 +406,8 @@ export interface Lineups {
   abilities: RepeatedAbility[];
   /** Plans in gun rounds only. `why` and `sites` are as in `TeamPlans`. */
   plans: { why: string | null; sites: string[]; groups: PlanWithSigns[] };
+  /** Why no confirmed landing shows, if the saved file can't be read. */
+  confirmedProblem?: string | null;
 }
 
 export type PlanWithSigns = Omit<PlanGroup, 'plans'> & { plans: (PlanGroup['plans'][number] & { /** Three at most. */ signs: EarlySign[] })[] };
@@ -514,6 +528,11 @@ export interface RepeatedAbility {
 }
 
 /** A lineup: the same ability from the same place with the same aim. */
+export interface Stance {
+  pos: Vec3;
+  view: Vec3;
+}
+
 export interface LineupSpot {
   /** Where the player stood. Never where the ability landed. */
   pos: Vec3;
@@ -526,6 +545,10 @@ export interface LineupSpot {
   /** Every throw was recorded roughly. */
   rough: boolean;
   throws: { round: string; t: number }[];
+  /** What a landing of this spot is saved for. It is not always `pos` and `view`. */
+  stance: Stance;
+  /** `stance` is what it was saved for, which can be a lineup nearby. Then it may cover only some of the throws. */
+  confirmed: (ConfirmedLanding & { stance: Stance; covers: number }) | null;
 }
 
 /** Who started a round with an Operator, and what came of it. See src/cloudvision/analysis/operator.py. */

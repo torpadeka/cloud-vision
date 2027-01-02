@@ -11,7 +11,7 @@ export type LineupsState =
   | { step: 'failed'; problem: string };
 
 /** What the team repeats over these games. Games that were never opened are imported first. */
-export function useLineups(team: string, games: Played[], canImport: boolean, onImported: () => void): { state: LineupsState; /** The last counts of this team, to show until new ones are there. */ last: Ready | null; tryAgain: () => void } {
+export function useLineups(team: string, games: Played[], canImport: boolean, onImported: () => void): { state: LineupsState; /** The last counts of this team, to show until new ones are there. */ last: Ready | null; tryAgain: () => void; /** Count the games on screen again, and show nothing until that is done. */ recount: () => void } {
   const ids = games.map(({ game }) => game.id).sort();
   const key = [team, ...ids].join(' ');
   const [found, setFound] = useState<{ key: string; state: LineupsState } | null>(null);
@@ -67,5 +67,17 @@ export function useLineups(team: string, games: Played[], canImport: boolean, on
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, canImport, attempt]);
 
-  return { state: found?.key === key ? found.state : { step: 'counting' }, last: last?.lineups.team === team ? last : null, tryAgain: () => setAttempt((n) => n + 1) };
+  const recount = () => {
+    if (!last) return setAttempt((n) => n + 1);
+    loadLineups(team, last.lineups.games).then(
+      (lineups) => {
+        const next = { ...last, lineups };
+        setFound((now) => (now?.key === key ? { key, state: next } : now));
+        setLast((now) => (now === last ? next : now));
+      },
+      () => setAttempt((n) => n + 1),
+    );
+  };
+
+  return { state: found?.key === key ? found.state : { step: 'counting' }, last: last?.lineups.team === team ? last : null, tryAgain: () => setAttempt((n) => n + 1), recount };
 }

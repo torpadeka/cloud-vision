@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { abilityOf } from '../data/abilities';
 import { loadMap, LoadError } from '../data/load';
 import type { Cast, Landing, Landings, MapFile, Match, Round } from '../data/types';
+import { RemoveLanding } from '../lineups/ConfirmLanding';
 import { useClock } from '../replay/clock';
 import { aimOf } from '../replay/events';
-import { estimateOf, landingOf, tellLanding } from '../replay/landing';
+import { confirmedAt, estimateOf, landingOf, tellLanding } from '../replay/landing';
 import { timeOf } from '../replay/say';
 import type { Shown } from '../replay/state';
 import type { View } from './scene';
@@ -18,6 +19,8 @@ interface Props {
   teams: string[];
   shown: Shown;
   landings: Landings | null | undefined;
+  /** Called after a confirmed landing was removed. Without it, there is no server and no button. */
+  onRemoved?: () => void;
 }
 
 let lastMap: Promise<MapFile> | undefined;
@@ -38,9 +41,9 @@ function mapFor(name: string) {
 }
 
 export function ThrowDrawer(props: Props) {
-  const { match, round, cast, landings } = props;
+  const { match, round, cast, landings, onRemoved } = props;
   const landing = useMemo(() => landingOf(landings, round, cast), [landings, round, cast]);
-  const { label, why } = tellLanding(landing);
+  const { label, why } = tellLanding(landing, match.players);
   const player = match.players.find((p) => p.id === cast.player);
   const ability = abilityOf(cast.ability);
   const pos = cast.precision === 'none' ? null : cast.pos;
@@ -69,7 +72,8 @@ export function ThrowDrawer(props: Props) {
         {pos && <p>Spot in cm · {pos.map((n) => Math.round(n)).join(', ')}</p>}
         <p>{aim && Math.hypot(...aim) ? `Aim · ${aim.map((n) => n.toFixed(3)).join(', ')}` :
           ability.landing === 'not_possible' ? 'Aim cannot locate this ability.' : 'No aim recorded.'}</p>
-        <p><b>{label}.</b> {why}</p>
+        <p className="landing-words"><b>{label}.</b> {why}</p>
+        {landing.label === 'confirmed' && onRemoved && <RemoveLanding key={landing.id} id={landing.id} label="Remove this landing" onRemoved={onRemoved} />}
         {ability.type === 'flash' && <p>GRID does not record who was flashed.</p>}
       </div>
     </aside>
@@ -79,6 +83,8 @@ export function ThrowDrawer(props: Props) {
 function Scene({ match, mapFile, cast, teams, round, shown, landing }: Props & { landing: Landing }) {
   const firstTeam = teams[0];
   const estimate = useMemo(() => estimateOf(cast, landing), [cast, landing]);
+  const exact = confirmedAt(landing);
+  const [guessed, setGuessed] = useState(false);
   const isFirst = match.players.find((p) => p.id === cast.player)?.team === firstTeam;
   const time = useClock((state) => state.time);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -125,7 +131,7 @@ function Scene({ match, mapFile, cast, teams, round, shown, landing }: Props & {
 
   useLayoutEffect(() => setEyes(false), [cast]);
   useLayoutEffect(() => view?.update(cast, shown, time), [view, cast, shown, time]);
-  useLayoutEffect(() => view?.land(cast, estimate, isFirst), [view, cast, estimate, isFirst]);
+  useLayoutEffect(() => setGuessed(!!view?.land(cast, estimate, isFirst, exact)), [view, cast, estimate, isFirst, exact]);
   function camera(firstPerson: boolean) {
     view?.setEyes(firstPerson);
     setEyes(firstPerson);
@@ -146,7 +152,7 @@ function Scene({ match, mapFile, cast, teams, round, shown, landing }: Props & {
         />
         {!view && <p role="status">Opening 3D…</p>}
         {view && !eyes && aim && Math.hypot(...aim) > 0 && <p className="aim-key">aim, not the flight path</p>}
-        {view && !eyes && estimate && <p className={`landing-key ${isFirst ? 'one' : 'two'}`}>{tellLanding(landing).label}</p>}
+        {view && !eyes && (estimate || exact) && <p className={`landing-key ${isFirst ? 'one' : 'two'}${exact ? ' exact' : ''}`}>{tellLanding(landing).label}</p>}
         {eyes && <span className="crosshair" aria-hidden="true">+</span>}
       </div>
       {view && (
@@ -157,6 +163,7 @@ function Scene({ match, mapFile, cast, teams, round, shown, landing }: Props & {
             <button type="button" onClick={() => camera(false)}>Reset camera</button>
           </div>
           <p>Pale floor is estimated. Wall heights are illustrative.</p>
+          {guessed && <p>The mark is from the flat map, so its height is a guess here.</p>}
           {eyes && <p>Eye height and field of view are approximate.</p>}
           <details id="camera-help">
             <summary>Camera controls</summary>

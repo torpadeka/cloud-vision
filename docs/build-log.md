@@ -461,3 +461,20 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - A second agent read the code and ran it over all real matches. It found damage credited to a shock bolt 0.02 seconds after it was thrown, and one area halfway between two victims 67 m apart. Both are fixed and covered by tests.
 - A teammate's review found that a second throw at the same spot could say that it hurt nobody, because its damage was taken for somebody coming back into the first one, even long after that one was over. That was wrong for 54 throws in all real matches, and is fixed. Now all 24,623 areas there have a victim inside.
 - Nanoswarm keeps the prototype's 90 seconds, which loses 1.8% of the certain throws. They stay "not known yet".
+
+## 2 January 2027: confirm a landing by hand (issue #25)
+
+**Tools:** Claude Code (Claude Opus 5.6, with Claude Sonnet for the first version of the code).
+
+**Built**
+- On the Lineups page, somebody who copied a lineup in a custom game marks where it landed, with a note and a date. Every throw within the lineup's limits then shows it, in every match, on the flat map and in 3D. It can be changed and removed.
+- The landings are saved outside the project. The demo leaves them out, and both checks before publishing refuse them.
+
+**What the agent's own checks found**
+- The stance that the page shows misses at least one throw of its own lineup in 393 of 1,424 real lineups. So a landing is saved for the throw that the lineup was grouped around.
+- For 128 real lineups, a second count with other code agreed on every throw: 1,922 confirmed, 1,224 of them by other players. After removing each landing, every label was the same as before.
+- In the browser, the first pin in 3D was too small to find. It is larger now.
+- A second agent read the code. A lineup close to a confirmed one said "confirmed" although some of its throws weren't, and couldn't get a landing of its own. Now the page says how many throws are covered, and it can. Damage of somebody who came back could also be listed at the wrong one of two mollies.
+
+**Still open**
+- Nobody has confirmed a real landing in a custom game yet. The task asks for two, starting with Viper's smokes from C Link and C Lobby.

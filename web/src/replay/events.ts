@@ -46,5 +46,5 @@ export function describeCast(cast: Cast, match: Match, landing: Landing): { titl
   const who = player ? `${player.name}, ${agentName(player.agent)}. ` : '';
   const used = abilityOf(cast.ability).landing === 'not_possible' ? 'used' : 'thrown';
   const rough = cast.precision === 'rough' ? ' (rough position)' : '';
-  return { title: abilityOf(cast.ability).name, state: `${who}${typeName(cast)}, ${used} from here${rough}`, landing: tellLanding(landing) };
+  return { title: abilityOf(cast.ability).name, state: `${who}${typeName(cast)}, ${used} from here${rough}`, landing: tellLanding(landing, match.players) };
 }

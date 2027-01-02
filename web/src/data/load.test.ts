@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { mapFile, places, serve } from '../testing';
-import { loadMap, loadPlaces } from './load';
+import { loadMap, loadPlaces, removeLanding, saveLanding } from './load';
 
 const MAP = 'data/maps/foundry.json';
 const NAMES = 'data/places/foundry.json';
@@ -40,4 +40,25 @@ it('loads an older version of a map under its own name', async () => {
 it('refuses place names that belong to another build of the map', async () => {
   files({ [NAMES]: places({ squares: [0] }) });
   await expect(loadPlaces(mapFile())).rejects.toMatchObject({ failure: 'damaged' });
+});
+
+it('saves and removes a confirmed landing, and says why not', async () => {
+  const entry = { map: 'haven', ability: 'toxic-screen', pos: [1, 2, 3] as [number, number, number], view: [1, 0, 0] as [number, number, number], at: [4, 5] as [number, number], note: '', date: '2027-01-02' };
+  let body = '';
+  const asked = files({
+    'PUT api/confirmed-landings': (options: RequestInit) => {
+      body = options.body as string;
+      return { id: 'l1' };
+    },
+    'DELETE api/confirmed-landings/l1': { id: 'l1' },
+    'DELETE api/confirmed-landings/l2': () => new Response('{"problem":"The file is damaged."}', { status: 500 }),
+  });
+  expect(await saveLanding(entry)).toBeNull();
+  expect(JSON.parse(body)).toEqual(entry);
+  expect(await removeLanding('l1')).toBeNull();
+  expect(await removeLanding('l2')).toBe('The file is damaged.');
+  expect(await removeLanding('l3')).toBe('CloudVision could not remove this. Restart it, then try again.');
+  expect(asked).toHaveLength(4);
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError())));
+  expect(await saveLanding(entry)).toBe('CloudVision on this computer stopped answering. Start it again, then reload this page.');
 });

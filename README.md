@@ -64,10 +64,11 @@ A dot fades when its position is more than 5 seconds old. Point at a player, on 
 
 **Events**, next to the map, lists every kill, plant, defuse and use of utility. Click one to go to its exact moment. A kill marks both players. Utility gets a sign where the player stood for 5 seconds: the icon is the ability, the small dot is where they stood and the arrow is the aim. Point at it for the type, the agent and what is known about where it landed. Abilities that are placed on a map screen or from far away, such as Omen's smokes, have no arrow, because the aim says nothing about them.
 
-The data never records where utility landed, so every throw has one of these labels, in its card and in the list:
+The data never records where utility landed, so every throw has one of these labels, in its card and in the list. If several fit, the first one counts:
 
 | Label | What it means | On the map |
 | --- | --- | --- |
+| Confirmed | Somebody marked it after copying the lineup in a custom game, see [Lineups](#lineups) | A ring with a dot |
 | Estimated area | It hurt someone here | A soft area, 10 m wide, around the first victims |
 | Estimated line | It follows the aim, like Viper's wall | A soft line along the aim |
 | Near the player | It is placed close to where they stand | A soft area around the player |
@@ -75,7 +76,7 @@ The data never records where utility landed, so every throw has one of these lab
 | Not possible to know | It is placed on a map screen or from far away | Nothing |
 | Not tracked | The spot and the aim matter more than a landing | Nothing |
 
-An area or a line shows only while its throw is open, on the flat map and in 3D.
+A landing shows only while its throw is open, on the flat map and in 3D. The card of a confirmed one has its note and date, and who it hurt.
 
 The app also loads Riot's ability icons onto your computer when it starts. They show in the list and on the map. Without them, you see our own signs: the shape is the type and the letter is the agent.
 
@@ -136,6 +137,10 @@ A place is where the player stood. The data records neither where utility landed
 **Lineups** in the bar of a match shows the throws a team repeats on that map: who, which ability, from where, when and how often. It counts the open match and the team's five latest others. Choose other games at the top right, and every number changes with them. It needs at least two.
 
 Abilities are sorted by what a coach can do about them: "Prepare for these spots", "Know the common spots" or "They mix it up". Pick one to see its spots on the map and the rounds in which each was used. Click a round to watch the throw, or **Watch N rounds** to open all of them together. The exact rules are in `docs/haven-rules.md`, and they are the same for every team and map.
+
+**Where it lands** says what is known about the landing of the chosen spot. To find out more, copy the lineup in a custom game, choose **Mark where it landed**, click that place on the map and save it with a note and the date. Every throw within the lineup's limits then shows "Confirmed", in every match, on the flat map and in 3D. You can change or remove it there, or remove it from the card of any throw that it covers. Then the old label is back, unless another one covers the throw too. If a landing was saved for a lineup close by, the page says how many throws it covers here, and you can mark this lineup on its own. Abilities that are placed on a map screen can't be confirmed, because where the player stood says nothing about where they land.
+
+Your landings are in `confirmed-landings` in the output folder, outside the project, and they never go into the public demo. If a map is rebuilt in the game, its older version keeps its own.
 
 Below the map, **Plans and their early signs** shows what the team did in gun rounds of these games, and up to three lineups that often came with each plan, such as "10 of 13 times". Click a sign to see it on the map, or its count to watch the rounds. It describes what they did, not what they will do. In some rounds the throw came too late to warn anyone, and the page says in how many.
 

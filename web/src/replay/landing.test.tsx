@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import type { Landing, Vec3 } from '../data/types';
-import { cast, catalog, drawing, match, played, players, series, serve } from '../testing';
+import { cast, catalog, drawing, match, played, players, series, serve, status } from '../testing';
 import { useClock } from './clock';
 import { estimateOf } from './landing';
 
@@ -121,4 +121,52 @@ it('falls back to the label of the ability without the file', async () => {
   point(page);
   expect(card(page), 'it does not claim that nobody was hurt').toBe('Not known yet. The data does not record where it landed.');
   expect(drawn(page)).toBeNull();
+});
+
+const CONFIRMED: Landing = { label: 'confirmed', id: 'l1', at: [2000, 3000], note: 'Lands behind the box.', date: '2027-01-02', hurt: [{ player: 'bob', amount: 30 }, { player: 'cat', amount: 12 }] };
+const WORDS = 'Confirmed. Marked by hand on 2 Jan 2027. It hurt bob for 30 and cat for 12. Lands behind the box.';
+
+it('draws a confirmed landing as a point, with its date, damage and note', async () => {
+  const page = await open('snake-bite', CONFIRMED);
+  point(page);
+  expect(card(page)).toBe(WORDS);
+  expect(drawn(page), 'no estimated area').toBeNull();
+  expect(page.querySelector('.confirmed')?.textContent).toBe('Confirmed');
+  const [x = 0, y = 0] = page.querySelector('.confirmed')?.getAttribute('transform')?.match(/[\d.]+/g)?.map(Number) ?? [];
+  expect(x).toBeCloseTo((800 - 564) / 2 + 3500 * SCALE, 0);
+  expect(y).toBeCloseTo(18 + 2500 * SCALE, 0);
+  expect(estimateOf(cast('c1', 5, 'ann', 'snake-bite'), CONFIRMED)).toBeNull();
+});
+
+it('removes a confirmed landing from the drawer of a throw, and loads the labels again', async () => {
+  let saved = true;
+  window.location.hash = '#/match/s1-1/round/1';
+  vi.stubGlobal('fetch', vi.fn(serve({
+    'data/catalog.json': catalog(series('s1')),
+    'api/status': status(),
+    'data/games/s1-1.json': match({ players, rounds: [played(1, { casts: [cast('c1', 5, 'ann', 'snake-bite')] })] }),
+    'data/drawings/haven.json': drawing(),
+    'data/landings/s1-1.json': () => ({ format: 1, id: 's1-1', rounds: saved ? { 1: { c1: CONFIRMED } } : {} }),
+    'DELETE api/confirmed-landings/l1': () => {
+      saved = false;
+      return { id: 'l1' };
+    },
+  }).answer));
+  render(<App />);
+  await screen.findByRole('group', { name: /^Map of/ });
+  await act(async () => useClock.getState().show(5, 'c1'));
+  const drawer = within(screen.getByRole('complementary', { name: 'Selected throw' }));
+  expect(drawer.getByText('Confirmed.').parentElement?.textContent).toBe(WORDS);
+  const press = (name: string) => act(async () => void fireEvent.click(drawer.getByRole('button', { name })));
+  await press('Remove this landing');
+  await press('Remove');
+  expect(drawer.getByText('Not known yet.')).toBeTruthy();
+  expect(drawer.queryByRole('button', { name: /Remove/ })).toBeNull();
+});
+
+it('offers no removal without a server', async () => {
+  await open('snake-bite', CONFIRMED);
+  await act(async () => useClock.getState().show(5, 'c1'));
+  expect(screen.getByRole('complementary', { name: 'Selected throw' }).textContent).toContain(WORDS);
+  expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull();
 });

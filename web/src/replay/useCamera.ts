@@ -7,7 +7,7 @@ const STEP = 1.6;
 /** Pixels that the arrow keys move the map. */
 const PAN = 80;
 /** Pixels. A hand that shakes while it clicks does not drag the map. */
-const SLACK = 4;
+export const SLACK = 4;
 
 type Point = [left: number, top: number];
 const ARROWS: Record<string, Point> = { ArrowLeft: [PAN, 0], ArrowRight: [-PAN, 0], ArrowUp: [0, PAN], ArrowDown: [0, -PAN] };
