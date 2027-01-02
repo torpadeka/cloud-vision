@@ -40,6 +40,7 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/site-maps.zip" \
             "https://github.com/torpadeka/cloud-vision/releases/download/site-maps-1/site-maps.zip"
           echo "b0b926a1fad795e09e1c330f4858aca00e0c74db7af1945f5a35b6f524c66a3a  $RUNNER_TEMP/site-maps.zip" | sha256sum --check
+          mkdir -p ../cloudvision-data
           unzip -q "$RUNNER_TEMP/site-maps.zip" -d ../cloudvision-data/site-maps
       - name: Make the demo, without any match data on this computer
         run: |
