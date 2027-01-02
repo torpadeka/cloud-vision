@@ -39,7 +39,7 @@ npm --prefix web run build
 uv run cloudvision
 ```
 
-The app opens in your browser. The first start takes longer, because it makes the matches. Everything it writes goes to `cloudvision-data`, next to the project folder. To stop it, press Ctrl+C in the terminal.
+The app opens in your browser. The first start can take a few minutes, because it makes the matches. The page shows how far it is. Everything it writes goes to `cloudvision-data`, next to the project folder. To stop it, press Ctrl+C in the terminal.
 
 If something doesn't work, `uv run cloudvision doctor` checks your setup and says how to fix it.
 
@@ -68,7 +68,7 @@ uv run cloudvision similar-rounds haven
 uv run cloudvision find-rules
 ```
 
-For every map, use `--all` instead of `--map haven` and `haven`. All maps together need about 1 GB more on disk. How long that takes depends on your PC: importing took us about 5 minutes, and the site meter between 1 and 8.
+For Haven, all six took about 3 minutes on our PC. For every map, use `--all` instead of `--map haven` and `haven`. That needs about 1 GB more on disk and takes longer: importing took us about 5 minutes, and the site meter between 1 and 8.
 
 To keep the data somewhere else, copy `.env.example` to `.env` and set the two folders there. They must be outside the project.
 
