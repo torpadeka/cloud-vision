@@ -7,6 +7,8 @@ import { MatchList } from './matches/MatchList';
 import { RoundComparison } from './replay/RoundComparison';
 import { ReportPage } from './report/ReportPage';
 import { SettingsPage } from './settings/SettingsPage';
+import { isDemo } from './start/isDemo';
+import { StartHere } from './start/StartHere';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { NavBar } from './ui/NavBar';
 import { NOTICE } from './ui/notice';
@@ -53,7 +55,12 @@ export function App() {
     if (route.page === 'lineups') return <LineupsPage key={route.id} id={route.id} query={route.query} catalog={app.catalog} canImport={!!app.status} onImported={reload} />;
     if (route.page === 'scouting') return <ReportPage query={route.query} catalog={app.catalog} canImport={!!app.status} onImported={reload} />;
     if (route.page === 'rounds') return <RoundComparison key={JSON.stringify(route.ids)} ids={route.ids} catalog={app.catalog} canImport={!!app.status} />;
-    return <MatchList catalog={app.catalog} status={app.status} filter={filter} onFilter={setFilter} />;
+    return (
+      <>
+        {isDemo(app.catalog, app.status) && <StartHere catalog={app.catalog} />}
+        <MatchList catalog={app.catalog} status={app.status} filter={filter} onFilter={setFilter} />
+      </>
+    );
   };
 
   return (

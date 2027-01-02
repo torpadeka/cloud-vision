@@ -325,3 +325,17 @@ it('asks for similar rounds of the chosen plan, over the games of the report', a
   await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Find similar rounds of other teams: Group up toward C' })));
   expect(asked.at(-1)).toBe('data/similar-plans/1_s1-1_s2-1_s3-1.json');
 });
+
+it('opens how a plan was beaten from a link, and not again after another choice', async () => {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')); };
+  await open('#/scouting?team=1&map=haven&side=attack&plan=Lean+A&tip=true');
+  expect(await screen.findByRole('dialog', { name: 'How "Lean A" was beaten' })).toBeTruthy();
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Close' })));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(window.location.hash).toBe('#/scouting?team=1&map=haven&side=attack&plan=Lean+A');
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^Group up toward C/ })));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: /^Lean A/ })));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

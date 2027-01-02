@@ -212,6 +212,8 @@ The current maps are in the [site-maps-1 release](https://github.com/torpadeka/c
 
 ## Publishing the demo
 
+The first screen of the demo, "Start here", leads to a round, a throw in 3D, a match summary and a tip. `save-demo` picks them by rule from the made-up matches, and ends with an error if one is missing. The app on your own PC doesn't show this screen. Put the address of our video in [video.ts](web/src/start/video.ts) once it is on YouTube.
+
 GitHub Actions makes the demo with the made-up matches on every pull request and on `main` ([demo.yml](.github/workflows/demo.yml)). It runs both searches from above on the finished files. Only `main` is published, and only when nothing was found.
 
 Nothing goes online until the owner of the repo has set this up once:

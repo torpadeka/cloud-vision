@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Catalog, Game, Series, Status } from '../data/types';
 import { count, day, mapName } from '../data/words';
+import { isDemo } from '../start/isDemo';
 import { Choice, MadeUpLabel, Message, ProgressBar } from '../ui/parts';
 import { toMatch } from '../ui/route';
 import { choices, type Filter, find, isFiltered, NO_FILTER } from './filter';
@@ -21,6 +22,8 @@ export function MatchList({ catalog, status, filter, onFilter }: Props) {
   const { teams, maps } = useMemo(() => choices(catalog, filter.madeUp), [catalog, filter.madeUp]);
   const both = useMemo(() => new Set(catalog.series.map((s) => s.madeUp)).size > 1, [catalog]);
 
+  const demo = isDemo(catalog, status);
+
   const change = (part: Partial<Filter>) => {
     setShown(PAGE);
     onFilter({ ...filter, ...part });
@@ -30,7 +33,8 @@ export function MatchList({ catalog, status, filter, onFilter }: Props) {
 
   return (
     <>
-      <h1>Matches</h1>
+      {/* The public demo has its own title above, which also says that the matches are made up. */}
+      {demo ? <h2>All matches</h2> : <h1>Matches</h1>}
       {status && !status.hasGrid && <HowToAddMatches commands={status.howToGetGrid ?? ''} />}
       {both && (
         <Choice
@@ -43,7 +47,7 @@ export function MatchList({ catalog, status, filter, onFilter }: Props) {
           onChange={(which) => onFilter({ ...NO_FILTER, madeUp: which === 'made-up' })}
         />
       )}
-      {filter.madeUp ? (
+      {filter.madeUp ? !demo && (
         <p className="hint">Teams, players and rounds here are invented. They show what the app can do without real match data.</p>
       ) : (
         <MatchCoverage series={catalog.series} />
