@@ -1,16 +1,17 @@
-@media (min-width: 801px) {
+@media (min-width: 801px) and (max-width: 1099px) {
   .replay:has(.throw) {
-    grid-template: "about strip strip" auto "about stage throw" auto "now stage throw" 1fr "notes stage throw" auto
-      "controls controls controls" auto / min(20vw, 220px) minmax(0, 1fr) minmax(320px, 42%);
+    grid-template: "about strip strip" auto "about stage throw" auto "now stage throw" 1fr
+      "now teams throw" minmax(0, 20dvh) "notes teams throw" auto
+      "controls controls controls" auto / min(21vw, 200px) minmax(0, 1fr) minmax(292px, 36%);
   }
-  .replay:has(.throw) .side { display: none; }
+  /* A long event list scrolls inside its rows instead of sizing the notes row. */
+  .replay:has(.throw) .side { contain: size; margin: 6px 0 10px; }
 }
-@media (min-width: 1340px) {
+@media (min-width: 1100px) {
   .replay:has(.throw) {
     grid-template: "about strip strip teams" auto "about stage throw teams" auto "now stage throw teams" 1fr
-      "notes stage throw teams" auto "controls controls controls controls" auto / 210px minmax(0, 1fr) 35% 226px;
+      "notes stage throw teams" auto "controls controls controls controls" auto / min(16vw, 210px) minmax(0, 1fr) 35% min(18vw, 226px);
   }
-  .replay:has(.throw) .side { display: flex; }
 }
 .throw {
   grid-area: throw;

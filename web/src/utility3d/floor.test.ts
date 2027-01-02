@@ -10,6 +10,17 @@ it('uses the nearest floor within one metre and keeps the previous level on a br
   expect(floor([25, 201])).toBeUndefined();
 });
 
+it('measures the 40 cm margin perpendicular to a rotated box edge', () => {
+  const floor = floorOf(mapFile({
+    cell: 250, boxes: [{ corners: [[100, 0], [200, 100], [100, 200], [0, 100]], base: 0, top: 120 }],
+  }));
+  expect(floor([100, 100])).toBe(120);
+  expect(floor([121, 121])).toBe(120);
+  expect(floor([122, 122])).toBe(0);
+  expect(floor([122, 122], 110)).toBe(120);
+  expect(floor([151, 151], 110)).toBe(0);
+});
+
 it('uses the box top inside the box and resolves its edge from the last height', () => {
   const floor = floorOf(mapFile({
     cell: 200, boxes: [{ corners: [[0, 0], [150, 0], [150, 150], [0, 150]], base: 0, top: 120 }],

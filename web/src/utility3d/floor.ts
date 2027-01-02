@@ -1,5 +1,13 @@
 import type { MapFile, Round, Spot, Vec3 } from '../data/types';
 
+/** Distance to the nearer end along one edge of a possibly rotated rectangle. */
+function marginAlong(x: number, y: number, a: Spot, b: Spot) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const length = Math.hypot(dx, dy);
+  const along = ((x - a[0]) * dx + (y - a[1]) * dy) / length;
+  return Math.min(along, length - along);
+}
+
 /** The same 1 m search and 40 cm box margin as maps/shape.py. All distances are in cm. */
 export function floorOf(map: MapFile) {
   const { size: [rows, cols], cell, origin, floor } = map;
@@ -36,9 +44,9 @@ export function floorOf(map: MapFile) {
     if (base == null) return;
     const levels = [base, ...(upper.get(index) ?? [])];
     for (const { corners, top } of map.boxes) {
-      const [low, , high] = corners;
-      if (!low || !high) continue;
-      const margin = Math.min(x - low[0], y - low[1], high[0] - x, high[1] - y);
+      const [a, b, , d] = corners;
+      if (!a || !b || !d) continue;
+      const margin = Math.min(marginAlong(x, y, a, b), marginAlong(x, y, a, d));
       if (margin > 40 && last === undefined) return top;
       if (margin > 0) levels.push(top);
     }

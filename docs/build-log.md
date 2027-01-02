@@ -228,6 +228,7 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Opened 20 throws across five rounds of Foundry at 1280 × 800 on the production build. From click through the first paint after the camera controls appeared, the first took 307 ms. The next 19 took 66–115 ms with a median of 84 ms. Chrome fetched the map once and released the WebGL context on all 20 closes.
 - Tried the mouse, keyboard and simulated touch, scrubbed the shared clock and closed at the new moment. With WebGL disabled, the card explained why and playback still worked.
 - Haven, Ascent and Icebox each had only two local matches. All three showed the map check's reason for using 2D.
+- After review, checked seven widths in Chrome from 390 to 1440 px. A long event list had squeezed the flat map to 8 px at tablet widths. It now scrolls within its own space. Moving from a cast to a kill kept the cast and updated the replay time.
 
 ## 1 January 2027: map files for the site (issue #52)
 

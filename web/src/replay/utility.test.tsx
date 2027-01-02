@@ -240,7 +240,24 @@ it('opens the 2D facts from a sign when the map is missing and keeps the scrubbe
   expect(useClock.getState()).toMatchObject({ time: 12, playing: false });
   fireEvent.change(screen.getByRole('slider'), { target: { value: '26' } });
   fireEvent.click(card.getByRole('button', { name: 'Close' }));
-  expect(useClock.getState()).toMatchObject({ time: 26, selected, event: 'c2', inspecting: false });
+  expect(useClock.getState()).toMatchObject({ time: 26, selected, event: 'c2', inspecting: null });
+});
+
+it('keeps the throw through event steps and kill marks until another throw or Close', async () => {
+  await open();
+  const events = list();
+  fireEvent.click(events.getByRole('button', { name: /cat used Dark Cover/ }));
+  fireEvent.keyDown(document.body, { key: 'ArrowRight', shiftKey: true });
+  expect(useClock.getState()).toMatchObject({ time: 18.2, inspecting: 'c4' });
+  expect(events.getByRole('button', { current: true }).textContent).toContain('ann killed cat');
+  const bar = within(screen.getByRole('group', { name: 'Playback' }));
+  fireEvent.click(bar.getByRole('button', { name: /bob killed dan/ }));
+  expect(screen.getByLabelText('Selected throw').textContent).toContain('Dark Cover');
+  fireEvent.click(events.getByRole('button', { name: /ann used Recon Bolt/ }));
+  expect(useClock.getState()).toMatchObject({ time: 12, inspecting: 'c2' });
+  fireEvent.click(events.getByRole('button', { name: /Spike planted/ }));
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+  expect(useClock.getState()).toMatchObject({ time: 30, event: 'plant', inspecting: null });
 });
 
 it('opens an event with no recorded position without requesting the map', async () => {

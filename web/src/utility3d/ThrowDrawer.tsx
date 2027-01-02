@@ -144,7 +144,7 @@ function Scene({ mapFile, cast, teams, round, shown }: Props) {
       {view && (
         <>
           <div className="camera-buttons">
-            {cast.view && Math.hypot(...cast.view) > 0 &&
+            {aim && Math.hypot(...aim) > 0 &&
               <button type="button" aria-pressed={eyes} onClick={() => camera(!eyes)}>Thrower's view</button>}
             <button type="button" onClick={() => camera(false)}>Reset camera</button>
           </div>

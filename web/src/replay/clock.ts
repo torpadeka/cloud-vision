@@ -24,8 +24,8 @@ export interface Clock {
   selected: Selection | null;
   /** ID of the event that was clicked, see RoundEvent. */
   event: string | null;
-  /** Closing the drawer leaves the event and player filter selected. */
-  inspecting: boolean;
+  /** The cast in the drawer stays put when the selected event moves to a kill or plant. */
+  inspecting: string | null;
   closeThrow: () => void;
   /** Show a round, paused, at the moment the barriers drop unless told otherwise. Only the speed stays. */
   open: (match: string, round: Round, at?: At) => void;
@@ -55,16 +55,16 @@ export const useClock = create<Clock>()((set) => ({
   playing: false,
   selected: null,
   event: null,
-  inspecting: false,
-  closeThrow: () => set({ inspecting: false }),
+  inspecting: null,
+  closeThrow: () => set({ inspecting: null }),
   open: (match, round, { t = 0, selected = null, cast } = {}) => {
     const range = { from: Math.min(0, Math.max(round.start, EARLIEST)), to: Math.max(round.end, round.decided, 0) };
-    set({ match, round: round.n, ...range, time: within(t, { ...range, time: round.start }), playing: false, selected, event: cast ?? null, inspecting: !!cast });
+    set({ match, round: round.n, ...range, time: within(t, { ...range, time: round.start }), playing: false, selected, event: cast ?? null, inspecting: cast ?? null });
   },
   compare: (from, to, time, selected) =>
-    set({ match: null, round: null, from: Math.max(from, EARLIEST), to, time: Math.min(to, Math.max(from, time)), playing: false, selected, event: null, inspecting: false }),
+    set({ match: null, round: null, from: Math.max(from, EARLIEST), to, time: Math.min(to, Math.max(from, time)), playing: false, selected, event: null, inspecting: null }),
   seek: (time) => set((now) => ({ time: within(time, now) })),
-  show: (time, event) => set({ time, event, playing: false, inspecting: !!event?.startsWith('c') }),
+  show: (time, event) => set((now) => ({ time, event, playing: false, inspecting: event?.startsWith('c') ? event : now.inspecting })),
   // At the end, it starts again from the moment the barriers drop.
   play: () => set((now) => ({ playing: true, time: now.time >= now.to ? 0 : now.time })),
   pause: () => set({ playing: false }),

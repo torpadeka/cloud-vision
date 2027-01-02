@@ -61,7 +61,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
   // Until the clock has moved to this round, its time and selection belong to another one.
   const time = useClock((c) => (c.match === match.id && c.round === round.n ? c.time : 0));
   const selected = useClock((c) => (c.match === match.id && c.round === round.n ? c.selected : null));
-  const inspecting = useClock((c) => c.inspecting && c.match === match.id && c.round === round.n ? c.event : null);
+  const inspecting = useClock((c) => c.match === match.id && c.round === round.n ? c.inspecting : null);
   const cast = inspecting && round.casts.find((c) => c.id === inspecting);
   const events = useMemo(() => moments(round).filter((m) => involves(selected, m, match, round)), [match, round, selected]);
   useKeys(round, events);

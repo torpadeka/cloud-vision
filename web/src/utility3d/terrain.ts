@@ -53,9 +53,9 @@ export function terrain(scene: THREE.Scene, map: MapFile, floor: Floor) {
     quad(edges, [x, y, low], [u, v, low], [u, v, high], [x, y, high]);
   }
   for (const { corners, base, top } of map.boxes) {
-    const [a, , c] = corners;
-    if (!a || !c) continue;
-    quad(raised, [...a, top], [a[0], c[1], top], [...c, top], [c[0], a[1], top]);
+    const [a, b, c, d] = corners;
+    if (!a || !b || !c || !d) continue;
+    quad(raised, [...a, top], [...b, top], [...c, top], [...d, top]);
     sides(corners, () => [base, top], edges);
   }
   // A translucent fence follows the measured outline. Its height is illustrative.

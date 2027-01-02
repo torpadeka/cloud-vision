@@ -19,8 +19,8 @@ export function useAddress(match: Match, round: Round, list: string) {
     const t = cast && !query.has('t') ? cast.t : route.t;
     useClock.getState().open(match.id, round, { t, selected, cast: cast ? cast.id : undefined });
     return true;
-  }, ({ time, selected, event, inspecting }) => toRound(match.id, round.n, {
-    t: time, selected, list, cast: inspecting && event ? event : undefined,
+  }, ({ time, selected, inspecting }) => toRound(match.id, round.n, {
+    t: time, selected, list, cast: inspecting ?? undefined,
   })), [match, round, list]);
 }
 
