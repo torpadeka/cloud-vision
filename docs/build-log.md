@@ -401,3 +401,14 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - The history is clean. A count with another method confirmed that all 1,196 versions of files in 126 commits were looked at. Test data that was added to a copy and deleted again was found.
 - The shared PyCharm files named a folder on one of our PCs. They now name the interpreter `uv (cloudvision)`. Everyone may have to pick the interpreter once.
 - The README still lacks screenshots, the steps for the GRID data, limits and credits, and `docs/method.md` doesn't exist. The command says so until #38 is done.
+
+## 2 January 2027: tips no longer suggest what helped the plan (issue #95)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- An idea to try has to be at least as common in the rounds where the plan was beaten. Otherwise only its counts are shown. A tip without any idea says so.
+
+**What the agent's own checks found**
+- On 36 real matches from Haven, Lotus and Ascent, 12 to 14% of the ideas were clearly more common when the plan worked. The counts next to them were right, so checks that only compared numbers had passed.
+- After the fix, a recount from the printed lines found none in 2,317 ideas. 129 of 1,576 tips have no idea left.

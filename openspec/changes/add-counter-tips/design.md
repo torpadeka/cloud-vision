@@ -61,7 +61,7 @@ A first kill or a stopped plant is part of winning a round, not advice. Mixing t
 - "Spot it", from early signs.
 - "When it was beaten", from the facts.
 - "Watch", with 2 to 4 rounds, newest first and from different games.
-- "Test in practice", an idea copied from rounds that happened. It must name those rounds.
+- "Test in practice", an idea copied from rounds that happened. It must name those rounds. If it was more common when the plan worked, only the count is shown (#95): before that rule, 12 to 14% of the ideas on Haven, Lotus and Ascent pointed the wrong way.
 
 Code adds a fixed note under every tip: "Ideas to test in practice, not proven counters."
 

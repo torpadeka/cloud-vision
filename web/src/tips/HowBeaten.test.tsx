@@ -205,3 +205,15 @@ it('speaks of their latest games where no match is open', async () => {
   expect(text).toMatch(/eaten in the latest game/);
   expect(text).not.toMatch(/open match|this match/);
 });
+
+it('says so when nothing that was counted is worth a try', async () => {
+  const NOTHING = /Nothing here to try/;
+  const counted = { kind: 'When it was beaten' as const, text: 'In these rounds, defenders used recon near A.', facts: ['beaten-1'], model: null, rounds: ['s1-1:3', 's2-1:3'] };
+  const box = await ask(file(tip({ brief: { ...brief, lines: [counted] } })));
+  expect(within(box).getByText(NOTHING)).toBeTruthy();
+  expect(within(box).getByRole('heading', { level: 3, name: 'Test in practice' })).toBeTruthy();
+  cleanup();
+  const other = await ask(file(tip({ brief: { ...brief, lines: [counted, ...brief.lines] } })));
+  expect(within(other).queryByText(NOTHING)).toBeNull();
+  expect(within(other).getAllByRole('heading', { level: 3, name: 'Test in practice' })).toHaveLength(1);
+});

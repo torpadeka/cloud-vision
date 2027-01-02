@@ -56,7 +56,15 @@ Every tip SHALL offer 2 to 4 beaten rounds, or fewer if fewer exist, and each MU
 - **THEN** it offers up to 4, newest first and from different games where possible, with teams and agents
 
 ### Requirement: Ideas are copied, not invented
-A "Test in practice" line MUST be based on a fact from beaten rounds and name the rounds it copies. Every tip MUST carry the note "Ideas to test in practice, not proven counters."
+A "Test in practice" line MUST be based on a fact from beaten rounds and name the rounds it copies. It MUST NOT copy something that was more common when the plan worked. Every tip MUST carry the note "Ideas to test in practice, not proven counters."
+
+#### Scenario: More common when the plan worked
+- **WHEN** something happened in 5 of 27 beaten rounds and in 19 of 37 rounds where the plan worked
+- **THEN** both counts are shown, and the tip does not suggest it
+
+#### Scenario: No idea left
+- **WHEN** nothing that was counted may be suggested
+- **THEN** the tip says that there is nothing to try from these counts
 
 #### Scenario: Idea without a round
 - **WHEN** the AI suggests something that no listed fact supports
