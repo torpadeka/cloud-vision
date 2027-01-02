@@ -216,6 +216,20 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - A second count with separate code gave the same numbers for all 1,983 games.
 - The spots in 3D wait for the 3D view (#9).
 
+## 1 January 2027 — open a throw in 3D (issue #9)
+
+**Built with Codex**
+
+- Click a utility sign, event or throw in the match summary to see the throw beside the replay. The card stays available if 3D cannot start.
+- GRID supplies the spot and direction. The camera uses an approximate eye height of 1.55 m and a horizontal field of view of 103°. Both still need a comparison in a custom game.
+
+**Checks with Playwright and headless Chrome**
+
+- Opened 20 throws across five rounds of Foundry at 1280 × 800 on the production build. From click through the first paint after the camera controls appeared, the first took 307 ms. The next 19 took 66–115 ms with a median of 84 ms. Chrome fetched the map once and released the WebGL context on all 20 closes.
+- Tried the mouse, keyboard and simulated touch, scrubbed the shared clock and closed at the new moment. With WebGL disabled, the card explained why and playback still worked.
+- Haven, Ascent and Icebox each had only two local matches. All three showed the map check's reason for using 2D.
+- After review, checked seven widths in Chrome from 390 to 1440 px. A long event list had squeezed the flat map to 8 px at tablet widths. It now scrolls within its own space. Moving from a cast to a kill kept the cast and updated the replay time.
+
 ## 1 January 2027: map files for the site (issue #52)
 
 **Tools:** Claude Code (Claude Opus 5.6).
@@ -314,6 +328,20 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Marks were supposed to stay on the map's floor, and the tests passed. But the real maps have no drawing of their own here, so on them nothing was checked. The floor now comes from the map file.
 - A last read before merging found that plants without a recorded position, 1.8% of all, were counted as "No plant". The recount had made the same mistake, so it had agreed.
 - In 16 of 52 real reports two players had the same letter. The rule came from the replay, where a team has five players and not ten.
+
+## 1 January 2027: counter tips (issue #29)
+
+**Tools:** Codex, Chrome and a simulated AI service.
+
+**Built**
+- The panel gives a coach a cue, compares what happened in losses and wins, and links each drill to the rounds it copies. The AI can change the opening words. The app owns the facts and links.
+
+**What the checks found**
+- The checks rejected 25 deliberately bad answers. A second valid line for the same fact could replace the first. The first now stays.
+- On Foundry, 132 tips contained 264 drills. A separate check of all 528 drill links found the matching action by the winning team in each round.
+- In Chrome the links stayed the same after writing, and a practice link opened the replay at 10 seconds.
+- The earlier Haven, Lotus and Ascent review under #27 covered the evidence. Checking the new wording on those maps and collecting player feedback on five sample tips are still open.
+- After review, checked the first cast of all 104 lineup examples on Foundry. Of these, 64 were before the barriers dropped. Each link now starts one second before its cast. Of 264 comparisons, 68 say “just as common when it worked”.
 
 ## 1 January 2027: lost rounds and what changed (issue #31)
 

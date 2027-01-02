@@ -229,6 +229,8 @@ def _facts(asked: list[tuple[str, str, Callable[[Seen], bool]]], beaten: list[Se
             "id": name, "text": text, "beaten": len(rounds), "worked": good,
             "same": bool(worked) and just_as_common(len(rounds), len(beaten), good, len(worked)),
             "rounds": rounds if len(rounds) <= LINKED else [],
+            # A drill still needs two replay examples when the full list is too long to link.
+            "examples": rounds[:2],
         })
     return sorted(found, key=lambda f: -f["beaten"])
 

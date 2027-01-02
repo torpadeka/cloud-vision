@@ -75,9 +75,17 @@ The data never records where utility landed, so every throw has one of these lab
 | Not possible to know | It is placed on a map screen or from far away | Nothing |
 | Not tracked | The spot and the aim matter more than a landing | Nothing |
 
-An area or a line shows only while the card of its throw is open.
+An area or a line shows only while its throw is open, on the flat map and in 3D.
 
 The app also loads Riot's ability icons onto your computer when it starts. They show in the list and on the map. Without them, you see our own signs: the shape is the type and the letter is the agent.
+
+### Open a throw in 3D
+
+Click a utility sign, its event or a throw in the match summary. The replay pauses at that throw. The white ring marks the recorded spot and the dashed line shows the aim. Drag the time bar to move both views. Close the drawer or press Escape to keep watching from there.
+
+Drag to orbit, right-drag or drag with two fingers to move, and scroll or pinch to zoom. With keyboard focus on the 3D map, use the arrows to orbit, Shift and arrows to move, + and − to zoom and 0 to reset. **Thrower's view** looks along the recorded direction with an approximate eye height and field of view.
+
+Pale floor is estimated. Wall heights are illustrative. If a throw has no position, the map lacks enough measured floor or the browser cannot start WebGL 2, the card explains why and shows the available facts.
 
 The names, types and landing labels of all abilities are in `src/cloudvision/abilities.json`. A match with an ability that is not in there still opens, and "What the data is missing" on its page names the ability.
 
@@ -173,6 +181,10 @@ Every named plan has the button **How was this beaten?**: in the summary of a ma
 Below that is what the other team did in those rounds, and apart from it how the rounds ended. Every line has two counts: when the plan was beaten, and when it worked. They need at least 6 beaten rounds from 2 games. If the team has too few, they come from other teams with the same plan on that map, and the panel says so. If those are too few as well, there is no clear answer, only the rounds.
 
 The panel doesn't say why a round was won, and it never promises that something works. We tested that, and past rounds can't tell. The numbers are in `openspec/changes/add-counter-tips/design.md`. The first look on a map with many imported games can take 15 seconds.
+
+When enough rounds are available, the short tip shows what to look for, what the other team did, rounds to watch and a drill to try. An early lineup names the agent, ability and place. Its examples open a second before each throw, even before the barriers drop. Drill examples open at 10 seconds. When an action was just as common in rounds where the plan worked, the tip says so.
+
+With AI set up, **Write with AI** makes a request to the chosen model to vary the opening words of each line. The evidence stays fixed. The app checks every line and fills gaps with the original wording. **Write again** requests a new version. Opening a saved tip makes no AI request.
 
 Is there anything that helps against a plan for every team? `uv run cloudvision find-rules` tests 21 things and takes about a minute. A rule appears in the panel only if it held in older and in newer matches, also between teams with similar money. With our matches nothing did, and the panel says so. Run it again after adding many matches.
 

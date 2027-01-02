@@ -1,3 +1,4 @@
+import type { CounterBrief } from './types';
 import {
   type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Landings, LANDINGS_FORMAT, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlanDraft, type PlanDrafts, type PlanLine, type Playbook, PLAYBOOK_FORMAT, PLAYER_PLAN_FORMAT, type PlayerPlanFile, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
   type Report, type Side, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
@@ -175,6 +176,10 @@ export async function loadStatus(): Promise<Status | null> {
 }
 
 export const loadAi = () => readJson<AiStatus>('api/ai', (a) => typeof a.on === 'boolean');
+
+export const writeTip = (game: string, key: string) =>
+  askAi<CounterBrief>(`api/ai/tips/${encodeURIComponent(game)}/${encodeURIComponent(key)}`, 'POST',
+    (value) => value.key === key && Array.isArray(value.lines) && value.lines.every((line) => Array.isArray(line.rounds)));
 
 const GONE = 'CloudVision on this computer stopped answering. Start it again, then reload this page.';
 

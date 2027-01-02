@@ -11,6 +11,7 @@ from dataclasses import replace
 from itertools import combinations
 from pathlib import Path
 
+from .ai.tips import brief
 from .catalog import Game
 from .library import Library
 from .settings import Settings
@@ -64,7 +65,11 @@ def save(settings: Settings) -> list[str]:
     store, data = library.store, new / "data"
     for game in games:
         for kind in COUNTED:
-            write_json(data / kind / f"{game.id}.json", getattr(library, kind)(game.id))
+            data_file = getattr(library, kind)(game.id)
+            if kind == "beaten":
+                for tip in data_file["tips"]:
+                    tip["brief"] = brief(tip)
+            write_json(data / kind / f"{game.id}.json", data_file)
     for team, some in choices(games):
         write_json(data / "lineups" / f"{choice_name(team, some)}.json", library.lineups(team, some))
         write_json(data / "playbooks" / f"{choice_name(team, some)}.json", library.playbook(team, some))

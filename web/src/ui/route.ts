@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { Cast } from '../data/types';
 import { readSelection, type Selection, writeSelection } from '../replay/selection';
 
 /** Addresses after the #, so the page needs no help from a web server. */
@@ -11,7 +12,7 @@ export type Route =
   | { page: 'settings' };
 
 /** A moment in a round and who is shown there. With a list, the next round is the next one of that list. */
-export type At = { t?: number; selected?: Selection | null; list?: string };
+export type At = { t?: number; selected?: Selection | null; list?: string; cast?: string };
 
 /** Round IDs as they are in an address. The same text for the same list, so it can be compared. */
 export const writeList = (ids: readonly string[]) => [...new Set(ids)].map((id) => `r=${encodeURIComponent(id)}`).join('&');
@@ -42,10 +43,14 @@ function decoded(text: string): string {
 }
 
 export const toMatch = (id: string) => `#/match/${encodeURIComponent(id)}`;
-export function toRound(id: string, n: number, { t = 0, selected = null, list }: At = {}) {
+/** Any list of throws can open a specific cast, even when two share a timestamp. */
+export function toCast(match: string, round: number, cast: Cast, selected?: Selection) {
+  return toRound(match, round, { t: cast.t, cast: cast.id, selected });
+}
+export function toRound(id: string, n: number, { t = 0, selected = null, list, cast }: At = {}) {
   // Event times are whole milliseconds. Rounding more would show the moment before an event.
   const at = Number(t.toFixed(3));
-  const query = [at !== 0 && `t=${at}`, selected && `sel=${writeSelection(selected)}`, list].filter(Boolean).join('&');
+  const query = [(at !== 0 || cast) && `t=${at}`, selected && `sel=${writeSelection(selected)}`, list, cast && `cast=${encodeURIComponent(cast)}`].filter(Boolean).join('&');
   return `${toMatch(id)}/round/${n}${query && `?${query}`}`;
 }
 // The same round IDs the importer gives each round. This works across matches on the same map.

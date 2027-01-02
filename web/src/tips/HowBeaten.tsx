@@ -6,6 +6,7 @@ import { EARLY } from '../match/Plans';
 import { useCounts } from '../match/useCounts';
 import { Panel } from '../ui/Panel';
 import { toRound, toRounds, writeList } from '../ui/route';
+import { PracticeNote, ShortTip } from './ShortTip';
 import './beaten.css';
 
 interface Asked {
@@ -58,7 +59,7 @@ function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined;
   return (
     <>
       <Own tip={tip} asked={asked} />
-      {tip.source ? <Facts tip={tip} /> : (
+      {tip.source ? <Facts tip={tip} game={asked.game} /> : (
         <section>
           <h3>No clear answer</h3>
           <p>{tooFew(tip)}</p>
@@ -85,7 +86,7 @@ function Found({ found, tip, asked }: { found: Beaten; tip: PlanTip | undefined;
           </ul>
         </section>
       )}
-      <p className="beaten-note">Ideas to test in practice, not proven counters.</p>
+      {!tip.brief && <PracticeNote />}
       <p className="hint">
         "Near A" is the part of the map that belongs to A, and where a player stood, not where anything landed. A difference between the two counts is often chance, so it is no reason why a round was won.
         {MIXED.has(tip.plan) && ` "${tip.plan}" is a mix of different setups, so the rounds tell more than the counts.`}
@@ -131,7 +132,7 @@ function Own({ tip, asked }: { tip: PlanTip; asked: Asked }) {
   );
 }
 
-function Facts({ tip }: { tip: PlanTip }) {
+function Facts({ tip, game }: { tip: PlanTip; game: string }) {
   const they = tip.side === 'attack' ? 'defenders' : 'attackers';
   const from = `${count(tip.beaten, 'round')} in ${count(tip.games, 'game')}`;
   return (
@@ -139,6 +140,15 @@ function Facts({ tip }: { tip: PlanTip }) {
       <p>
         {tip.source === 'team' ? `The counts are from ${from.replace(/games?$/, 'of their games')}.` : `This team has too few beaten rounds, so the counts are from other teams with the same plan on this map: ${from}.`}
       </p>
+      {tip.brief && (
+        <ShortTip key={tip.brief.key} game={game} initial={tip.brief} renderRound={(id, rounds, cue) => {
+          const { game: match, n } = split(id);
+          const replay = tip.replays?.[match];
+          const label = replay ? `${day(replay.date)}, ${replay.teams.join(' vs ')}` : match;
+          const cast = cue ? tip.sign?.times?.[id] : undefined;
+          return <a href={toRoundAt(id, rounds, cast === undefined ? EARLY : cast - 1)}>Round {n} ({label})</a>;
+        }} />
+      )}
       <Counts title={`What the ${they} did`} facts={tip.did} tip={tip} />
       <Counts title="How it ended" facts={tip.ended} tip={tip} />
     </>
@@ -178,8 +188,8 @@ const split = (id: string) => {
   const at = id.lastIndexOf(':');
   return { game: id.slice(0, at), n: Number(id.slice(at + 1)) };
 };
-/** At the moment the plan is read. The next round is then the next one of this list. */
-function toRoundAt(id: string, list: string[]): string {
+/** At the moment the plan is read, or just before a lineup. The next round stays in the list. */
+function toRoundAt(id: string, list: string[], t = EARLY): string {
   const { game, n } = split(id);
-  return toRound(game, n, { t: EARLY, list: list.length > 1 ? writeList(list) : undefined });
+  return toRound(game, n, { t, list: list.length > 1 ? writeList(list) : undefined });
 }

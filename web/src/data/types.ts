@@ -289,6 +289,10 @@ export interface Beaten {
 }
 
 export interface PlanTip {
+  /** Older exports only have the evidence tables. */
+  brief?: CounterBrief | null;
+  sign?: (EarlySign & { place: string; times: Record<string, number> }) | null;
+  replays?: Record<string, { date: string; teams: string[] }>;
   team: string;
   side: Side;
   buy: Buy;
@@ -315,6 +319,8 @@ export interface PlanTip {
 
 export interface BeatenFact {
   id: string;
+  /** Up to two examples even if the full round list is too long. */
+  examples?: string[];
   text: string;
   /** Rounds in which it happened when the plan was beaten, and when it worked. */
   beaten: number;
@@ -322,6 +328,13 @@ export interface BeatenFact {
   same: boolean;
   /** Empty if there are too many to open together. */
   rounds: string[];
+}
+
+export interface CounterBrief {
+  key: string;
+  canWrite: boolean;
+  problem: string | null;
+  lines: (AiLine & { kind: 'Spot it' | 'When it was beaten' | 'Watch' | 'Test in practice' })[];
 }
 
 /** Which utility each player used, from where and when. See src/cloudvision/analysis/utility.py. */
