@@ -31,21 +31,49 @@ Only practice lines may suggest an action. Never add a cause, promise, outcome, 
 The app attaches the section titles and actual replay links. Return only text and fact IDs."""
 
 
-def _action(key: str, side: str) -> tuple[str, str] | None:
-    """The observed action and its practice form. Results have no translation."""
+def _action(key: str, side: str) -> tuple[str, str, tuple[str, ...]] | None:
+    """The observation, drill and any place both cite. The lineup can name the same place."""
     if key == "operator":
-        return f"one of the {side} started with an Operator", "starting the round with an Operator"
+        return f"one of the {side} started with an Operator", "starting the round with an Operator", ()
     kind, _, place = key.partition("-")
     if kind == "near":
         site, _, least = place.partition("-")
         if site and least in ("2", "3"):
-            return f"at least {least} {side} were near {site} at 10 seconds", f"having at least {least} {side} near {site} at 10 seconds"
+            return (f"at least {least} {side} were near {site} at 10 seconds",
+                    f"having at least {least} {side} near {site} at 10 seconds", (f"near {site}",))
     if kind == "setup":
-        return f"{side} used utility near {place} before the barriers dropped", f"using utility near {place} before the barriers drop"
+        return (f"{side} used utility near {place} before the barriers dropped",
+                f"using utility near {place} before the barriers drop", (f"near {place}",))
     if kind in TYPES:
         what = f"{TYPES[kind].lower()} near {place} in the first 20 seconds"
-        return f"{side} used {what}", f"using {what}"
+        return f"{side} used {what}", f"using {what}", (f"near {place}",)
     return None
+
+
+def _share(seen: int, total: int) -> str:
+    if total == 1:
+        return "the only round"
+    if seen == total:
+        return f"all {total} rounds"
+    return f"{seen} of the {total} rounds"
+
+
+def _comparison(tip: dict, action: dict) -> str:
+    """Wins and losses belong to the team running the plan, not the side in the drill."""
+    team = "attackers" if tip["side"] == "attack" else "defenders"
+    losses = _share(action["beaten"], tip["beaten"])
+    text = f"This happened in {losses} the {team} lost"
+    wins = tip["worked"]
+    if not wins:
+        return f"{text}. The {team} won no rounds with this plan."
+    if not action["worked"]:
+        none = "the only round" if wins == 1 else f"any of the {wins} rounds"
+        text += f". It didn't happen in {none} the {team} won"
+    else:
+        text += f' and in {_share(action["worked"], wins)} the {team} won'
+    if action.get("same"):
+        text += " (just as common when it worked)"
+    return text + "."
 
 
 def facts_for(tip: dict) -> list[Fact]:
@@ -61,13 +89,20 @@ def facts_for(tip: dict) -> list[Fact]:
         shape = f'3 attackers toward {plan.split()[-1]}'
     elif plan == "Other shapes":
         shape = "how the defenders split across the sites"
+    elif plan == "Spread out":
+        shape = "how the attackers spread across the map"
     spot = Fact("spot", f"Look for {shape} at 10 seconds.", (plan,), watch)
     if sign := tip.get("sign"):
         ability = ABILITIES[sign["ability"]]["name"]
         agent = "KAY/O" if sign["agent"] == "kay/o" else sign["agent"].replace("-", " ").title()
         place = sign["place"]
-        text = (f'Look for {agent} using {ability} from {place}. This team used the plan in {len(sign["followed"])} of '
-                f'{len(sign["rounds"])} gun rounds with that lineup.')
+        where = place if place.startswith("near ") else f"from {place}"
+        count = f'{len(sign["followed"])} of {len(sign["rounds"])} gun rounds with that lineup'
+        if plan in ("Other shapes", "Spread out"):
+            detail = f'This team fell into the "{plan}" group in {count}. That group covers several setups.'
+        else:
+            detail = f"This team used the plan in {count}."
+        text = f"Look for {agent} using {ability} {where}. {detail}"
         spot = Fact("spot", text, (agent, ability, place), tuple(sign["times"]))
 
     observations, drills = [], []
@@ -84,14 +119,10 @@ def facts_for(tip: dict) -> list[Fact]:
                 continue
             positions_included.add(position)
         n = len(drills) + 1
-        observation, drill = forms
-        wins = tip["worked"]
-        comparison = f'{action["worked"]} of {wins} when it worked' if wins else "no wins to compare"
-        if wins and action.get("same"):
-            comparison = f'{action["worked"]} of {wins}, just as common when it worked'
-        text = f'In these rounds, {observation} ({action["beaten"]} of {tip["beaten"]} when beaten, {comparison}).'
-        observations.append(Fact(f"beaten-{n}", text, (), examples))
-        drills.append(Fact(f"practice-{n}", f"Try {drill}.", (), examples))
+        observation, drill, names = forms
+        text = f"In these rounds, {observation}. {_comparison(tip, action)}"
+        observations.append(Fact(f"beaten-{n}", text, names, examples))
+        drills.append(Fact(f"practice-{n}", f"Try {drill}.", names, examples))
         if n == 2:
             break
     return [spot, *observations, Fact("watch", f"Compare the {opponents} in the first 20 seconds.", (), watch), *drills]
