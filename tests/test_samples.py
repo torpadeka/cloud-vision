@@ -4,6 +4,7 @@ from collections import Counter
 import pytest
 
 from cloudvision import catalog, settings, timeline
+from cloudvision.analysis import landings
 from cloudvision.importer.build import import_map
 from cloudvision.sample import make
 from cloudvision.sample.arena import foundry
@@ -48,6 +49,13 @@ def test_there_is_something_to_review(one):
     assert sum(len(r["casts"]) for r in rounds) / len(rounds) > 12
     assert {r["n"] for r in rounds if "pistol" in {t["buy"] for t in r["teams"].values()}} == {1, 13}
     assert all(p for r in rounds for p in r["positions"].values()), "every player is on the map in every round"
+
+
+def test_every_landing_label_except_confirmed(one):
+    _, match, _ = one
+    found = Counter(known["label"] for labels in landings.find(match)["rounds"].values() for known in labels.values())
+    assert found.keys() == {"estimated_line", "near_player", "estimated_area", "unknown", "not_possible", "not_tracked"}
+    assert min(found.values()) >= 5, "enough to come across each of them"
 
 
 def test_positions_are_as_fresh_as_in_real_matches(one):

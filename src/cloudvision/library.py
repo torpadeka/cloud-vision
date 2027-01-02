@@ -12,6 +12,7 @@ from . import ability_icons, catalog
 from .ai import player_plan
 from .analysis import (
     beaten,
+    landings,
     lineups,
     operator,
     plans,
@@ -102,6 +103,10 @@ class Library:
         match = read_json(self.store.game(map_id))
         game_map = load_map(self.store, file_of(match["map"], match["date"]))
         return utility.count(match, game_map.place if game_map else None)
+
+    def landings(self, map_id: str) -> dict:
+        """What is known about where each throw of this imported match landed. Worked out when asked."""
+        return landings.find(read_json(self.store.game(map_id)))
 
     def operator(self, map_id: str) -> dict:
         """Who held the Operator in this imported match, where, and how it went. Counted when asked."""

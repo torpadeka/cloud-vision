@@ -38,7 +38,28 @@ Damage events always carry the victim's position. Molly, grenade and shock bolt 
 - `not_tracked`: movement, self-use, drones, stuns and blinds where the spot and direction matter more, including `paranoia`, `relay-bolt`, `fast-lane`, `high-gear`, `shrouded-step` and `owl-drone`, as in the prototype.
 - `confirmed` and estimates from similar throws are added by `add-lineups`.
 
-**Where it hurt someone.** For the damage abilities above, pair damage with a throw by the same player in the same round. The time limits come from the prototype: 12 seconds for `snake-bite`, 8 for `shock-bolt` and 90 for `nanoswarm`. The others start at 12 seconds, or 90 for `razorvine`. Those are guesses to check. If several throws fit, take the latest, or for `nanoswarm` and `razorvine` the one aimed closest to the victim. The area is a 5 m circle around the middle of the victims' positions in the first 0.8 seconds.
+**Where it hurt someone.** For the damage abilities above, pair damage with a throw by the same player in the same round. The time limits come from the prototype: 12 seconds for `snake-bite`, 8 for `shock-bolt` and 90 for `nanoswarm`. The others have 12 seconds, or 180 for `razorvine`. If several throws fit, take the latest, or for `nanoswarm` and `razorvine` the one aimed closest to the victim. The area is a 5 m circle around the middle of the victims' positions in the first 0.8 seconds.
+
+Hits with less than a second between them belong to one throw. Pairing each hit for itself said of 140 `nanoswarm` throws in all real matches that they hurt someone, only because a victim ran from one aim toward another.
+
+Four more rules keep the area true. A throw that was still in the air is not taken if an earlier one fits: the shortest flights of real throws are the limit. Victims more than 10 m apart never share an area, because halfway between them nobody was hurt. Damage near the area of an earlier throw is somebody coming back into it, but only within the time limit of that throw. Where damage fits no throw, the card says only "not known yet", not that nobody was hurt.
+
+The guesses were checked on 2 January 2027, on every real throw that hurt someone and was the player's only one of that ability in the round. There it is certain which throw it was. `tests/test_landings.py` repeats the check.
+
+| Ability | Throws | First guess | Longest wait | Result |
+| --- | --- | --- | --- | --- |
+| `aftershock` | 867 | 12 s | 3.5 s | kept |
+| `armageddon` | 292 | 12 s | 7.3 s | kept |
+| `frag-ment` | 996 | 12 s | 8.0 s | kept |
+| `guided-salvo` | 874 | 12 s | 7.4 s | kept |
+| `hot-hands` | 674 | 12 s | 6.2 s | kept |
+| `incendiary` | 778 | 12 s | 15.8 s | kept, 99.1% fit |
+| `mosh-pit` | 321 | 12 s | 7.7 s | kept |
+| `orbital-strike` | 377 | 12 s | 5.3 s | kept |
+| `paint-shells` | 3,982 | 12 s | 5.8 s | kept |
+| `razorvine` | 352 | 90 s | 343.8 s | raised to 180 s, 99.1% fit instead of 95.5% |
+
+Of the limits from the prototype, `snake-bite` keeps all of 4,585 throws, `shock-bolt` 99.9% of 1,255 and `nanoswarm` 98.2% of 379. A throw past its limit stays "not known yet".
 
 **Heatmap.** Count casts on the 50 cm squares and smooth over 2 m. The default shows where utility was thrown from. The landing layer has its own switch and only uses throws with a known or estimated landing. The legend shows counts, not percentages.
 

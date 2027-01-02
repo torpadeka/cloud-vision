@@ -19,7 +19,7 @@ from .settings import Settings
 from .site_files import NOTICE, NOTICE_FILE
 from .store import read_json, replace_folder, write_json
 
-COUNTED = ("players", "plans", "utility", "operator", "beaten", "similar")
+COUNTED = ("players", "plans", "utility", "landings", "operator", "beaten", "similar")
 """What the server counts when the page asks. Each is a method of the library and a folder of files."""
 
 

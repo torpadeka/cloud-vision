@@ -96,6 +96,15 @@ def test_utility_of_an_imported_match(client):
     assert found["id"] == "77-1" and not found["hasPlaces"] and len(found["damage"]) == 10
 
 
+def test_landings_of_an_imported_match(client):
+    assert client.get("/data/landings/77-1.json").status_code == 404
+    client.post("/api/games/77-1/import")
+    wait_for(client, "77-1")
+    found = client.get("/data/landings/77-1.json").json()
+    casts = {str(r["n"]): {c["id"] for c in r["casts"]} for r in client.get("/data/games/77-1.json").json()["rounds"]}
+    assert found["id"] == "77-1" and {n: set(labels) for n, labels in found["rounds"].items()} == casts
+
+
 def test_operator_of_an_imported_match(client):
     assert client.get("/data/operator/77-1.json").status_code == 404
     client.post("/api/games/77-1/import")

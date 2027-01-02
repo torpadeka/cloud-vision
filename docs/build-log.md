@@ -447,3 +447,17 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 
 **What Cavinee's review found**
 - Defenders chose a site 4 seconds into most rounds, often the wrong one, and never changed their mind. The balance had looked right, and no test looked at where defenders stood. Now they count attackers by the way on foot and turn around when they were wrong, and a test checks it.
+
+## 2 January 2027: what is known about every landing (issue #11)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- One landing label for every throw, in its card and in the event list. A throw that hurt someone gets a soft area around the victims. The 3D view lays the same area on the floor, on the level where the victim stood.
+
+**What the agent's own checks found**
+- The time limits were checked on every real throw with a certain cause, 292 to 3,982 per ability. Nine of ten guesses held. Razorvine can wait for most of a round, so its limit went from 90 to 180 seconds.
+- Pairing each hit for itself, as the prototype did, said of 140 Nanoswarms that they hurt someone, only because a victim ran from one aim toward another. Hits without a break now belong to one throw.
+- A second agent read the code and ran it over all real matches. It found damage credited to a shock bolt 0.02 seconds after it was thrown, and one area halfway between two victims 67 m apart. Both are fixed and covered by tests.
+- A teammate's review found that a second throw at the same spot could say that it hurt nobody, because its damage was taken for somebody coming back into the first one, even long after that one was over. That was wrong for 54 throws in all real matches, and is fixed. Now all 24,623 areas there have a victim inside.
+- Nanoswarm keeps the prototype's 90 seconds, which loses 1.8% of the certain throws. They stay "not known yet".

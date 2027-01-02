@@ -1,7 +1,7 @@
 import type { CounterBrief } from './types';
 import {
   START_FORMAT, type Start,
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlanDraft, type PlanDrafts, type PlanLine, type Playbook, PLAYBOOK_FORMAT, PLAYER_PLAN_FORMAT, type PlayerPlanFile, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Landings, LANDINGS_FORMAT, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlanDraft, type PlanDrafts, type PlanLine, type Playbook, PLAYBOOK_FORMAT, PLAYER_PLAN_FORMAT, type PlayerPlanFile, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
   type Report, type Side, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
   type MatchSimilar, type PlanSimilar, SIMILAR_FORMAT, type Similar,
 } from './types';
@@ -75,6 +75,9 @@ export const loadPlans = (id: string) =>
 export const loadUtility = (id: string) =>
   readJson<Utility>(`data/utility/${encodeURIComponent(id)}.json`, (u) =>
     u.format === UTILITY_FORMAT && u.id === id && Array.isArray(u.rows) && Array.isArray(u.damage) && u.rows.every((r) => Array.isArray(r.throws)));
+
+export const loadLandings = (id: string) =>
+  readJson<Landings>(`data/landings/${encodeURIComponent(id)}.json`, (l) => l.format === LANDINGS_FORMAT && l.id === id && !!l.rounds);
 
 export const loadOperator = (id: string) =>
   readJson<OperatorProfile>(`data/operator/${encodeURIComponent(id)}.json`, (o) =>

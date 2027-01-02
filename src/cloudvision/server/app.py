@@ -143,6 +143,12 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
             raise HTTPException(404)
         return Response(orjson.dumps(library.utility(name)), media_type="application/json", headers=FRESH)
 
+    @app.get("/data/landings/{name}.json")
+    def read_landings(name: str) -> Response:
+        if not SAFE_ID.fullmatch(name) or not library.is_ready(name):
+            raise HTTPException(404)
+        return Response(orjson.dumps(library.landings(name)), media_type="application/json", headers=FRESH)
+
     @app.get("/data/operator/{name}.json")
     def read_operator(name: str) -> Response:
         if not SAFE_ID.fullmatch(name) or not library.is_ready(name):

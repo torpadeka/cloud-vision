@@ -29,7 +29,7 @@ Each one combines many matches. They hold no players, teams, matches or times.
 They are NOT under the MIT license of CloudVision's code. Commercial use is not allowed.
 The names of the maps belong to Riot Games, which does not endorse this project.
 """
-PER_MATCH = {"games", "reports", "site-chances", "win-chances", "players", "plans", "utility", "operator", "beaten", "similar"}
+PER_MATCH = {"games", "reports", "site-chances", "win-chances", "players", "plans", "utility", "landings", "operator", "beaten", "similar"}
 PER_CHOICE = {"lineups", "playbooks", "similar-plans", "player-plans"}
 """One team over several matches."""
 MADE_UP = "demo-"

@@ -1,5 +1,7 @@
 /** The files the importer writes. See src/cloudvision/importer/build.py and catalog.py. */
 
+import type { OwnLanding } from './abilities';
+
 export const FORMAT = 1;
 
 export interface Catalog {
@@ -336,6 +338,18 @@ export interface CounterBrief {
 }
 
 /** Which utility each player used, from where and when. See src/cloudvision/analysis/utility.py. */
+export const LANDINGS_FORMAT = 1;
+
+/** What is known about where a throw landed. `hurtNobody` is there for abilities whose damage would have shown it. */
+export type Landing = { label: OwnLanding; hurtNobody?: boolean } | { label: 'estimated_area'; at: Spot; radius: number };
+
+/** What is known about where each throw landed, by round and by the throw's ID. */
+export interface Landings {
+  format: number;
+  id: string;
+  rounds: Record<string, Record<string, Landing>>;
+}
+
 export const UTILITY_FORMAT = 1;
 
 export interface Utility {
