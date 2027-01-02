@@ -58,7 +58,7 @@ def test_every_ability_has_a_name_an_agent_and_a_type():
     assert len(used) == 111
     assert {i: a["agent"] for i, a in ABILITIES.items()} == used | ONLY_KILLS
     for ability in ABILITIES.values():
-        assert set(ability) - {"landing"} == {"name", "agent", "type"}
+        assert set(ability) == {"name", "agent", "type", "landing"}
         assert ability["name"].strip() and ability["type"] in TYPES
     assert len({a["name"] for a in ABILITIES.values()}) == 113
 
@@ -74,8 +74,21 @@ def test_types_the_team_confirmed():
 
 def test_abilities_whose_aim_says_nothing():
     """The ones that `abilities.md` calls "not possible to know"."""
-    assert {i for i, a in ABILITIES.items() if a.get("landing") == "not_possible"} == set(
+    assert {i for i, a in ABILITIES.items() if a["landing"] == "not_possible"} == set(
         "gravity-well nova-pulse nebula-dissipate stars sky-smoke orbital-strike ruse cove waveform dark-cover from-the-shadows guided-salvo armageddon".split())
+
+
+def test_landing_labels():
+    """Counted in `abilities.md`. Blade Storm and Overdrive are not in it, because nobody ever threw them."""
+    assert Counter(a["landing"] for i, a in ABILITIES.items() if i not in ONLY_KILLS) == {
+        "not_tracked": 50, "unknown": 32, "near_player": 15, "not_possible": 13, "estimated_line": 1,
+    }
+    from_the_prototype = {
+        "estimated_line": "toxic-screen", "near_player": "turret alarmbot", "not_possible": "dark-cover", "unknown": "poison-cloud recon-bolt",
+        "not_tracked": "paranoia relay-bolt fast-lane high-gear shrouded-step",
+    }
+    for label, abilities in from_the_prototype.items():
+        assert {ABILITIES[i]["landing"] for i in abilities.split()} == {label}
 
 
 def test_made_up_matches_use_abilities_from_the_list():
