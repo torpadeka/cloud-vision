@@ -397,12 +397,12 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - The shared PyCharm files named a folder on one of our PCs. They now name the interpreter `uv (cloudvision)`. Everyone may have to pick the interpreter once.
 - The README still lacks screenshots, the steps for the GRID data, limits and credits, and `docs/method.md` doesn't exist. The command says so until #38 is done.
 
-## 2 January 2027: what is known about every landing (issue #11, flat map)
+## 2 January 2027: what is known about every landing (issue #11)
 
 **Tools:** Claude Code (Claude Opus 5.6).
 
 **Built**
-- One landing label for every throw, in its card and in the event list. A throw that hurt someone gets a soft area around the victims. The 3D view follows once it is merged.
+- One landing label for every throw, in its card and in the event list. A throw that hurt someone gets a soft area around the victims. The 3D view lays the same area on the floor, on the level where the victim stood.
 
 **What the agent's own checks found**
 - The time limits were checked on every real throw with a certain cause, 292 to 3,982 per ability. Nine of ten guesses held. Razorvine can wait for most of a round, so its limit went from 90 to 180 seconds.

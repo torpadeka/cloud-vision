@@ -34,7 +34,7 @@ export function LandingMark({ estimate: { from, to, radius }, label, team, view 
           <circle r={radius} fill={`url(#${id}end)`} />
         )}
       </g>
-      <text x={(x + x2) / 2} y={(y + y2) / 2 + radius * view.scale + 9}>{label}</text>
+      <text x={Math.min(Math.max((x + x2) / 2, 82), view.width - 82)} y={(y + y2) / 2 + radius * view.scale + 9}>{label}</text>
     </g>
   );
 }

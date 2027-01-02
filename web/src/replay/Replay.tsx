@@ -158,7 +158,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
           <p>{NOTICE}</p>
         </details>
       </div>
-      {cast && <ThrowDrawer match={match} round={round} mapFile={mapFile} cast={cast} teams={teams} shown={shown} />}
+      {cast && <ThrowDrawer landings={landings} match={match} round={round} mapFile={mapFile} cast={cast} teams={teams} shown={shown} />}
       <div className="side">
         <Choice label="Next to the map" options={PANELS} value={panel} onChange={setPanel} />
         {panel === 'players' ? (

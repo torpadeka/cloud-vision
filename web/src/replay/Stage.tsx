@@ -98,7 +98,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, landin
         ))}
         {order.filter((p) => p.died === null).map(mark)}
       </svg>
-      {card?.pos && about && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={38} clear={estimate ? view.at(estimate.to)[0] : undefined} {...about} />}
+      {card?.pos && about && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={38} clear={estimate ? { at: view.at(estimate.to), radius: estimate.radius * view.scale } : undefined} {...about} />}
       {!card && label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}
       <ZoomButtons {...zoom} />
     </div>
@@ -218,12 +218,23 @@ function Shot({ kill, view, team }: { kill: Kill; view: View; team: Shape }) {
   return <path className={`shot ${team}`} d={`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`} />;
 }
 
-function Tip({ at: [x, y], view, title, state, landing, beside = 18, clear }: { at: [number, number]; view: View; title: string; state: string; landing?: { label: string; why: string }; beside?: number; /** The card must not hide what is here. */ clear?: number }) {
+/** Room for the highest card, in pixels. */
+const HIGH = 150;
+
+function Tip({ at: [x, y], view, title, state, landing, beside = 18, clear }: { at: [number, number]; view: View; title: string; state: string; landing?: { label: string; why: string }; beside?: number; /** The card must not hide what is here. */ clear?: { at: [number, number]; radius: number } }) {
   if (!inPicture(view, [x, y])) return null;
-  // On the side of the mark where there is room.
   const room = beside + 230;
-  const left = clear === undefined || clear === x ? x > view.width / 2 : clear > x ? x > room : view.width - x < room;
-  const style = { top: Math.min(Math.max(y, 34), view.height - 34), ...(left ? { right: view.width - x + beside } : { left: x + beside }) };
+  const [x2, y2] = clear?.at ?? [x, y];
+  const away = x2 > x ? x > room : x2 < x && view.width - x > room;
+  // On the side of the mark where there is room.
+  const left = away ? x2 > x : x > view.width / 2;
+  const side = left ? { right: view.width - x + beside } : { left: x + beside };
+  // Without room on the free side, the card goes above or below.
+  const covers = clear && !away && x2 !== x && left === x2 < x;
+  const above = covers && y2 - clear.radius > HIGH;
+  const style = covers
+    ? { ...side, top: above ? y2 - clear.radius - 8 : y2 + clear.radius + 24, transform: above ? 'translateY(-100%)' : 'none' }
+    : { ...side, top: Math.min(Math.max(y, 34), view.height - 34) };
   return (
     <div className="tip" style={style} aria-hidden="true">
       <b>{title}</b>

@@ -8,7 +8,7 @@
 
 - [x] 2.1 Load three.js on demand and build the meshes from a map file
 - [x] 2.2 Draw floor, paler guessed floor, ledges, boxes, see-through walls and site names
-- [ ] 2.3 Draw thrower, aim line, other players and landings by label
+- [x] 2.3 Draw thrower, aim line, other players and landings by label
 - [x] 2.4 Add orbit, move, zoom, reset, touch and keyboard
 - [x] 2.5 Add the thrower's view with its note
 - [x] 2.6 Free memory on close, and reuse the map when the next throw opens
@@ -17,7 +17,7 @@
 
 - [x] 3.1 Open from the map, the event list and lists of casts, at the same moment
 - [x] 3.2 Drive 3D from the shared clock, and restore the replay on close
-- [ ] 3.3 Add the utility card with name, player, time, spot, aim, precision and landing label
+- [x] 3.3 Add the utility card with name, player, time, spot, aim, precision and landing label
 - [x] 3.4 Add the fallback for no 3D support and for maps without a 3D shape
 
 ## 4. Whole match
