@@ -11,6 +11,7 @@ from dataclasses import replace
 from itertools import combinations
 from pathlib import Path
 
+from . import start
 from .ai.tips import brief
 from .catalog import Game
 from .library import Library
@@ -83,6 +84,7 @@ def save(settings: Settings) -> list[str]:
             (data / file.parent.name).mkdir(exist_ok=True)
             shutil.copyfile(file, data / file.parent.name / file.name)
     write_json(data / "catalog.json", library.for_page())
+    write_json(data / "start.json", start.pick(data, games))
     try:
         replace_folder(new, folder)
     except OSError as error:

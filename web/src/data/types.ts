@@ -808,3 +808,15 @@ export interface PlanSimilar extends SimilarFile {
   games: string[];
   plans: (Similar & { side: Side; plan: string })[];
 }
+
+/** What the first screen of the public demo leads to. See src/cloudvision/start.py. */
+export const START_FORMAT = 1;
+
+export interface Start {
+  format: number;
+  round: { match: string; n: number; t: number; text: string; /** Rounds of other matches that the win chance comes from. */ learned: number } | null;
+  throw: { match: string; n: number; cast: string; t: number; player: string; ability: string; amount: number; hurt: number } | null;
+  summary: { match: string } | null;
+  /** `map` is the map file. */
+  tip: { team: string; name: string; map: string; side: Side; plan: string; beaten: number; worked: number } | null;
+}
