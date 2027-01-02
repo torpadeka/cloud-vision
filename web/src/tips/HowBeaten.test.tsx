@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { Beaten, PlanTip } from '../data/types';
+import type { Beaten, CounterBrief, PlanTip } from '../data/types';
 import { serve } from '../testing';
 import { HowBeaten } from './HowBeaten';
 
@@ -19,6 +19,14 @@ const tip = (change: Partial<PlanTip> = {}): PlanTip => ({
   ...change,
 });
 const file = (...tips: PlanTip[]): Beaten => ({ format: 2, id: 's1-1', why: null, tips });
+
+const brief: CounterBrief = {
+  key: 'example', problem: null, canWrite: true,
+  lines: [{
+    kind: 'Test in practice', text: 'Rehearse using recon near A in the first 20 seconds.',
+    facts: ['practice-1'], model: null, rounds: ['s1-1:3', 's2-1:3'],
+  }],
+};
 
 afterEach(() => {
   cleanup();
@@ -69,6 +77,54 @@ it('names other teams as the source', async () => {
   const box = await ask(file(tip({ source: 'others', beaten: 120, games: 80, here: [], elsewhere: [] })));
   expect(box.textContent).toContain('Not beaten in this match.');
   expect(box.textContent).toContain('so the counts are from other teams with the same plan on this map: 120 rounds in 80 games.');
+});
+
+it('opens each lineup just before its throw and keeps drills at ten seconds', async () => {
+  const rounds = ['s1-1:3', 's2-1:3'];
+  const cue = { kind: 'Spot it' as const, text: 'Look for Sova using Owl Drone from A Main.', rounds, facts: ['spot'], model: null };
+  const box = await ask(file(tip({
+    sign: { player: 'p', agent: 'sova', ability: 'owl-drone', spot: 1, rounds, followed: rounds, late: [],
+      place: 'A Main', times: { 's1-1:3': -14.521, 's2-1:3': 4 } },
+    replays: { 's1-1': { date: '2026-01-02', teams: ['Red', 'Blue'] }, 's2-1': { date: '2026-01-05', teams: ['Red', 'Gold'] } },
+    brief: { ...brief, lines: [cue, ...brief.lines] },
+  })));
+  const panel = within(box).getByRole('region', { name: 'Counter tip' });
+  expect(hrefs(panel)).toEqual([
+    ['Round 3 (2 Jan 2026, Red vs Blue)', '#/match/s1-1/round/3?t=-15.521&r=s1-1%3A3&r=s2-1%3A3'],
+    ['Round 3 (5 Jan 2026, Red vs Gold)', '#/match/s2-1/round/3?t=3&r=s1-1%3A3&r=s2-1%3A3'],
+    ['Round 3 (2 Jan 2026, Red vs Blue)', '#/match/s1-1/round/3?t=10&r=s1-1%3A3&r=s2-1%3A3'],
+    ['Round 3 (5 Jan 2026, Red vs Gold)', '#/match/s2-1/round/3?t=10&r=s1-1%3A3&r=s2-1%3A3'],
+  ]);
+});
+
+it('names both games when examples share a number and keeps the evidence after an AI failure', async () => {
+  const box = await ask(file(tip({ brief })));
+  const panel = within(within(box).getByRole('region', { name: 'Counter tip' }));
+  expect(panel.getByRole('link', { name: 'Round 3 (s2-1)' }).getAttribute('href')).toBe('#/match/s2-1/round/3?t=10&r=s1-1%3A3&r=s2-1%3A3');
+  fireEvent.click(panel.getByRole('button', { name: 'Write with AI' }));
+  expect(await panel.findByRole('status')).toBeTruthy();
+  expect(panel.getByText(/Rehearse using recon/)).toBeTruthy();
+  expect(within(box).getAllByRole('table')).toHaveLength(2);
+});
+
+it('labels AI lines, offers another attempt and keeps the fixed note', async () => {
+  const box = await ask(file(tip({ brief })));
+  const ai = { ...brief, lines: brief.lines.map((line) => ({ ...line, model: 'sample-model', text: 'Try using recon near A in the first 20 seconds.' })) };
+  const { answer, asked } = serve({ 'POST api/ai/tips/s1-1/example': ai });
+  vi.stubGlobal('fetch', vi.fn(answer));
+  fireEvent.click(within(box).getByRole('button', { name: 'Write with AI' }));
+  expect(await within(box).findByText(/Written by AI/)).toBeTruthy();
+  expect(box.textContent).toContain('sample-model');
+  expect(box.textContent).toContain('Ideas to test in practice, not proven counters.');
+  expect(within(box).getByRole('button', { name: 'Write again' })).toBeTruthy();
+  expect(asked).toEqual(['POST api/ai/tips/s1-1/example']);
+});
+
+it('shows practice ideas with AI off and keeps the AI button out of static exports', async () => {
+  const box = await ask(file(tip({ brief: { ...brief, canWrite: false, problem: 'AI text is off.' } })));
+  expect(box.textContent).toContain('AI text is off.');
+  expect(box.textContent).toContain('Rehearse using recon');
+  expect(within(box).queryByRole('button', { name: /Write/ })).toBeNull();
 });
 
 it('says when there is no clear answer, and still lists the rounds', async () => {

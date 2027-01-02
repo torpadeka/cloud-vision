@@ -23,6 +23,7 @@ from ..ai import player_plan
 from ..ai.choice import Choice, Draft
 from ..ai.models import NoList
 from ..ai.service import FALLBACK, SUGGESTED, BadService, Off
+from ..ai.tips import brief
 from ..ai.writer import Writer
 from ..library import Library, as_dict
 from ..maps import minimaps
@@ -158,7 +159,21 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
     def read_beaten(name: str) -> Response:
         if not SAFE_ID.fullmatch(name) or not library.is_ready(name):
             raise HTTPException(404)
-        return Response(orjson.dumps(library.beaten(name)), media_type="application/json", headers=FRESH)
+        found = library.beaten(name)
+        for tip in found["tips"]:
+            tip["brief"] = brief(tip, writer)
+        return Response(orjson.dumps(found), media_type="application/json", headers=FRESH)
+
+    @app.post("/api/ai/tips/{name}/{key}")
+    def write_tip(name: str, key: str) -> dict:
+        """Accept only a reference to the evidence the coach saw, never a browser-supplied prompt."""
+        if not SAFE_ID.fullmatch(name) or not library.is_ready(name):
+            raise HTTPException(404)
+        for tip in library.beaten(name)["tips"]:
+            current = brief(tip)
+            if current and current["key"] == key:
+                return brief(tip, writer, write=True)
+        return _problem("The rounds changed. Reopen the tip to see the new counts.", 409)
 
     @app.get("/data/lineups/{name}.json")
     def read_lineups(name: str) -> Response:

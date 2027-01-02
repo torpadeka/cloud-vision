@@ -139,13 +139,35 @@ class Library:
         alike = [g for g in self._catalog.usable(game.map, game.made_up) if g.map_file == game.map_file]
         ready = [g for g in alike if self.is_ready(g.id)]
         dates = {s.id: s.date for s in self._catalog.series}
-        own, missing = {}, {}
+        own, missing, imported = {}, {}, {}
         for team in game.team_ids:
             usual = usual_games(alike, team, game, dates)
             here = [g for g in usual if g in ready]
+            imported[team] = here
             missing[team] = len(usual) - len(here)
             own[team] = [one for g in here for one in self._seen_in(g, game_map) if one.team == team]
         found = beaten.of_match(match, game.map_file, game_map, own, missing, lambda: (one for g in ready for one in self._seen_in(g, game_map)))
+        for team, games in imported.items():
+            eligible = [t for t in found["tips"] if t["team"] == team and t["source"] and t["buy"] == "gun"]
+            if not eligible or len(games) < lineups.GAMES:
+                continue
+            repeated = lineups.find([read_json(self.store.game(g.id)) for g in games], team, game_map.place)
+            plan_of = {one.id: one.plan for one in own[team] if one.buy == "gun"}
+            for tip in eligible:
+                cues = signs.find(repeated, tip["side"], tip["plan"], plan_of, for_tip=True)
+                tip["sign"] = next(iter(cues), None)
+        teams = {s.id: [name for _, name in s.teams] for s in self._catalog.series}
+        for tip in found["tips"]:
+            if not tip["source"]:
+                continue
+            examples = {w["round"] for w in tip["watch"]}
+            examples.update(r for fact in tip["did"] for r in fact["examples"])
+            if sign := tip.get("sign"):
+                examples.update(sign["times"])
+            tip["replays"] = {}
+            for key in sorted({r.rpartition(":")[0] for r in examples}):
+                g = self._catalog.games[key]
+                tip["replays"][key] = {"date": g.date, "teams": teams[g.series]}
         # Made-up matches say nothing about the real game, and the other way round.
         tested = read_json(self.store.rule_test("real")) if not game.made_up and self.store.has_rule_test("real", rules.FORMAT) else None
         return rules.add(found, tested, game.map_file, game_map.areas.names)
