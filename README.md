@@ -169,7 +169,7 @@ Below that is what the other team did in those rounds, and apart from it how the
 
 The panel doesn't say why a round was won, and it never promises that something works. We tested that, and past rounds can't tell. The numbers are in `openspec/changes/add-counter-tips/design.md`. The first look on a map with many imported games can take 15 seconds.
 
-When enough rounds are available, the short tip shows what to look for, what the other team did, rounds to watch and a drill to try. An early lineup names the agent, ability and place. Its examples open a second before each throw, even before the barriers drop. Drill examples open at 10 seconds. When an action was just as common in rounds where the plan worked, the tip says so.
+When enough rounds are available, the short tip shows what to look for, what the other team did, rounds to watch and a drill to try. An early lineup names the agent, ability and place. Its examples open a second before each throw, even before the barriers drop. Drill examples open at 10 seconds. When an action was just as common in rounds where the plan worked, the tip says so. If nothing it counted is worth a try, it says that too.
 
 With AI set up, **Write with AI** makes a request to the chosen model to vary the opening words of each line. The evidence stays fixed. The app checks every line and fills gaps with the original wording. **Write again** requests a new version. Opening a saved tip makes no AI request.
 

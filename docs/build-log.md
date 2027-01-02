@@ -420,6 +420,17 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Closing the tip left it in the address, so it opened again on the way back.
 - A first screen with a missing link could have been published. `save-demo` now ends with an error.
 
+## 2 January 2027: tips no longer suggest what helped the plan (issue #95)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- An idea to try has to be at least as common in the rounds where the plan was beaten. Otherwise only its counts are shown. A tip without any idea says so.
+
+**What the agent's own checks found**
+- On 36 real matches from Haven, Lotus and Ascent, 12 to 14% of the ideas were clearly more common when the plan worked. The counts next to them were right, so checks that only compared numbers had passed.
+- After the fix, a recount from the printed lines found none in 2,317 ideas. 129 of 1,576 tips have no idea left.
+
 ## 2 January 2027: the demo's matches on Haven (issue #36)
 
 **Tools:** Claude Code (Claude Opus 5.6).
