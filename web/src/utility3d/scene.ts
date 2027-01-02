@@ -93,6 +93,7 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
     line.visible = !eyes && !!aimOf(selected) && line.geometry.hasAttribute('position');
     ring.visible = !eyes;
     landing.visible = landed && !eyes;
+    utility.visible = !eyes;
     for (const body of players.children) body.visible = !(eyes && body.name === selected.player) && body.userData.alive;
     resize();
   }
@@ -159,7 +160,6 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
       body.scale.setScalar(faded && !atThrow ? 0.75 : 1);
     });
     // Reuse a marker for each simultaneous cast as the replay advances.
-    utility.visible = !eyes;
     for (const mark of utility.children) mark.visible = false;
     let count = 0;
     for (const other of shown.casts) {
