@@ -463,7 +463,8 @@ def _samples(args) -> int:
 
 
 def _save_demo(args) -> int:
-    from . import demo
+    from . import demo, start
+    from .store import read_json
 
     if _samples(args):
         return 1
@@ -473,6 +474,8 @@ def _save_demo(args) -> int:
     except demo.NotSaved as error:
         print(f"{error} Nothing was saved.", file=sys.stderr)
         return 1
+    if lost := start.missing(read_json(demo.folder_of(settings) / "data" / "start.json")):
+        print(f"The first screen has no link to: {', '.join(lost)}. No made-up match has a good example.", file=sys.stderr)
     print(f"{len(matches)} made-up matches and the app are in {demo.folder_of(settings)}")
     return 0
 

@@ -79,6 +79,17 @@ From the data license and its README:
 
 **The demo's made-up matches are played on Haven.** The generator can use any finished map file, so judges see a map they know. If the organizers say no to public map shapes, the demo uses the made-up map.
 
+Two things a trial on 2 January 2027 showed, before this can be built:
+- The matches need a map file of their own, such as `haven-demo`. Under the name `haven`, building their map would overwrite the real one on a PC with GRID data.
+- The generator's defenders only know maps with two sites. In 8 trial matches on Haven, attackers won 132 of 173 rounds, against 82 of 160 on the made-up map.
+
+**The links of "Start here" are picked by rule when the demo is made** (#36), so they can't break when the made-up matches change:
+- The round has the biggest swing in win chance of all matches, and the summary is of the same match.
+- The throw did the most damage. It counts only if the player used that ability once in the round and the damage came within 10 seconds, because GRID doesn't say which throw hurt somebody. That limit is a guess.
+- The tip is the plan with the most beaten rounds of the team itself. Attack plans come first, because "Lean B" explains itself and "2-3" doesn't. A tip is left out if one of its practice ideas was more common when the plan worked.
+
+Alternative: fixed links in the page. They would break without a word the next time the generator changes.
+
 **Without the code, the demo has only made-up matches.** The browser can import GRID directly from Cloud9, but a fresh browser would have to start Python and download about 12 MiB of runtime before opening a real match. The desktop app and the submission video are the real-match paths. See the browser import experiment below. This is for everyone without the access code. With it, Python starts only when someone opens a real match, so nobody else waits for it.
 
 **AI text for the made-up matches is prepared on our PC,** saved with them and marked as written by AI. Showing it needs no key. The key for live AI is a secret setting on Vercel and never reaches the browser.

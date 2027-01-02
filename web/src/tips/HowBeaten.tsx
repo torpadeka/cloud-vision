@@ -23,8 +23,8 @@ interface Asked {
 }
 
 /** A button for one plan, and the panel with the rounds in which it was beaten. */
-export function HowBeaten({ onOpen, ...asked }: Asked & { onOpen?: () => void }) {
-  const [open, setOpen] = useState(false);
+export function HowBeaten({ onOpen, startOpen = false, ...asked }: Asked & { onOpen?: () => void; /** A link led to the panel. */ startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   return (
     <>
       <button

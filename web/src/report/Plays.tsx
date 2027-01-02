@@ -26,6 +26,8 @@ interface Props {
   playbook: Playbook;
   side: Side;
   chosen: string | undefined;
+  /** Show how the chosen plan was beaten right away. */
+  withTip?: boolean;
   /** Their latest game on this map, and if other games than the usual ones are chosen. */
   game: string;
   ownChoice: boolean;
@@ -35,7 +37,7 @@ interface Props {
 }
 
 /** The plans of one side: where they stood on the map, and what followed, next to the same plan of the teams they faced. */
-export function Plays({ name, map, mapFile, madeUp, lineups, playbook, side, chosen, game, ownChoice, letters, nameOf, onChange }: Props) {
+export function Plays({ name, map, mapFile, madeUp, lineups, playbook, side, chosen, withTip, game, ownChoice, letters, nameOf, onChange }: Props) {
   const flat = useFlatMap(mapFile, madeUp);
   const outline = useOutline(mapFile);
   const [all, setAll] = useState(false);
@@ -86,7 +88,7 @@ export function Plays({ name, map, mapFile, madeUp, lineups, playbook, side, cho
         <>
           <OnePlan plan={plan} group={group} name={name} team={playbook.team} map={map}>
             <Signs signs={lineups.plans.groups.find((g) => g.side === side)?.plans.find((p) => p.name === plan.name)?.signs ?? []} lineups={lineups} side={side} nameOf={nameOf} />
-            <p><HowBeaten key={plan.name} game={game} team={playbook.team} side={side} buy="gun" plan={plan.name} ownChoice={ownChoice} latest /><SimilarRounds asked={{ of: 'plan', team: playbook.team, side, plan: plan.name, games: playbook.games.map((g) => g.id) }} /></p>
+            <p><HowBeaten key={plan.name} game={game} team={playbook.team} side={side} buy="gun" plan={plan.name} ownChoice={ownChoice} latest startOpen={withTip && plan.name === chosen} /><SimilarRounds asked={{ of: 'plan', team: playbook.team, side, plan: plan.name, games: playbook.games.map((g) => g.id) }} /></p>
           </OnePlan>
           <AllPlans group={group} team={playbook.team} name={name} />
           <div className="scout-notes">

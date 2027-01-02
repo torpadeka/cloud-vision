@@ -396,3 +396,16 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - The history is clean. A count with another method confirmed that all 1,196 versions of files in 126 commits were looked at. Test data that was added to a copy and deleted again was found.
 - The shared PyCharm files named a folder on one of our PCs. They now name the interpreter `uv (cloudvision)`. Everyone may have to pick the interpreter once.
 - The README still lacks screenshots, the steps for the GRID data, limits and credits, and `docs/method.md` doesn't exist. The command says so until #38 is done.
+
+## 2 January 2027: the first screen of the demo (issue #36)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- "Start here": what the app is, that all matches are made up, and four links that open a round, a throw in 3D, a summary and a tip at the right moment. A tip has its own address now.
+
+**What the agent's own checks found**
+- In Chrome, all four links opened at their moment within half a second, going back led to the start, and the page asked no other website for anything.
+- The first tip it picked was for a defense called "2-3", which says nothing to a newcomer. Attack plans come first now.
+- The demo is still on the made-up map. A trial on Haven showed that the generator's defenders can't hold three sites: attackers won 132 of 173 rounds.
+- Nobody outside the team has tried the demo yet.
