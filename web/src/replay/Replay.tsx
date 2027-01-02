@@ -1,7 +1,9 @@
 import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { loadLandings } from '../data/load';
 import type { Match, Round } from '../data/types';
 import { countdown, HOW, mapName } from '../data/words';
 import { RoundStrip } from '../match/RoundStrip';
+import { useCounts } from '../match/useCounts';
 import { NOTICE } from '../ui/notice';
 import { Choice, Message } from '../ui/parts';
 import { type At, readList, toMatch, toRound, toRounds } from '../ui/route';
@@ -67,6 +69,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
   const flat = useFlatMap(mapFile, match.madeUp);
   const icons = useIcons();
   const chances = useSiteChances(match.id);
+  const landings = useCounts(match.id, loadLandings);
   const teams = useMemo(() => match.teams.map((t) => t.id).sort((a, b) => order.indexOf(a) - order.indexOf(b)), [match, order]);
   const marks = useMemo(() => letters(match.players), [match]);
   const shown = stateAt(match, round, time, selected);
@@ -125,7 +128,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
         <SiteMeter chances={chances} round={round} time={time} />
       </div>
       {flat ? (
-        <Stage match={match} round={round} shown={shown} flat={flat} teams={teams} letters={marks} icons={icons} pointed={pointed} onPoint={setPointed} />
+        <Stage match={match} round={round} shown={shown} flat={flat} teams={teams} letters={marks} icons={icons} landings={landings} pointed={pointed} onPoint={setPointed} />
       ) : (
         <div className="stage" />
       )}
@@ -157,7 +160,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
         {panel === 'players' ? (
           <Teams match={match} round={round} shown={shown} teams={teams} letters={marks} onPoint={setPointed} />
         ) : (
-          <EventList match={match} round={round} time={time} teams={teams} sites={sites} icons={icons} selected={selected} />
+          <EventList match={match} round={round} time={time} teams={teams} sites={sites} icons={icons} landings={landings} selected={selected} />
         )}
         <RoundPlans match={match} round={round} teams={teams} />
       </div>

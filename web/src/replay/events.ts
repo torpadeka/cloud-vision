@@ -1,6 +1,7 @@
 import { abilityOf } from '../data/abilities';
 import { agentName } from '../data/words';
-import type { Cast, Kill, Match, Round, Vec3 } from '../data/types';
+import type { Cast, Kill, Landing, Landings, Match, Round, Vec3 } from '../data/types';
+import { landingOf, tellLanding } from './landing';
 import { type Moment, moments, type Site, tell } from './moments';
 import { involves, type Selection, showsPlayer } from './selection';
 
@@ -28,22 +29,22 @@ const typeName = (cast: Cast) => {
 };
 
 /** One row in words, such as "ochre used Toxic Screen" with "Wall". */
-export function tellEvent(event: RoundEvent, match: Match, round: Round, sites: Site[]): { text: string; more: string } {
+export function tellEvent(event: RoundEvent, match: Match, round: Round, sites: Site[], landings?: Landings | null): { text: string; more: string } {
   if (event.kind === 'moment') return tell(event.moment, match, round, sites);
   const { cast } = event;
   const name = match.players.find((p) => p.id === cast.player)?.name ?? 'Someone';
-  return { text: `${name} used ${abilityOf(cast.ability).name}`, more: `${typeName(cast)}${cast.pos ? '' : ', no position recorded'}` };
+  const { label } = tellLanding(landingOf(landings, round, cast));
+  return { text: `${name} used ${abilityOf(cast.ability).name}`, more: `${typeName(cast)}. ${label}${cast.pos ? '' : '. No position recorded'}` };
 }
 
 /** Where the player aimed, or null if that says nothing about this ability. */
 export const aimOf = (cast: Cast): Vec3 | null => (abilityOf(cast.ability).landing === 'not_possible' ? null : cast.view);
 
-/** The card of a mark on the map. The data only knows where the player stood, never where the ability landed. */
-export function describeCast(cast: Cast, match: Match): { title: string; state: string } {
+/** The card of a mark on the map: who used what from here, and what is known about where it landed. */
+export function describeCast(cast: Cast, match: Match, landing: Landing): { title: string; state: string; landing: { label: string; why: string } } {
   const player = match.players.find((p) => p.id === cast.player);
   const who = player ? `${player.name}, ${agentName(player.agent)}. ` : '';
-  const { name, landing } = abilityOf(cast.ability);
+  const used = landing.label === 'not_possible' ? 'used' : 'thrown';
   const rough = cast.precision === 'rough' ? ' (rough position)' : '';
-  const from = landing === 'not_possible' ? `used from here${rough}. The data does not record where it went` : `thrown from here${rough}`;
-  return { title: name, state: `${who}${typeName(cast)}, ${from}` };
+  return { title: abilityOf(cast.ability).name, state: `${who}${typeName(cast)}, ${used} from here${rough}`, landing: tellLanding(landing) };
 }

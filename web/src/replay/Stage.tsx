@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { abilityOf } from '../data/abilities';
-import type { Cast, Kill, Match, Round, Spot } from '../data/types';
+import type { Cast, Kill, Landings, Match, Round, Spot } from '../data/types';
 import { mapName } from '../data/words';
 import { Badge, type Icons } from './AbilityIcon';
 import { Aim, CastShape, placeSigns } from './CastMark';
 import { useClock } from './clock';
 import { aimOf, describeCast, killId } from './events';
+import { estimateOf, landingOf } from './landing';
+import { LandingMark } from './LandingMark';
 import { MapBack } from './MapBack';
 import { describe } from './say';
 import { toggle } from './selection';
@@ -26,20 +28,21 @@ interface Props {
   teams: string[];
   letters: Record<string, string>;
   icons: Icons;
+  landings: Landings | null | undefined;
   /** The player that is pointed at, here or in the list. */
   pointed: string | null;
   onPoint: (player: string | null) => void;
 }
 
 /** The map with everything that is on it at this moment. */
-export function Stage({ match, round, shown, flat, teams, letters, icons, pointed, onPoint }: Props) {
+export function Stage({ match, round, shown, flat, teams, letters, icons, landings, pointed, onPoint }: Props) {
   const { box, size } = useStageBox();
   const bounds = useMemo(() => boundsOf(flat.drawing, flat.minimap?.place ?? null, match), [flat, match]);
   const { view, dragging, handlers, reveal, ...zoom } = useCamera(box, bounds, size);
 
   const { selected, select, event, time, show } = useClock();
   // Going to an event also goes to its place, if the coach looks at another part of the map.
-  const places = useMemo(() => (event ? placesOf(event, time, round) : NOWHERE), [event, time, round]);
+  const places = useMemo(() => (event ? placesOf(event, time, round, landings) : NOWHERE), [event, time, round, landings]);
   useEffect(() => reveal(places), [places, reveal]);
   const [over, setOver] = useState<Cast | null>(null);
   const casts = shown.casts.filter((c) => c.pos && onMap([c.pos[0], c.pos[1]]));
@@ -63,6 +66,8 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
     return placeSigns(drawn, (c) => view.at([c.pos![0], c.pos![1]]), (c) => (hasIcon(c) ? 11 : 17), CAST_SHOWN, (c) => (stood.get(c.id) ?? []).map(view.at));
   }, [round, view, hasIcon, stood]);
   const onTop = casts.filter((c) => c !== card).concat(card ?? []);
+  const about = card && describeCast(card, match, landingOf(landings, round, card));
+  const estimate = card && estimateOf(card, landingOf(landings, round, card));
   const kill = shown.kills.find((k) => killId(round, k) === event);
   const named = pointed ?? (selected?.kind === 'player' ? selected.id : null);
   const visible = shown.players.filter((p) => !p.hidden);
@@ -84,6 +89,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
     >
       <MapBack flat={flat} view={view} />
       <svg className="marks" width={size.width} height={size.height}>
+        {about && estimate && <LandingMark estimate={estimate} label={about.landing.label} team={shape(match.players.find((p) => p.id === card.player)?.team ?? '')} view={view} />}
         {onTop.map(used)}
         {order.filter((p) => p.died !== null).map(mark)}
         {shown.spike?.pos && <Spike state={shown.spike.state} at={view.at(shown.spike.pos)} />}
@@ -92,7 +98,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
         ))}
         {order.filter((p) => p.died === null).map(mark)}
       </svg>
-      {card?.pos && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={38} {...describeCast(card, match)} />}
+      {card?.pos && about && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={38} clear={estimate ? view.at(estimate.to)[0] : undefined} {...about} />}
       {!card && label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}
       <ZoomButtons {...zoom} />
     </div>
@@ -102,7 +108,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
     if (!cast.pos) return null;
     const [x, y] = view.at([cast.pos[0], cast.pos[1]]);
     const team = shape(match.players.find((p) => p.id === cast.player)?.team ?? '');
-    const about = describeCast(cast, match);
+    const about = describeCast(cast, match, landingOf(landings, round, cast));
     const [dx, dy] = signs.get(cast.id) ?? [0, 0];
     return (
       // The event list does the same with the keyboard.
@@ -112,7 +118,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
         transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
         data-cast={cast.id}
         role="img"
-        aria-label={`${about.title}. ${about.state}`}
+        aria-label={`${about.title}. ${about.state}. ${about.landing.label}. ${about.landing.why}`}
         onPointerEnter={() => setOver(cast)}
         onPointerLeave={() => setOver(null)}
         onClick={() => show(cast.t, cast.id)}
@@ -154,12 +160,13 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, pointe
 
 const NOWHERE: Spot[] = [];
 
-/** Where the clicked event happened, while the clock still stands at it. */
-function placesOf(event: string, time: number, round: Round): Spot[] {
+/** Where the clicked event happened, and where it hurt someone, while the clock still stands at it. */
+function placesOf(event: string, time: number, round: Round, landings: Landings | null | undefined): Spot[] {
   const kill = round.kills.find((k) => killId(round, k) === event && k.t === time);
   const cast = round.casts.find((c) => c.id === event && c.t === time);
+  const landing = cast && landingOf(landings, round, cast);
   const spike = event === 'plant' || event === 'defuse' ? round[event] : null;
-  const found = [kill?.pos, kill?.killerPos, cast?.pos && ([cast.pos[0], cast.pos[1]] as Spot), spike?.t === time && spike.pos];
+  const found = [kill?.pos, kill?.killerPos, cast?.pos && ([cast.pos[0], cast.pos[1]] as Spot), spike?.t === time && spike.pos, landing?.label === 'estimated_area' && landing.at];
   const known = found.filter((pos): pos is Spot => !!pos && onMap(pos));
   return known.length ? known : NOWHERE;
 }
@@ -211,15 +218,21 @@ function Shot({ kill, view, team }: { kill: Kill; view: View; team: Shape }) {
   return <path className={`shot ${team}`} d={`M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`} />;
 }
 
-function Tip({ at: [x, y], view, title, state, beside = 18 }: { at: [number, number]; view: View; title: string; state: string; beside?: number }) {
+function Tip({ at: [x, y], view, title, state, landing, beside = 18, clear }: { at: [number, number]; view: View; title: string; state: string; landing?: { label: string; why: string }; beside?: number; /** The card must not hide what is here. */ clear?: number }) {
   if (!inPicture(view, [x, y])) return null;
   // On the side of the mark where there is room.
-  const left = x > view.width / 2;
+  const room = beside + 230;
+  const left = clear === undefined || clear === x ? x > view.width / 2 : clear > x ? x > room : view.width - x < room;
   const style = { top: Math.min(Math.max(y, 34), view.height - 34), ...(left ? { right: view.width - x + beside } : { left: x + beside }) };
   return (
     <div className="tip" style={style} aria-hidden="true">
       <b>{title}</b>
       <span>{state}</span>
+      {landing && (
+        <p>
+          <b>{landing.label}.</b> {landing.why}
+        </p>
+      )}
     </div>
   );
 }
