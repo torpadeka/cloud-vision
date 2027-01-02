@@ -494,3 +494,32 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 **What the reviews by Cavinee and Sstvnnn found**
 - Five lines said "they had" right after one player's name, although the whole team was meant. They say "the team" now.
 - A printed or copied plan didn't say that AI wrote some of its lines. Each such part says so now.
+
+## 2 January 2027: lineups open in 3D (issue #22)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- A round on the Lineups page opens the throw in the replay and in 3D beside it. Before, only the replay opened.
+
+**What the agent's own checks found**
+- On real matches, all 4,547 links lead to the right throw. In Chrome, 8 of 8 opened in 3D.
+
+**What Cavinee's review found**
+- All 11,294 lineup throws of the finished demo belong to the right player, ability and time.
+
+## 3 January 2027: README and method (issue #38)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- A README that takes a stranger from an empty folder to the running app, with pictures, limits and credits.
+- `docs/method.md`, with the test results and weak spots of every part.
+
+**What the agent's own checks found**
+- The site meter and similar rounds were computed again on all 1,983 real matches. All 28 rows are the same as in the design files.
+- The design said that the win chance is within 4.1 points on any single map. The two versions of Abyss are off by 7.2 and 6.6.
+- Following the README from an empty folder worked, on the same PC and with GRID data that was already there.
+
+**Still open**
+- Nobody has followed the README on another PC yet.

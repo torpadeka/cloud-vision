@@ -19,8 +19,8 @@ def aim(degrees):
     return [math.cos(math.radians(degrees)), math.sin(math.radians(degrees)), 0.0]
 
 
-def throw(x=0.0, turn=0.0, t=-5.0, player="r1", ability="snake-bite", z=0.0, slot="GRENADE", precision="good", pos=True):
-    return {"t": t, "player": player, "ability": ability, "slot": slot, "pos": [x, 0.0, z] if pos else None, "view": aim(turn) if pos else None, "precision": precision}
+def throw(x=0.0, turn=0.0, t=-5.0, player="r1", ability="snake-bite", z=0.0, slot="GRENADE", precision="good", pos=True, cast="c1"):
+    return {"id": cast, "t": t, "player": player, "ability": ability, "slot": slot, "pos": [x, 0.0, z] if pos else None, "view": aim(turn) if pos else None, "precision": precision}
 
 
 def match(n, *rounds, red="defense", agent="viper"):
@@ -89,12 +89,12 @@ def test_same_answer_in_any_order_of_the_games():
 
 
 def test_what_a_spot_shows():
-    found = lineups.find([match(1, [throw(0, t=-20.0)], [throw(10, t=-10.0)], []), match(2, [throw(90, t=4.0)])], "red", lambda x, y: f"at {x:.0f}")
+    found = lineups.find([match(1, [throw(0, t=-20.0, cast="c4")], [throw(10, t=-10.0)], []), match(2, [throw(90, t=4.0, cast="c7")])], "red", lambda x, y: f"at {x:.0f}")
     [ability] = found["abilities"]
     [spot] = ability["spots"]
     assert found["rounds"] == {"attack": [], "defense": ["g1-1:1", "g1-1:2", "g1-1:3", "g2-1:1"]}
     assert (spot["pos"], spot["place"], spot["t"]) == ([10, 0.0, 0.0], "at 10", -10.0), "a throw that happened, and the middle time"
-    assert spot["throws"] == [{"round": "g1-1:1", "t": -20.0}, {"round": "g1-1:2", "t": -10.0}, {"round": "g2-1:1", "t": 4.0}]
+    assert spot["throws"] == [{"round": "g1-1:1", "t": -20.0, "cast": "c4"}, {"round": "g1-1:2", "t": -10.0, "cast": "c1"}, {"round": "g2-1:1", "t": 4.0, "cast": "c7"}]
 
 
 def test_rough_only_if_every_throw_is():

@@ -11,7 +11,7 @@ const played = (n: number, change: Partial<Series> = {}, game = {}): Series =>
   series(`s${n}`, { date: `2026-01-0${n}`, games: [{ id: `s${n}-1`, n: 1, map: 'haven', mapFile: 'haven', score: [13, 9], ready: true, whyNot: null, ...game }], ...change });
 
 const spot = (place: string | null, rounds: string[], change: Partial<LineupSpot> = {}): LineupSpot => ({
-  pos: [1000, 1000, 0], view: [1, 0, 0], place, t: -16.2, rounds: rounds.length, games: 2, rough: false, throws: rounds.map((round, i) => ({ round, t: -16 - i })), stance: { pos: [900, 950, 10], view: [0, 1, 0] }, confirmed: null, ...change,
+  pos: [1000, 1000, 0], view: [1, 0, 0], place, t: -16.2, rounds: rounds.length, games: 2, rough: false, throws: rounds.map((round, i) => ({ round, t: -16 - i, cast: `c${i + 5}` })), stance: { pos: [900, 950, 10], view: [0, 1, 0] }, confirmed: null, ...change,
 });
 const ability = (change: Partial<RepeatedAbility> = {}): RepeatedAbility => ({
   side: 'defense', player: 'ann', agent: 'viper', ability: 'toxic-screen', used: ['s1-1:1', 's1-1:2', 's2-1:1', 's2-1:2'], repeated: ['s1-1:1', 's1-1:2', 's2-1:1'], label: 'prepare',
@@ -92,12 +92,12 @@ it('sorts abilities by what to do about them, and shows the spots of the first',
   expect(screen.getByRole('link', { name: 'Watch 3 rounds' }).getAttribute('href')).toBe('#/rounds?r=s1-1%3A1&r=s1-1%3A2&r=s2-1%3A1&t=-16.2&sel=pann');
 });
 
-it('opens each round at the moment of the throw', async () => {
+it('opens each round at the moment of the throw, with the throw in 3D', async () => {
   await open();
   await board();
   const href = (name: string) => screen.getAllByRole('link', { name }).map((a) => a.getAttribute('href'));
-  expect(href('Round 2, 17 s before the barriers drop')).toEqual(['#/match/s1-1/round/2?t=-17&sel=pann']);
-  expect(href('Round 1, 16 s before the barriers drop')).toEqual(['#/match/s1-1/round/1?t=-16&sel=pann']);
+  expect(href('Round 2, 17 s before the barriers drop')).toEqual(['#/match/s1-1/round/2?t=-17&sel=pann&cast=c6']);
+  expect(href('Round 1, 16 s before the barriers drop')).toEqual(['#/match/s1-1/round/1?t=-16&sel=pann&cast=c5']);
   const row = screen.getByRole('row', { name: /Near A, rough position/ });
   expect(within(row).getByRole('link').textContent).toBe('1 of 5 rounds');
 });
