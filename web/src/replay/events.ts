@@ -44,7 +44,7 @@ export const aimOf = (cast: Cast): Vec3 | null => (abilityOf(cast.ability).landi
 export function describeCast(cast: Cast, match: Match, landing: Landing): { title: string; state: string; landing: { label: string; why: string } } {
   const player = match.players.find((p) => p.id === cast.player);
   const who = player ? `${player.name}, ${agentName(player.agent)}. ` : '';
-  const used = landing.label === 'not_possible' ? 'used' : 'thrown';
+  const used = abilityOf(cast.ability).landing === 'not_possible' ? 'used' : 'thrown';
   const rough = cast.precision === 'rough' ? ' (rough position)' : '';
   return { title: abilityOf(cast.ability).name, state: `${who}${typeName(cast)}, ${used} from here${rough}`, landing: tellLanding(landing) };
 }

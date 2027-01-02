@@ -379,4 +379,5 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 **What the agent's own checks found**
 - The time limits were checked on every real throw with a certain cause, 292 to 3,982 per ability. Nine of ten guesses held. Razorvine can wait for most of a round, so its limit went from 90 to 180 seconds.
 - Pairing each hit for itself, as the prototype did, said of 140 Nanoswarms that they hurt someone, only because a victim ran from one aim toward another. Hits without a break now belong to one throw.
+- A second agent read the code and ran it over all real matches. It found damage credited to a shock bolt 0.02 seconds after it was thrown, and one area halfway between two victims 67 m apart. Both are fixed. Now all 24,568 areas in the real matches have a victim inside.
 - Nanoswarm keeps the prototype's 90 seconds, which loses 1.8% of the certain throws. They stay "not known yet".

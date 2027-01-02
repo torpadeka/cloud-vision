@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from '../App';
-import type { Landing } from '../data/types';
+import type { Landing, Vec3 } from '../data/types';
 import { cast, catalog, drawing, match, played, players, series, serve } from '../testing';
 import { useClock } from './clock';
 import { estimateOf } from './landing';
@@ -17,9 +17,9 @@ afterEach(() => {
 });
 
 /** One throw at 5 s, opened from its sign. It was thrown 10 m from zero on both axes, toward +y. */
-async function open(ability: string, landing?: Landing) {
+async function open(ability: string, landing?: Landing, view: Vec3 = [0, 0.5, 0.2]) {
   window.location.hash = '#/match/s1-1/round/1';
-  const casts = [cast('c1', 5, 'ann', ability, { view: [0, 0.5, 0.2] })];
+  const casts = [cast('c1', 5, 'ann', ability, { view })];
   vi.stubGlobal('fetch', vi.fn(serve({
     'data/catalog.json': catalog(series('s1')),
     'data/games/s1-1.json': match({ players, rounds: [played(1, { casts })] }),
@@ -78,6 +78,18 @@ it('keeps an estimate an area of the same size in meters, with soft edges, when 
   expect([edge?.getAttribute('offset'), edge?.getAttribute('stop-opacity')]).toEqual(['1', '0']);
 });
 
+it.each([[[1, 0, 0], -90], [[0, 1, 0], 0], [[1, 1, 0], -45]] as const)('turns the line with the aim %s', async (view, turn) => {
+  const page = await open('toxic-screen', { label: 'estimated_line' }, [...view]);
+  point(page);
+  expect(Number(/rotate\(([-\d.]+)\)/.exec(drawn(page)?.querySelector('g')?.getAttribute('transform') ?? '')?.[1])).toBeCloseTo(turn, 1);
+});
+
+it('says "used" of an ability placed on a screen, also when it hurt someone', async () => {
+  const page = await open('orbital-strike', { label: 'estimated_area', at: [2000, 3000], radius: 500 });
+  point(page);
+  expect(page.querySelector('.tip')?.textContent).toContain('used from here');
+});
+
 it('draws a line along the aim of a wall, and the place of a device', async () => {
   let page = await open('toxic-screen', { label: 'estimated_line' });
   point(page);
@@ -88,6 +100,7 @@ it('draws a line along the aim of a wall, and the place of a device', async () =
   point(page);
   expect(card(page)).toBe('Near the player. It is placed close to where they stand.');
   expect(drawn(page)?.querySelector('circle')).toBeTruthy();
+  expect(estimateOf(cast('c1', 5, 'ann', 'turret'), { label: 'near_player' })).toEqual({ from: [1000, 1000], to: [1000, 1000], radius: 500 });
   expect(estimateOf(cast('c1', 5, 'ann', 'toxic-screen', { view: [0, 0.5, 0.2] }), { label: 'estimated_line' })).toMatchObject({ from: [1000, 1000], to: [1000, 5000] });
 });
 

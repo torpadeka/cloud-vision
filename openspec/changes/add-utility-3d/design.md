@@ -42,6 +42,8 @@ Damage events always carry the victim's position. Molly, grenade and shock bolt 
 
 Hits with less than a second between them belong to one throw. Pairing each hit for itself said of 140 `nanoswarm` throws in all real matches that they hurt someone, only because a victim ran from one aim toward another.
 
+Three more rules keep the area true. A throw that was still in the air is not taken if an earlier one fits: the shortest flights of real throws are the limit. Victims more than 10 m apart never share an area, because halfway between them nobody was hurt. Where damage fits no throw, the card says only "not known yet", not that nobody was hurt.
+
 The guesses were checked on 2 January 2027, on every real throw that hurt someone and was the player's only one of that ability in the round. There it is certain which throw it was. `tests/test_landings.py` repeats the check.
 
 | Ability | Throws | First guess | Longest wait | Result |

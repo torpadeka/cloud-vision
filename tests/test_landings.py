@@ -45,6 +45,25 @@ def test_victims_after_the_first_moment_do_not_move_the_area():
     assert areas([(5, "r1", "snake-bite")], burning) == {"c1": [1150, 0]}
 
 
+def test_one_far_victim_does_not_pull_the_area_along():
+    hits = [(7, "r1", "snake-bite", x, 0) for x in (1000, 1100, 1900)]
+    assert areas([(5, "r1", "snake-bite")], hits) == {"c1": [1100, 0]}
+
+
+def test_victims_who_do_not_fit_into_one_area_are_not_put_into_one():
+    """Halfway between them, nobody was hurt."""
+    hits = [(7, "r1", "paint-shells", 1000, 0), (7.1, "r1", "paint-shells", 3000, 0)]
+    assert areas([(5, "r1", "paint-shells")], hits) == {"c1": [1000, 0]}
+
+
+def test_a_victim_in_the_arena_of_another_ability_is_not_on_the_map():
+    assert labels([(5, "r1", "snake-bite")], [(7, "r1", "snake-bite", -50_000, 0)]) == {"c1": {"label": "unknown"}}
+
+
+def test_damage_that_fits_no_throw_is_not_denied():
+    assert labels([(5, "r1", "incendiary")], [(18, "r1", "incendiary", 900, 0)]) == {"c1": {"label": "unknown"}}
+
+
 def test_an_ability_placed_on_a_screen_has_an_area_once_it_hurt_someone():
     assert areas([(5, "r1", "orbital-strike")], [(8, "r1", "orbital-strike", 3000, 0)]) == {"c1": [3000, 0]}
 
@@ -83,6 +102,23 @@ def test_the_latest_throw_that_fits_is_taken():
     assert areas(casts, [(11, "r1", "shock-bolt", 900, 0)]) == {"c2": [900, 0]}
 
 
+def test_a_throw_that_is_still_in_the_air_hurt_nobody():
+    casts = [(5, "r1", "shock-bolt"), (6.9, "r1", "shock-bolt")]
+    assert areas(casts, [(7, "r1", "shock-bolt", 900, 0)]) == {"c1": [900, 0]}
+
+
+def test_two_throws_that_hit_at_once_in_different_places():
+    casts = [(5, "r1", "shock-bolt"), (6, "r1", "shock-bolt")]
+    found = areas(casts, [(8, "r1", "shock-bolt", 900, 0), (8, "r1", "shock-bolt", 900, 6000)])
+    assert sorted(found.values()) == [[900, 0], [900, 6000]]
+
+
+def test_coming_back_into_the_same_one_moves_nothing_and_blames_no_other():
+    casts = [(5, "r1", "nanoswarm", NORTH), (6, "r1", "nanoswarm", EAST)]
+    hits = [(40, "r1", "nanoswarm", 900, 0), (43, "r1", "nanoswarm", 600, 500)]
+    assert labels(casts, hits) == {"c1": {"label": "estimated_area", "at": [900, 0], "radius": 500}, "c2": {"label": "unknown", "hurtNobody": True}}
+
+
 def test_each_throw_gets_its_own_victims():
     casts = [(5, "r1", "shock-bolt"), (20, "r1", "shock-bolt")]
     assert areas(casts, [(7, "r1", "shock-bolt", 900, 0), (22, "r1", "shock-bolt", 0, 900)]) == {"c1": [900, 0], "c2": [0, 900]}
@@ -100,7 +136,7 @@ def test_someone_who_runs_through_one_molly_is_not_hurt_by_two():
     casts = [(5, "r1", "nanoswarm", NORTH), (6, "r1", "nanoswarm", EAST)]
     running = [(40 + n / 4, "r1", "nanoswarm", 900 - 100 * n, 100 * n) for n in range(10)]
     assert list(areas(casts, running)) == ["c1"]
-    assert list(areas(casts, [*running, (60, "r1", "nanoswarm", 0, 900)])) == ["c1", "c2"], "after a break it is another one"
+    assert list(areas(casts, [*running, (44, "r1", "nanoswarm", 0, 900)])) == ["c1", "c2"], "after a break it is another one"
 
 
 @pytest.mark.grid
