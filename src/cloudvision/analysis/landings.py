@@ -1,16 +1,20 @@
 """What is known about where each throw of a match landed.
 
-No file records a landing. Every throw has the label of its ability, and one that hurt someone has an estimated area around the victims instead.
-`confirmed` and estimates from similar throws are not in here yet.
+No file records a landing. A throw shows the first of these that is known: a landing that someone confirmed by hand, an estimated
+area around the people it hurt, or the label of its ability. Estimates from similar throws are not in here yet.
 """
 
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from statistics import median
+from typing import NamedTuple
 
 from ..abilities import ABILITIES
+from ..confirmed import Saved
 from ..timeline import on_map
+from .lineups import limits_of, nearest
 
 FORMAT = 1
 RADIUS = 500
@@ -35,39 +39,73 @@ FLIGHT = {"guided-salvo": 1.7, "nanoswarm": 1.4, "paint-shells": 1.8, "razorvine
 """Seconds before the first real one hurt anybody, for those a player can have out several times. A later throw was still in the air."""
 
 
-def find(match: dict) -> dict:
-    """One label for every throw, by round and by the throw's ID."""
-    return {"format": FORMAT, "id": match["id"], "rounds": {str(rnd["n"]): of_round(rnd) for rnd in match["rounds"]}}
+def find(match: dict, confirmed: Sequence[Saved] = ()) -> dict:
+    """One label for every throw, by round and by the throw's ID. `confirmed` are the landings marked by hand on this version of the map."""
+    return {"format": FORMAT, "id": match["id"], "rounds": {str(rnd["n"]): of_round(rnd, confirmed) for rnd in match["rounds"]}}
 
 
-def of_round(rnd: dict) -> dict[str, dict]:
-    areas, unexplained = _hurt(rnd)
-    return {cast["id"]: _label(cast, areas.get(cast["id"]), (cast["player"], cast["ability"]) in unexplained) for cast in rnd["casts"]}
+def of_round(rnd: dict, confirmed: Sequence[Saved] = ()) -> dict[str, dict]:
+    areas, hurt, unexplained = _hurt(rnd)
+    entries = _confirmed(rnd["casts"], confirmed)
+    return {
+        cast["id"]: _label(cast, entries.get(cast["id"]), hurt.get(cast["id"], []), areas.get(cast["id"]), (cast["player"], cast["ability"]) in unexplained)
+        for cast in rnd["casts"]
+    }
 
 
-def _label(cast: dict, area: list[int] | None, maybe_hurt: bool) -> dict:
+def _label(cast: dict, entry: Saved | None, hits: list[dict], area: list[int] | None, maybe_hurt: bool) -> dict:
+    """The first of these that is known about the throw."""
+    if entry:
+        return entry.shown() | {"hurt": _victims(hits)}
     if area:
         return {"label": "estimated_area", "at": area, "radius": RADIUS}
+    # An estimate from similar throws (#24) belongs here.
     # An ability that is newer than the list has no label of its own.
     label = ABILITIES[cast["ability"]]["landing"] if cast["ability"] in ABILITIES else "unknown"
     return {"label": label, "hurtNobody": True} if label == "unknown" and cast["ability"] in LIMITS and not maybe_hurt else {"label": label}
 
 
-def _hurt(rnd: dict) -> tuple[dict[str, list[int]], set[tuple]]:
-    """The middle of the first victims of each throw that hurt someone. Then whose abilities did damage that fits no throw."""
+class _Stance(NamedTuple):
+    pos: list[float] | None
+    view: list[float] | None
+
+
+def _confirmed(casts: list[dict], confirmed: Sequence[Saved]) -> dict[str, Saved]:
+    """The landing marked by hand for each throw that has one."""
+    found = {}
+    for ability in {one.ability for one in confirmed}:
+        own = [c for c in casts if c["ability"] == ability]
+        entries = nearest([_Stance(c["pos"], c["view"]) for c in own], [one for one in confirmed if one.ability == ability], limits_of(ability))
+        found |= {c["id"]: entry for c, entry in zip(own, entries, strict=True) if entry}
+    return found
+
+
+def _victims(hits: list[dict]) -> list[dict]:
+    """Who was hurt, in the order they were first hit, each with all their damage from the throw."""
+    total: dict[str, float] = {}
+    for hit in sorted(hits, key=lambda h: h["t"]):
+        total[hit["to"]] = total.get(hit["to"], 0) + hit["amount"]
+    return [{"player": player, "amount": round(amount, 1)} for player, amount in total.items()]
+
+
+def _hurt(rnd: dict) -> tuple[dict[str, list[int]], dict[str, list[dict]], set[tuple]]:
+    """The middle of the first victims of each throw that hurt someone, and all its hits. Then whose abilities did damage that fits no throw."""
     damage = [hit for hit in rnd["damage"] if hit["with"] in LIMITS]
     areas: dict[str, list[int]] = {}
+    hurt: dict[str, list[dict]] = {}
     unexplained = {_source(hit) for hit in damage if not _has_place(hit)}
     for hits in _burns([hit for hit in damage if _has_place(hit)]):
         own = [c for c in rnd["casts"] if (c["player"], c["ability"]) == _source(hits[0])]
-        if any(c["id"] in areas and hits[0]["t"] - c["t"] <= LIMITS[c["ability"]] and math.dist(areas[c["id"]], hits[0]["pos"]) <= APART for c in own):
-            continue  # somebody came back into the same one
-        if cast := _thrown([c for c in own if c["id"] not in areas], hits[0]):
+        again = [c for c in own if c["id"] in areas and hits[0]["t"] - c["t"] <= LIMITS[c["ability"]] and math.dist(areas[c["id"]], hits[0]["pos"]) <= APART]
+        if again:  # somebody came back into the same one
+            hurt[max(again, key=lambda c: c["t"])["id"]] += hits
+        elif cast := _thrown([c for c in own if c["id"] not in areas], hits[0]):
             first = [hit["pos"] for hit in hits if hit["t"] - hits[0]["t"] <= FIRST_HITS]
             areas[cast["id"]] = [round(median(axis)) for axis in zip(*first, strict=True)]
+            hurt[cast["id"]] = list(hits)
         else:
             unexplained.add(_source(hits[0]))
-    return areas, unexplained
+    return areas, hurt, unexplained
 
 
 def _source(hit: dict) -> tuple:

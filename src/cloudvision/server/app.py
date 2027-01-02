@@ -19,12 +19,14 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .. import ability_icons, doctor
+from ..abilities import ABILITIES
 from ..ai import player_plan
 from ..ai.choice import Choice, Draft
 from ..ai.models import NoList
 from ..ai.service import FALLBACK, SUGGESTED, BadService, Off
 from ..ai.tips import brief
 from ..ai.writer import Writer
+from ..confirmed import Landing, Unreadable
 from ..library import Library, as_dict
 from ..maps import minimaps
 from ..settings import Settings
@@ -61,9 +63,9 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
         if urlsplit(f"//{host}").hostname not in {n.strip("[]") for n in LOCAL_NAMES}:
             return Response("This app only answers on this computer.", 403)
         origin = request.headers.get("origin")
-        # Browsers name the page behind every change. The AI settings can hold a key and the coach's text can't be made again,
-        # so there a missing name is refused too.
-        named = origin or request.url.path.startswith(("/api/ai", "/api/our-plans"))
+        # Browsers name the page behind every change. The AI settings can hold a key, and the coach's text and confirmed landings
+        # can't be made again, so there a missing name is refused too.
+        named = origin or request.url.path.startswith(("/api/ai", "/api/our-plans", "/api/confirmed-landings"))
         if request.method not in ("GET", "HEAD") and named and urlsplit(origin or "").netloc != host:
             return Response("Only CloudVision's own page can do this.", 403)
         return await call_next(request)
@@ -336,6 +338,29 @@ def create_app(settings: Settings, library: Library | None = None, writer: Write
         except OSError:
             return _problem("Your text could not be saved. Try again.", 500)
         return {"text": ours.text}
+
+    @app.exception_handler(Unreadable)
+    def landings_unreadable(request: Request, error: Unreadable) -> JSONResponse:
+        return _problem(str(error), 500)
+
+    @app.put("/api/confirmed-landings", response_model=None)
+    def save_landing(landing: Landing) -> dict | JSONResponse:
+        if not library.has_map_file(landing.map):
+            return _problem("No match in the list was played on this map.", 404)
+        if ABILITIES.get(landing.ability, {}).get("landing") == "not_possible":
+            return _problem("This ability is placed on a map screen, so its landing can't be confirmed.", 400)
+        try:
+            return {"id": library.confirmed.save(landing)}
+        except OSError:
+            return _problem("The landing could not be saved. Try again.", 500)
+
+    @app.delete("/api/confirmed-landings/{key}", response_model=None)
+    def remove_landing(key: str) -> dict | JSONResponse:
+        try:
+            library.confirmed.remove(key)
+        except OSError:
+            return _problem("The landing could not be removed. Try again.", 500)
+        return {"id": key}
 
     @app.get("/api/{rest:path}")
     def unknown(rest: str):

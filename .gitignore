@@ -14,6 +14,7 @@ cloudvision-data/
 *.sqlite3
 *.db
 *.duckdb
+confirmed-landings*.json
 
 # Keys
 .env

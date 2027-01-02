@@ -58,7 +58,7 @@ def save(settings: Settings, folder: Path | None = None) -> list[str]:
         raise NotSaved("The web app is not built yet.")
     folder = folder or folder_of(settings)
     # Without the GRID folder, no real match can be in the list.
-    library = Library(replace(settings, grid=folder / "no-grid-data"))
+    library = Library(replace(settings, grid=folder / "no-grid-data"), with_confirmed=False)
     games = library.usable_samples()
     if not games or not all(library.is_ready(g.id) for g in games):
         raise NotSaved("The made-up matches are not there yet.")

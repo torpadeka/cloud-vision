@@ -45,6 +45,11 @@ class Store:
         # "_" is in no ID, so two of these never share a file.
         return self.root / "our-plans" / f"{team}_{map_file}_{side}.json"
 
+    @property
+    def confirmed_landings(self) -> Path:
+        """Where players saw utility land, marked by hand. A folder of its own, so `remove_halves` finds what a killed run left."""
+        return self.root / "confirmed-landings" / "confirmed-landings.json"
+
     def map(self, name: str) -> Path:
         """The finished shape of a map. It holds no match content."""
         return self._path("maps", name)
