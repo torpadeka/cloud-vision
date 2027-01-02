@@ -1,7 +1,7 @@
 import type { LineupSpot, RepeatedAbility } from '../data/types';
 
 /** One ability of one player on one side. */
-export const keyOf = ({ player, agent, ability }: RepeatedAbility) => `${player} ${agent} ${ability}`;
+export const keyOf = ({ player, agent, ability }: Pick<RepeatedAbility, 'player' | 'agent' | 'ability'>) => `${player} ${agent} ${ability}`;
 
 export const placeOf = ({ place }: Pick<LineupSpot, 'place'>) => (place ? place.charAt(0).toUpperCase() + place.slice(1) : 'A place without a name');
 
