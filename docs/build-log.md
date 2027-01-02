@@ -343,6 +343,11 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - The earlier Haven, Lotus and Ascent review under #27 covered the evidence. Checking the new wording on those maps and collecting player feedback on five sample tips are still open.
 - After review, checked the first cast of all 104 lineup examples on Foundry. Of these, 64 were before the barriers dropped. Each link now starts one second before its cast. Of 264 comparisons, 68 say “just as common when it worked”.
 
+**2 January 2027 follow-up**
+- Read [ten tips on Haven, Lotus and Ascent](../openspec/changes/add-counter-tips/review.md) against the rounds and recorded feedback from a VALORANT player on five examples.
+- A player found the short counts unclear. Each comparison now says which side lost and won. The practice section names the side to play.
+- A lineup and a drill both named the same area. The AI check thought only the lineup could name it. After giving each fact its own place, all 60 lines passed the check. Changing a site still fails.
+
 ## 1 January 2027: lost rounds and what changed (issue #31)
 
 **Tools:** Claude Code (Claude Opus 5.6).
