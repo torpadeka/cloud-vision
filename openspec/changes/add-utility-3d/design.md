@@ -61,7 +61,7 @@ The guesses were checked on 2 January 2027, on every real throw that hurt someon
 
 Of the limits from the prototype, `snake-bite` keeps all of 4,585 throws, `shock-bolt` 99.9% of 1,255 and `nanoswarm` 98.2% of 379. A throw past its limit stays "not known yet".
 
-**Heatmap.** Count casts on the 50 cm squares and smooth over 2 m. The default shows where utility was thrown from. The landing layer has its own switch and only uses throws with a known or estimated landing. The legend shows counts, not percentages.
+**Heatmap.** Count casts on squares of 4 m in four steps: 1 or 2, 3 to 5, 6 to 11, and 12 or more. `refresh-app-look` chose these over 50 cm squares smoothed over 2 m, because a square has a number and a list of throws. In 120 real matches (2 January 2027), 62% of the used squares had 1 or 2 throws and 1.7% had 12 or more, so the busy spots stand out. The page counts the same throws as "Most used utility", so nothing after a round was decided. In 3D each square is a block at the median height of its throws. The default shows where utility was thrown from. The landing layer has its own switch and only uses throws with a known or estimated landing. The legend shows counts, not percentages.
 
 **Free the 3D memory when the drawer closes,** and keep only the last map loaded.
 

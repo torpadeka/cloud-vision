@@ -131,6 +131,14 @@ Haven follows its own rules, listed in `docs/haven-rules.md`. Other maps use the
 
 A place is where the player stood. The data records neither where utility landed nor who was flashed, and the page says so.
 
+### The whole match on one map
+
+**Utility** in the bar of a match shows where utility was thrown from. Each square is 4 m wide and darker for more throws. Click one to list its throws, then open a throw in the replay, or in 3D beside it. Filter by team, side, player, type, ability and part of the round. In **3D**, the squares are blocks, and taller means more throws.
+
+**Landings** shows only throws whose landing can be estimated, as soft areas, and says how many are not known.
+
+**One player, every throw** shows everything one player used in the match, on one map and in a list by ability.
+
 ## Lineups
 
 **Lineups** in the bar of a match shows the throws a team repeats on that map: who, which ability, from where, when and how often. It counts the open match and the team's five latest others. Choose other games at the top right, and every number changes with them. It needs at least two.

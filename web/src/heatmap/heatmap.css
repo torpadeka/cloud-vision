@@ -1,0 +1,97 @@
+.utility > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; }
+.utility > header > div { min-width: 0; }
+.utility h1 + .made-up { margin-top: 10px; }
+.utility-switches { display: flex; flex-wrap: wrap; gap: 0 14px; }
+
+/* Wider than the text of other pages, because the map needs the room. */
+.utility-board { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 14px; width: min(1416px, 100vw - 40px); height: clamp(540px, 100dvh - 236px, 860px); margin: 24px 0 0 50%; padding: 16px; transform: translateX(-50%); border-radius: 28px; background: var(--around); }
+.utility-board .stage { grid-area: auto; border-radius: 20px; }
+.utility-3d { position: relative; display: grid; min-width: 0; min-height: 0; overflow: hidden; border-radius: 20px; }
+.utility-panel { min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 18px; border: 1px solid var(--edge); border-radius: 22px; background: var(--panel); }
+.utility-panel > * + * { margin-top: 12px; }
+.utility-panel h2 { margin-top: 16px; font-size: 1.05rem; letter-spacing: 0; }
+.utility-panel .hint { font-size: .88rem; }
+.utility-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.utility-filters label, .one-player-list > label { display: grid; gap: 3px; min-width: 0; color: var(--ink2); font-size: .88rem; }
+.utility-filters select, .one-player-list select { width: 100%; height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 1rem; }
+.utility-notes { margin-top: 14px; }
+.utility-notes p { max-width: none; }
+.utility-notes details { margin-top: 6px; }
+.utility-notes summary { cursor: pointer; }
+
+/* Four steps in the text color, because blue and orange are teams. The same mix in the legend and on the map. */
+.step-1 { --heat: color-mix(in srgb, var(--ink) 14%, transparent); --on-heat: var(--ink); }
+.step-2 { --heat: color-mix(in srgb, var(--ink) 28%, var(--map-floor)); --on-heat: var(--ink); }
+.step-3 { --heat: color-mix(in srgb, var(--ink) 68%, var(--map-floor)); --on-heat: var(--map-floor); }
+.step-4 { --heat: var(--ink); --on-heat: var(--map-floor); }
+.heat { cursor: pointer; }
+.heat rect { fill: var(--heat); }
+.heat .ring { fill: none; stroke: transparent; stroke-width: 2.5; }
+.heat:hover .ring, .heat:focus-visible .ring, .heat[aria-pressed="true"] .ring { stroke: var(--ink); }
+.heat:focus-visible { outline: none; }
+.heat:focus-visible .ring { stroke-width: 4; }
+.heat text { fill: var(--on-heat); font-family: var(--body); font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0; list-style: none; color: var(--ink2); font-size: .88rem; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+/* The same greys as the blocks in utility3d/matchScene.ts, on the same dark ground. */
+.legend.in-blocks { padding: 6px 12px; border-radius: 10px; background: #222731; color: #ffffff; }
+.in-blocks .step-1 { --heat: #8d949f; }
+.in-blocks .step-2 { --heat: #afb5be; }
+.in-blocks .step-3 { --heat: #d3d7dd; }
+.in-blocks .step-4 { --heat: #ffffff; }
+.legend i { width: 14px; height: 14px; border-radius: 3px; background: var(--heat); }
+
+.landing.ink stop { stop-color: var(--ink); }
+/* Many lie on top of each other, and ten must still be darker than five. */
+.landing.ink { opacity: .4; }
+.area-key { display: flex; align-items: center; gap: 12px; color: var(--ink2); font-size: .88rem; }
+.area-key i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ink) 55%, transparent), color-mix(in srgb, var(--ink) 45%, transparent) 40%, transparent 72%); }
+
+.busiest, .throw-list, .one-player-list ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.busiest button { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 7px 8px; border: 0; border-radius: 12px; background: none; text-align: left; }
+.busiest button:hover, .throw-row a:hover { background: var(--line); }
+.busiest span:first-child { min-width: 0; color: var(--ink2); overflow-wrap: anywhere; }
+.busiest b { color: var(--ink); font-weight: 600; }
+.busiest span:last-child { font-variant-numeric: tabular-nums; }
+
+.throw-row { display: flex; align-items: center; gap: 6px; }
+.throw-row a { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 10px; text-decoration: none; }
+.throw-row a:first-child { flex: 1; min-width: 0; }
+.throw-row a:focus-visible { outline-offset: -3px; }
+.throw-row b { flex: none; min-width: 20px; font-variant-numeric: tabular-nums; }
+.throw-row svg { flex: none; }
+.throw-row span { min-width: 0; overflow-wrap: anywhere; }
+.throw-row small { color: var(--ink2); font-size: .88rem; }
+.throw-row .landing-label { display: block; }
+.throw-row .in-3d { flex: none; font-weight: 600; text-decoration: underline; }
+
+.one-player > h2 { margin-bottom: 14px; }
+.who { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+.who button { display: flex; align-items: center; gap: 8px; padding: 5px 14px 5px 8px; border: 1.5px solid transparent; border-radius: 99px; background: none; }
+.who button:hover { background: var(--band); }
+.who [aria-pressed="true"] { border-color: var(--ink); font-weight: 600; }
+.one-player-board { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; }
+.one-player-board > * { min-width: 0; }
+.one-player-board .seg { margin: 0 0 12px; }
+.one-player-board :is(.stage, .utility-3d) { grid-area: auto; height: clamp(360px, 70dvh, 620px); border-radius: 24px; background: var(--around); }
+.one-player-board .hint { margin-top: 12px; }
+.one-player-list { max-height: 720px; overflow-y: auto; scrollbar-width: thin; }
+.one-player-list > * + * { margin-top: 12px; }
+.one-player-list h3 { font-size: 1.05rem; font-weight: 600; }
+
+.thrown circle, .thrown rect { fill: var(--one); stroke: var(--map-floor); stroke-width: 1.5; }
+.thrown.two rect { fill: var(--two); }
+.thrown:is(:hover, :focus-visible) :is(circle, rect) { stroke: var(--ink); stroke-width: 3; }
+.one-player .aim { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 6; opacity: .6; pointer-events: none; }
+
+@media (max-width: 1280px) {
+  .utility-board { grid-template-columns: minmax(0, 1fr) 320px; }
+  .one-player-board { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+@media (max-width: 980px) {
+  .utility-board { grid-template-columns: minmax(0, 1fr); width: 100%; height: auto; margin-left: 0; padding: 10px; transform: none; }
+  .utility-board :is(.stage, .utility-3d) { height: min(92vw, 600px); }
+  .utility-panel { overflow: visible; }
+  .one-player-board { grid-template-columns: minmax(0, 1fr); }
+  .one-player-board :is(.stage, .utility-3d) { height: min(92vw, 600px); }
+}

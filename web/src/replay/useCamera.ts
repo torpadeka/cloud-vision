@@ -48,6 +48,9 @@ export function useCamera(box: RefObject<HTMLDivElement | null>, bounds: Bounds,
     const press = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target instanceof Element && e.target.closest('input:not([type=range]), select, textarea')) return;
+      // With two maps on a page, the keys belong to the one with the focus, or else to the first.
+      const map = (e.target instanceof Element && e.target.closest('.stage')) || document.querySelector('.stage');
+      if (map !== box.current) return;
       if (e.key === '+' || e.key === '=') zoomIn();
       else if (e.key === '-') zoomOut();
       else if (e.key === '0') whole();
@@ -56,7 +59,7 @@ export function useCamera(box: RefObject<HTMLDivElement | null>, bounds: Bounds,
     };
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
-  }, [zoomIn, zoomOut, whole]);
+  }, [box, zoomIn, zoomOut, whole]);
 
   const fingers = useRef(new Map<number, Point>());
   const from = useRef<Point>([0, 0]);

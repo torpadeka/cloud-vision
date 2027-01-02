@@ -7,6 +7,7 @@ export type Route =
   | { page: 'matches' }
   | { page: 'match'; id: string; /** Open in the replay. */ round: number | null; /** Seconds after the barriers dropped. */ t: number; selected: Selection | null; /** The rounds it was opened with, see `writeList`, or empty. */ list: string }
   | { page: 'lineups'; /** The game it was opened from. */ id: string; /** What is chosen there, see `lineups/asked.ts`. */ query: string }
+  | { page: 'utility'; id: string; /** What is chosen there, see `heatmap/asked.ts`. */ query: string }
   | { page: 'rounds'; ids: string[]; selected: Selection | null }
   | { page: 'scouting'; /** What is chosen there, see `report/asked.ts`. */ query: string }
   | { page: 'settings' };
@@ -27,7 +28,7 @@ export function parse(hash: string): Route {
   const selected = readSelection(asked.get('sel'));
   if (page === 'rounds') return { page, ids: readList(query), selected };
   if (page !== 'match' || !id) return { page: 'matches' };
-  if (part === 'lineups') return { page: 'lineups', id: decoded(id), query: query ?? '' };
+  if (part === 'lineups' || part === 'utility') return { page: part, id: decoded(id), query: query ?? '' };
   const t = Number(asked.get('t') ?? 0);
   const round = part === 'round' && /^\d+$/.test(n ?? '') ? Number(n) : null;
   return { page, id: decoded(id), round, t: Number.isFinite(t) ? t : 0, selected, list: writeList(readList(query)) };
@@ -60,6 +61,8 @@ export function toRounds(ids: readonly string[], time = 0, selected: Selection |
 }
 
 export const toLineups = (id: string, query = '') => `${toMatch(id)}/lineups${query && `?${query}`}`;
+
+export const toUtility = (id: string, query = '') => `${toMatch(id)}/utility${query && `?${query}`}`;
 
 export const toScouting = (query = '') => `#/scouting${query && `?${query}`}`;
 

@@ -2,8 +2,8 @@ import { useId } from 'react';
 import type { Estimate } from './landing';
 import type { View } from './view';
 
-/** An estimated landing. Its size is in centimeters and it has no outline and no middle, so it stays an area however close the coach looks. */
-export function LandingMark({ estimate: { from, to, radius }, label, team, view }: { estimate: Estimate; label: string; team: 'one' | 'two'; view: View }) {
+/** An estimated landing. Its size is in centimeters and it has no outline and no middle, so it stays an area however close the coach looks. In the text color where it belongs to no team. */
+export function LandingMark({ estimate: { from, to, radius }, label, team, view }: { estimate: Estimate; label?: string; team: 'one' | 'two' | 'ink'; view: View }) {
   const id = useId();
   const [x, y] = view.at(from);
   const [x2, y2] = view.at(to);
@@ -34,7 +34,7 @@ export function LandingMark({ estimate: { from, to, radius }, label, team, view 
           <circle r={radius} fill={`url(#${id}end)`} />
         )}
       </g>
-      <text x={Math.min(Math.max((x + x2) / 2, 82), view.width - 82)} y={(y + y2) / 2 + radius * view.scale + 9}>{label}</text>
+      {label && <text x={Math.min(Math.max((x + x2) / 2, 82), view.width - 82)} y={(y + y2) / 2 + radius * view.scale + 9}>{label}</text>}
     </g>
   );
 }

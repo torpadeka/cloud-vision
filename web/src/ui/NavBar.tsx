@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
-import { type Route, TO_MATCHES, TO_SETTINGS, toLineups, toMatch, toRound, toScouting } from './route';
+import { type Route, TO_MATCHES, TO_SETTINGS, toLineups, toMatch, toRound, toScouting, toUtility } from './route';
 
 /** The same bar on every page. Pages of a match are only there while a match is open. */
 export function NavBar({ route, settings }: { route: Route; /** Only with the server. */ settings: boolean }) {
@@ -35,7 +35,7 @@ export function NavBar({ route, settings }: { route: Route; /** Only with the se
       <Page to={toScouting()} open={route.page === 'scouting'}>
         Scouting
       </Page>
-      {(route.page === 'match' || route.page === 'lineups') && (
+      {(route.page === 'match' || route.page === 'lineups' || route.page === 'utility') && (
         <>
           <i />
           <Page to={toMatch(route.id)} open={route.page === 'match' && !inReplay}>
@@ -46,6 +46,9 @@ export function NavBar({ route, settings }: { route: Route; /** Only with the se
           </Page>
           <Page to={toLineups(route.id)} open={route.page === 'lineups'}>
             Lineups
+          </Page>
+          <Page to={toUtility(route.id)} open={route.page === 'utility'}>
+            Utility
           </Page>
         </>
       )}
