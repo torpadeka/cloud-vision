@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { abilityOf } from '../data/abilities';
-import type { Match, Round } from '../data/types';
+import type { Landings, Match, Round } from '../data/types';
 import { countdown } from '../data/words';
 import { Badge, type Icons } from './AbilityIcon';
 import { CastShape } from './CastMark';
@@ -18,18 +18,19 @@ interface Props {
   teams: string[];
   sites: Site[];
   icons: Icons;
+  landings: Landings | null | undefined;
   selected: Selection | null;
 }
 
 /** Everything that happened in the round, in order. A click goes to its exact moment. */
-export function EventList({ match, round, time, teams, sites, icons, selected }: Props) {
+export function EventList({ match, round, time, teams, sites, icons, landings, selected }: Props) {
   const { event: chosen, show } = useClock();
   const events = useMemo(() => eventsOf(round, match, selected), [round, match, selected]);
   const now = events.find((e) => e.id === chosen && e.t === time) ?? events.findLast((e) => e.t <= time);
   return (
     <ol className="events" aria-label="Events">
       {events.map((e) => {
-        const { text, more } = tellEvent(e, match, round, sites);
+        const { text, more } = tellEvent(e, match, round, sites, landings);
         const { phase, seconds } = timerAt(round, e.t);
         return (
           <li key={e.id}>

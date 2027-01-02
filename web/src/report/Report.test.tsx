@@ -35,7 +35,7 @@ const playbook = (games: string[], change: Partial<Playbook> = {}): Playbook => 
   changes: { attack: [], defense: [] },
   plans: { why: null, groups: [{ side: 'attack', rounds: 4, facedRounds: 9, plans: [GROUP_C, LEAN] }, { side: 'defense', rounds: 0, facedRounds: 0, plans: [] }] }, ...change,
 });
-const SPOT = { pos: [1, 1, 0] as [number, number, number], view: [1, 0, 0] as [number, number, number], place: 'C Lobby', t: 0.2, rounds: 3, games: 2, rough: false, throws: [{ round: 's1-1:1', t: 0 }, { round: 's1-1:2', t: 1 }, { round: 's2-1:1', t: 0 }] };
+const SPOT = { pos: [1, 1, 0] as [number, number, number], view: [1, 0, 0] as [number, number, number], place: 'C Lobby', t: 0.2, rounds: 3, games: 2, rough: false, throws: [{ round: 's1-1:1', t: 0 }, { round: 's1-1:2', t: 1 }, { round: 's2-1:1', t: 0 }], stance: { pos: [1, 1, 0] as [number, number, number], view: [1, 0, 0] as [number, number, number] }, confirmed: null };
 const lineups = (games: string[], change: Partial<Lineups> = {}): Lineups => ({
   format: 2, team: '1', games, hasPlaces: true, players: { ann: 'ann' }, rounds: { attack: [], defense: [] },
   abilities: [{ side: 'attack', player: 'ann', agent: 'viper', ability: 'poison-cloud', used: [], repeated: [], label: 'prepare', spots: [SPOT] }],

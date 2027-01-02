@@ -12,6 +12,7 @@ from . import ability_icons, catalog
 from .ai import player_plan
 from .analysis import (
     beaten,
+    landings,
     lineups,
     operator,
     plans,
@@ -25,6 +26,7 @@ from .analysis import (
 from .analysis.site_meter import FORMAT as SITE_FORMAT
 from .analysis.win_chance import FORMAT as WIN_FORMAT
 from .catalog import Game
+from .confirmed import Confirmed, Saved
 from .importer.build import FORMAT, ImportFailed, import_map
 from .maps import minimaps
 from .maps.file import FORMAT as MAP_FORMAT
@@ -47,9 +49,12 @@ class Job:
 
 
 class Library:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, with_confirmed: bool = True):
+        """`with_confirmed` is off for the public demo, which must never hold a landing marked by hand: the note is personal."""
         self.settings = settings
         self.store = Store(settings.data)
+        self.confirmed = Confirmed(self.store)
+        self._with_confirmed = with_confirmed
         self.samples = sample.Progress()
         self._jobs: dict[str, Job] = {}
         self._lock = threading.Lock()
@@ -67,6 +72,13 @@ class Library:
 
     def for_page(self) -> dict:
         return self._catalog.for_page(self._ready)
+
+    def has_map_file(self, name: str) -> bool:
+        """True if any match in the list was played on this version of a map."""
+        return any(g.map_file == name for g in self._catalog.games.values())
+
+    def _confirmed(self, map_file: str) -> list[Saved]:
+        return self.confirmed.entries(map_file) if self._with_confirmed else []
 
     def usable_samples(self) -> list[Game]:
         return self._catalog.usable(made_up=True)
@@ -102,6 +114,11 @@ class Library:
         match = read_json(self.store.game(map_id))
         game_map = load_map(self.store, file_of(match["map"], match["date"]))
         return utility.count(match, game_map.place if game_map else None)
+
+    def landings(self, map_id: str) -> dict:
+        """What is known about where each throw of this imported match landed. Worked out when asked."""
+        match = read_json(self.store.game(map_id))
+        return landings.find(match, self._confirmed(file_of(match["map"], match["date"])))
 
     def operator(self, map_id: str) -> dict:
         """Who held the Operator in this imported match, where, and how it went. Counted when asked."""
@@ -188,8 +205,9 @@ class Library:
         if (several := self._several(team, map_ids)) is None:
             return None
         matches, map_file, game_map = several
-        found = lineups.find(matches, team, game_map.place if game_map else None)
-        return found | {"plans": signs.of_team(found, matches, map_file, game_map)}
+        found = lineups.find(matches, team, game_map.place if game_map else None, self._confirmed(map_file))
+        problem = self.confirmed.problem() if self._with_confirmed else None
+        return found | {"plans": signs.of_team(found, matches, map_file, game_map), "confirmedProblem": problem}
 
     def playbook(self, team: str, map_ids: Iterable[str]) -> dict | None:
         """What this team did over several imported matches, for the scouting report. None in the same cases as `lineups`."""

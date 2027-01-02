@@ -1,12 +1,16 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Cast, MapFile, Round, Vec3 } from '../data/types';
+import type { Cast, MapFile, Round, Spot, Vec3 } from '../data/types';
 import { aimOf } from '../replay/events';
+import type { Estimate } from '../replay/landing';
 import type { Shown } from '../replay/state';
-import { aimEnd, floorOf, playerHeights } from './floor';
+import { drape, levelOf } from './estimate';
+import { aimEnd, type Floor, floorOf, playerHeights } from './floor';
 import { terrain, world } from './terrain';
 
 const EYE = 155;
+const FIRST = 0x4996ff;
+const SECOND = 0xff792d;
 const up = new THREE.Vector3(0, 1, 0);
 export type View = ReturnType<typeof start>;
 
@@ -32,12 +36,30 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
   const line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 62, gapSize: 34, depthTest: false }));
   line.renderOrder = 2;
   line.material.transparent = true;
+  // No depth test, because walls and boxes must not cut a hard edge into an estimate.
+  const landing = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+  landing.renderOrder = 1;
+  landing.visible = false;
+  /** The middle of an estimated area, so the first view shows it together with the thrower. */
+  let area: THREE.Vector3 | null = null;
+  let landed = false;
+  // A confirmed landing is a point: a ring and a dot on the floor, and a post with a head, large enough to find from across the map.
+  const pin = new THREE.Group();
+  const paint = new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+  const flat = [new THREE.RingGeometry(75, 95, 40), new THREE.CircleGeometry(24, 20)].map((shape) => new THREE.Mesh(shape.rotateX(-Math.PI / 2), paint));
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 300, 8).translate(0, 150, 0), paint);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(42).translate(0, 320, 0), paint);
+  pin.add(...flat, post, head);
+  for (const part of pin.children) part.renderOrder = 3;
+  pin.visible = false;
+  let pinned = false;
   const players = new THREE.Group();
   const utility = new THREE.Group();
-  scene.add(ring, line, players, utility);
+  scene.add(ring, line, landing, pin, players, utility);
   let height: ReturnType<typeof playerHeights>;
+  let floor: Floor;
   try {
-    const floor = floorOf(map);
+    floor = floorOf(map);
     height = playerHeights(round, floor);
     terrain(scene, map, floor);
     observer.observe(canvas);
@@ -68,10 +90,20 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
     } else {
       orbit.target.copy(eye);
       camera.position.copy(eye).add(new THREE.Vector3(810, 1050, 1240));
+      if (area) {
+        // From behind the thrower, a little to the side, and as far back as both need.
+        const way = area.clone().sub(eye).setY(0);
+        const far = way.length() + 1000;
+        way.normalize();
+        orbit.target.lerp(area, 0.5);
+        camera.position.copy(orbit.target).addScaledVector(way, -far * 0.9).addScaledVector(new THREE.Vector3(-way.z, 0, way.x), far * 0.45).addScaledVector(up, far * 0.8);
+      }
       orbit.update();
     }
     line.visible = !eyes && !!aimOf(selected) && line.geometry.hasAttribute('position');
     ring.visible = !eyes;
+    landing.visible = landed && !eyes;
+    pin.visible = pinned && !eyes;
     utility.visible = !eyes;
     for (const body of players.children) body.visible = !(eyes && body.name === selected.player) && body.userData.alive;
     resize();
@@ -93,13 +125,39 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
     setEyes(false);
   }
 
+  /** What may be drawn of the landing of this throw. Null draws nothing. True if the floor under `exact` is a guess. */
+  function land(cast: Cast, estimate: Estimate | null, firstPlayers: boolean, exact: Spot | null = null) {
+    landing.geometry.dispose();
+    landing.geometry = new THREE.BufferGeometry();
+    landed = !!estimate;
+    area = null;
+    if (estimate) {
+      const level = levelOf(estimate, cast, round, height);
+      const { points, opacity } = drape(estimate, floor, level);
+      const isFar = Math.hypot(estimate.from[0] - cast.pos![0], estimate.from[1] - cast.pos![1]) > estimate.radius;
+      if (isFar) area = world([...estimate.from, floor(estimate.from, level) ?? cast.pos![2]]);
+      const { r, g, b } = new THREE.Color(firstPlayers ? FIRST : SECOND);
+      landing.geometry.setFromPoints(points.map(world));
+      landing.geometry.setAttribute('color', new THREE.Float32BufferAttribute(opacity.flatMap((seen) => [r, g, b, seen]), 4));
+    }
+    pinned = !!exact;
+    if (exact) {
+      pin.position.copy(world([...exact, floor(exact, cast.pos![2]) ?? cast.pos![2]])).addScaledVector(up, 8);
+      paint.color.set(firstPlayers ? FIRST : SECOND);
+      if (Math.hypot(exact[0] - cast.pos![0], exact[1] - cast.pos![1]) > 500) area = pin.position.clone();
+    }
+    setEyes(eyes);
+    // It was marked on a flat map, which can't say on which of two floors. Where no floor is known, it is a guess too.
+    return !!exact && (floor(exact) === undefined || floor(exact, -1e9) !== floor(exact, 1e9));
+  }
+
   function update(cast: Cast, shown: Shown, time: number) {
     if (selected !== cast) focus(cast);
     shown.players.forEach(({ player, where, died, faded }, i) => {
       let body = players.children[i];
       if (!body) {
         const first = player.team === firstTeam;
-        const material = new THREE.MeshBasicMaterial({ color: first ? 0x4996ff : 0xff792d });
+        const material = new THREE.MeshBasicMaterial({ color: first ? FIRST : SECOND });
         body = new THREE.Group();
         body.name = player.id;
         const torso = new THREE.Mesh(first ? new THREE.CapsuleGeometry(37, 57) : new THREE.BoxGeometry(65, 130, 65), material);
@@ -167,5 +225,5 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
     renderer.dispose();
     renderer.forceContextLoss();
   }
-  return { update, setEyes, key, dispose };
+  return { update, land, setEyes, key, dispose };
 }

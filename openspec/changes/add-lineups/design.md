@@ -40,6 +40,15 @@ That test measured the distance to walls on Riot's minimap. We use our own outli
 
 **Confirmed landings are one JSON file** with map, ability, stance, aim, landing point, note and date. A confirmation applies to every throw within the lineup limits, in any match. It can be changed or removed.
 
+- *Whose stance is saved.* A group is every throw within the limits of one throw, and that one is saved. The stance on the page is another throw, the one closest to all others. In 60 sets of a team and a map, 393 of 1,424 lineups have a throw outside the limits around it, so those would have been confirmed only in part.
+- *Several that fit.* The nearest one counts, with distance and aim each measured against its limit.
+- *A landing from a lineup close by*, or from another choice of games, can cover only some throws of a lineup. The page then counts them, and the lineup can get its own.
+- *Only the server compares throws with them*, so the limits stay in one language. The page gets the label.
+- *The map file counts, not the map's name.* A rebuilt map has other walls, so its older version keeps its own.
+- *Not for abilities placed on a map screen.* Their stance says nothing about where they land.
+- *Not in the demo.* Nobody can copy a made-up match in a custom game, and the notes are personal. `save-demo` leaves them out, and the check before publishing refuses them.
+- *In 3D*, the mark lies on the floor closest to the thrower's height, because it was set on a flat map. Where there are several floors, the card says so.
+
 **Early signs need the plan and the lineup from the same game set.** They count gun rounds only, as in the prototype.
 
 **What the check of early signs showed** (#23): both examples came out at once, 10 of 13 and 8 of 9. Two things the rule doesn't see are on the page instead:

@@ -62,14 +62,14 @@ const named = (page: Element) => [...page.querySelectorAll('.mark.named')].map((
 it('lists kills, plants, defuses and utility in order', async () => {
   await open();
   expect(list().getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
-    '1:20 before the barriers drop, dan used Barrier Orb: Wall',
-    '1:28, ann used Recon Bolt: Recon',
-    '1:27, bob used Moon Beam: Other',
-    '1:26, cat used Dark Cover: Smoke, no position recorded',
+    '1:20 before the barriers drop, dan used Barrier Orb: Wall. Near the player',
+    '1:28, ann used Recon Bolt: Recon. Not known yet',
+    '1:27, bob used Moon Beam: Other. Not known yet',
+    '1:26, cat used Dark Cover: Smoke. Not possible to know. No position recorded',
     '1:22, bob killed dan: Blade Storm (Jett), 39 m',
     '1:22, ann killed cat: Phantom, 44 m',
     '0:45, Spike planted on A: by ann',
-    '0:25, ann used Owl Drone: Recon',
+    '0:25, ann used Owl Drone: Recon. Not tracked',
     '0:15, Spike defused: by bob',
   ]);
 });
@@ -140,7 +140,7 @@ it('shows a cast where the player stood, with shape, letter, aim and card', asyn
   expect(screen.queryByText(/icons belong/)).toBeNull();
   expect(page.querySelector('.tip')).toBeNull();
   fireEvent.pointerEnter(mark);
-  expect(page.querySelector('.tip')?.textContent).toBe('Recon Boltann, Sova. Recon, thrown from here (rough position)');
+  expect(page.querySelector('.tip')?.textContent).toBe('Recon Boltann, Sova. Recon, thrown from here (rough position)Not known yet. The data does not record where it landed.');
   fireEvent.pointerLeave(mark);
   seek(16.9);
   expect(drawn(page), 'no arrow without an aim, and no mark without a position').toEqual(['c2', 'c3']);
@@ -158,7 +158,7 @@ it('has no arrow where the aim says nothing, and says that the data does not kno
   expect(page.querySelector('[data-cast="c1"] .aim')).toBeNull();
   expect(page.querySelector('[data-cast="c2"] .aim')).toBeTruthy();
   fireEvent.pointerEnter(page.querySelector('[data-cast="c1"]') as Element);
-  expect(page.querySelector('.tip')?.textContent).toBe('Dark Covercat, Omen. Smoke, used from here. The data does not record where it went');
+  expect(page.querySelector('.tip')?.textContent).toBe('Dark Covercat, Omen. Smoke, used from hereNot possible to know. It is placed on a map screen or from far away.');
 });
 
 it('goes to the moment of a sign that is clicked, and closes its card when it is gone', async () => {
@@ -203,7 +203,7 @@ it('jumps to utility from before the bar starts, and opens its card', async () =
   fireEvent.click(list().getByRole('button', { name: /Barrier Orb/ }));
   expect(useClock.getState()).toMatchObject({ time: -80, from: -30 });
   expect(screen.getByRole('timer').textContent).toBe('1:20');
-  expect(page.querySelector('.tip')?.textContent).toBe('Barrier Orbdan, Sage. Wall, thrown from here');
+  expect(page.querySelector('.tip')?.textContent).toBe('Barrier Orbdan, Sage. Wall, thrown from hereNear the player. It is placed close to where they stand.');
   fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
   expect(useClock.getState().time, 'back does not go forward').toBe(-80);
   act(() => {

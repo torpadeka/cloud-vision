@@ -44,7 +44,7 @@ def _lineups(matches: list[dict], team: str, place: Place | None) -> list[dict]:
         latest = [t for t in everyone[side, ability] if t.game == last]
         who = {"side": side, "player": player, "agent": agent, "ability": ability, "played": [a.get(player) == agent for a in agents]}
 
-        repeated = lineups.group(own, limits)
+        repeated = [group for _, group in lineups.group(own, limits)]
         for number, group in enumerate(repeated, 1):
             mark, close = None, []
             if {t.game for t in group} == set(range(last)):
@@ -55,7 +55,7 @@ def _lineups(matches: list[dict], team: str, place: Place | None) -> list[dict]:
         # A lineup needs two games, so what is new in the latest one can't be a lineup yet.
         taken = {id(t) for group in repeated for t in group}
         left = [t for t in own if t.game == last and id(t) not in taken]
-        for group in lineups.group(left, limits, ROUNDS, 1):
+        for _, group in lineups.group(left, limits, ROUNDS, 1):
             if not _like(before, group, limits):
                 habits.append(who | _habit(group, None, "new", [], place))
     return habits

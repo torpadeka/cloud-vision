@@ -100,6 +100,25 @@
 .tip { position: absolute; z-index: 1; display: grid; max-width: 230px; padding: 8px 12px; border-radius: 12px; background: var(--ink); color: var(--around); font-size: 13px; transform: translateY(-50%); pointer-events: none; }
 .empty { grid-area: stage; z-index: 1; place-self: center; padding: 16px 22px; border-radius: 18px; background: var(--surface); text-align: center; }
 
+/* A long note is cut short here. The drawer of the throw shows all of it. */
+.tip p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; overflow-wrap: anywhere; margin-top: 5px; }
+
+/* An estimated landing: soft edges, never an outline or a dashed line */
+.landing { pointer-events: none; }
+.landing.one stop { stop-color: var(--one); }
+.landing.two stop { stop-color: var(--two); }
+.landing text { fill: var(--ink); stroke: var(--map-floor); stroke-width: 3; paint-order: stroke; font: 600 12px/1 var(--body); text-anchor: middle; dominant-baseline: central; }
+
+/* A confirmed landing is a point: a hard ring and a dot, the opposite of an estimate */
+.confirmed { pointer-events: none; }
+.confirmed circle { fill: none; stroke-width: 2.5; }
+.confirmed .halo { stroke: var(--map-floor); stroke-width: 5.5; }
+.confirmed.one .ring { stroke: var(--one); }
+.confirmed.two .ring { stroke: var(--two); }
+.confirmed.one .dot { fill: var(--one); }
+.confirmed.two .dot { fill: var(--two); }
+.confirmed text { fill: var(--ink); stroke: var(--map-floor); stroke-width: 3; paint-order: stroke; font: 600 12px/1 var(--body); text-anchor: middle; dominant-baseline: central; }
+
 /* Utility, where the player stood */
 .cast { cursor: pointer; }
 .cast .type { fill: var(--map-floor); stroke-width: 1.75; stroke-linejoin: round; }

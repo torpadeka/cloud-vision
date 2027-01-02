@@ -86,6 +86,9 @@ def never(path: str, content: bytes, pictures: Set[bytes] = frozenset()) -> str 
         return "this file type can hold match data or a trained model"
     if p.name.lower().startswith(".env") and p.name != ".env.example":
         return "it can hold your API key"
+    # Code and docs may be named after the feature.
+    if p.name.lower().startswith("confirmed-landings") and p.suffix.lower() not in CODE:
+        return "it holds the landings that you confirmed, with your notes"
     if len(content) > TOO_BIG:
         return "it is larger than 5 MB, and nothing in this repo should be"
     return _key_in(content)

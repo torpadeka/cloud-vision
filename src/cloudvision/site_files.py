@@ -29,7 +29,7 @@ Each one combines many matches. They hold no players, teams, matches or times.
 They are NOT under the MIT license of CloudVision's code. Commercial use is not allowed.
 The names of the maps belong to Riot Games, which does not endorse this project.
 """
-PER_MATCH = {"games", "reports", "site-chances", "win-chances", "players", "plans", "utility", "operator", "beaten", "similar"}
+PER_MATCH = {"games", "reports", "site-chances", "win-chances", "players", "plans", "utility", "landings", "operator", "beaten", "similar"}
 PER_CHOICE = {"lineups", "playbooks", "similar-plans", "player-plans"}
 """One team over several matches."""
 MADE_UP = "demo-"
@@ -143,6 +143,8 @@ def _data_problem(path: str, content: bytes, files: dict[str, Path]) -> str | No
     if len(rest) != 1 or not rest[0].endswith(".json"):
         return "the site has no use for this file"
     name = rest[0].removesuffix(".json")
+    if kind in ("landings", "lineups") and _holds_confirmed(_json(content)):
+        return "it holds a landing that someone confirmed by hand, with a personal note"
     if kind in PER_CHOICE:
         return _choice_problem(name, _json(content), files)
     if kind in PER_MATCH:
@@ -161,6 +163,12 @@ def _data_problem(path: str, content: bytes, files: dict[str, Path]) -> str | No
     if not made_up and NOTICE_FILE not in files:
         return f"{NOTICE_FILE} is missing, which says that real maps are not under the MIT license"
     return None
+
+
+def _holds_confirmed(value: Any) -> bool:
+    if isinstance(value, dict):
+        return value.get("label") == "confirmed" or any(map(_holds_confirmed, value.values()))
+    return isinstance(value, list) and any(map(_holds_confirmed, value))
 
 
 def _catalog_problem(catalog: Any) -> str | None:

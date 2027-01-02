@@ -1,8 +1,8 @@
 import type { CounterBrief } from './types';
 import {
   START_FORMAT, type Start,
-  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlanDraft, type PlanDrafts, type PlanLine, type Playbook, PLAYBOOK_FORMAT, PLAYER_PLAN_FORMAT, type PlayerPlanFile, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
-  type Report, type Side, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
+  type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Landings, LANDINGS_FORMAT, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlanDraft, type PlanDrafts, type PlanLine, type Playbook, PLAYBOOK_FORMAT, PLAYER_PLAN_FORMAT, type PlayerPlanFile, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
+  type Report, type Side, type Spot, type Vec3, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
   type MatchSimilar, type PlanSimilar, SIMILAR_FORMAT, type Similar,
 } from './types';
 
@@ -76,6 +76,9 @@ export const loadUtility = (id: string) =>
   readJson<Utility>(`data/utility/${encodeURIComponent(id)}.json`, (u) =>
     u.format === UTILITY_FORMAT && u.id === id && Array.isArray(u.rows) && Array.isArray(u.damage) && u.rows.every((r) => Array.isArray(r.throws)));
 
+export const loadLandings = (id: string) =>
+  readJson<Landings>(`data/landings/${encodeURIComponent(id)}.json`, (l) => l.format === LANDINGS_FORMAT && l.id === id && !!l.rounds);
+
 export const loadOperator = (id: string) =>
   readJson<OperatorProfile>(`data/operator/${encodeURIComponent(id)}.json`, (o) =>
     o.format === OPERATOR_FORMAT && o.id === id && Array.isArray(o.sides) && o.sides.every((s) => [s.holders, s.early, s.kills, s.won, s.lost].every(Array.isArray)));
@@ -136,6 +139,37 @@ export async function saveOurPlan(team: string, mapFile: string, side: Side, tex
     return GONE;
   }
 }
+
+export interface NewLanding {
+  /** The map's file name. */
+  map: string;
+  ability: string;
+  pos: Vec3;
+  view: Vec3;
+  at: Spot;
+  note: string;
+  date: string;
+}
+
+/** Null if it was done, otherwise why not. It finishes even if the page is closed. */
+async function changeLandings(path: string, options: RequestInit, failed: string): Promise<string | null> {
+  try {
+    const answer = await fetch(path, { keepalive: true, ...options });
+    const value = await answer.json().catch(() => null);
+    if (answer.ok && typeof value?.id === 'string') return null;
+    return typeof value?.problem === 'string' ? value.problem : failed;
+  } catch {
+    return GONE;
+  }
+}
+
+const LANDINGS = 'api/confirmed-landings';
+
+export const saveLanding = (landing: NewLanding) =>
+  changeLandings(LANDINGS, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(landing) }, 'CloudVision could not save this. Restart it, then try again.');
+
+export const removeLanding = (id: string) =>
+  changeLandings(`${LANDINGS}/${encodeURIComponent(id)}`, { method: 'DELETE' }, 'CloudVision could not remove this. Restart it, then try again.');
 
 const perSquare = (values: unknown, map: MapFile) => Array.isArray(values) && values.length === map.size[0] * map.size[1];
 

@@ -11,7 +11,7 @@
 - [ ] 2.2 Measure the distance along the aim to the first and second wall on our own outline
 - [ ] 2.3 Train and test the models per map and ability, split by series, and store the typical miss
 - [ ] 2.4 Show an estimate only when all conditions hold, and compare the Haven results with section 14.6
-- [ ] 2.5 Add the form to confirm, change and remove a landing
+- [x] 2.5 Add the form to confirm, change and remove a landing
 
 ## 3. Early signs
 

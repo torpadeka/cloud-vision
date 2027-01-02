@@ -5,10 +5,13 @@ The rules are in docs/haven-rules.md. A spot is always where the player stood, n
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Protocol
 
 import numpy as np
+
+from ..confirmed import Saved
 
 FORMAT = 2
 SIDES = ("attack", "defense")
@@ -38,10 +41,20 @@ class Throw:
     precision: str
 
 
-def find(matches: list[dict], team: str, place: Place | None) -> dict:
+class Stance(Protocol):
+    """Where someone stood and aimed. A throw without a record of it has None."""
+
+    @property
+    def pos(self) -> Sequence[float] | None: ...
+    @property
+    def view(self) -> Sequence[float] | None: ...
+
+
+def find(matches: list[dict], team: str, place: Place | None, confirmed: Sequence[Saved] = ()) -> dict:
     """Everything the page shows about one team's lineups. The matches must be on the same version of one map.
 
     The same matches give the same answer in any order. `place` is missing while the map is not built.
+    `confirmed` are the landings marked by hand on this version of the map.
     """
     matches = sorted(matches, key=lambda m: (m["date"], m["id"]))
     rounds: dict[str, list[str]] = {side: [] for side in SIDES}
@@ -57,7 +70,7 @@ def find(matches: list[dict], team: str, place: Place | None) -> dict:
         "hasPlaces": place is not None,
         "players": names,
         "rounds": rounds,
-        "abilities": sorted((_ability(key, found, place) for key, found in throws_of(matches, team).items()), key=_order),
+        "abilities": sorted((_ability(key, found, place, confirmed) for key, found in throws_of(matches, team).items()), key=_order),
     }
 
 
@@ -81,19 +94,35 @@ def limits_of(ability: str) -> tuple[float, float]:
     return WIDER if ability in WIDER_FOR else CLOSE
 
 
-def _ability(key: tuple[str, str, str, str], throws: list[Throw], place: Place | None) -> dict:
+def _ability(key: tuple[str, str, str, str], throws: list[Throw], place: Place | None, confirmed: Sequence[Saved]) -> dict:
     """One ability of one player on one side: its repeated spots, and how much of its use they explain."""
     side, player, agent, ability = key
     groups = group(throws, limits_of(ability))
+    known = [c for c in confirmed if c.ability == ability]
     used = list(dict.fromkeys(t.round for t in throws))
-    repeated = {t.round for found in groups for t in found}
+    repeated = {t.round for _, found in groups for t in found}
     return {
         "side": side, "player": player, "agent": agent, "ability": ability,
         "used": used,
         "repeated": [r for r in used if r in repeated],
         "label": label(len(repeated), len(used), len(groups)),
-        "spots": [describe(found, place) for found in groups],
+        "spots": [describe(found, place) | _confirmed(seed, found, known, limits_of(ability)) for seed, found in groups],
     }
+
+
+def _confirmed(seed: Throw, throws: list[Throw], entries: Sequence[Saved], limits: tuple[float, float]) -> dict:
+    """A landing is saved for the seed's stance, because the stance that is shown may not be close to every throw of the lineup.
+
+    An entry saved for a lineup nearby, or for other games, can cover only some of the throws, so those are counted.
+    """
+    [entry] = nearest([seed], entries, limits)
+    return {"stance": _stance(seed), "confirmed": entry and entry.shown() | {
+        "stance": _stance(entry), "covers": sum(one is not None for one in nearest(throws, [entry], limits)),
+    }}
+
+
+def _stance(one: Stance) -> dict:
+    return {"pos": list(one.pos), "view": list(one.view)}
 
 
 def _order(ability: dict) -> tuple:
@@ -112,8 +141,11 @@ def label(repeated: int, used: int, spots: int) -> str | None:
     return "know" if repeated >= COMMON * used else "mixed"
 
 
-def group(throws: list[Throw], limits: tuple[float, float], rounds: int = ROUNDS, games: int = GAMES) -> list[list[Throw]]:
-    """Take the throw whose matches cover the most rounds, put its group aside, and repeat. In a tie, the earlier throw wins."""
+def group(throws: list[Throw], limits: tuple[float, float], rounds: int = ROUNDS, games: int = GAMES) -> list[tuple[Throw, list[Throw]]]:
+    """Take the throw whose matches cover the most rounds, put its group aside, and repeat. In a tie, the earlier throw wins.
+
+    Each group comes with that throw, its seed. Every throw of the group is within the limits of it.
+    """
     throws = [t for t in throws if t.pos and t.view]
     if not throws:
         return []
@@ -122,17 +154,17 @@ def group(throws: list[Throw], limits: tuple[float, float], rounds: int = ROUNDS
     left = np.ones(len(throws), bool)
     found = []
     while True:
-        best, most = None, rounds - 1
+        best, most, seed = None, rounds - 1, 0
         for i in np.flatnonzero(left):
             close = np.flatnonzero(near[i] & left)
             if len(close) <= most:
                 continue
             covered = len(np.unique(round_of[close]))
             if covered > most and len({throws[j].game for j in close}) >= games:
-                best, most = close, covered
+                best, most, seed = close, covered, i
         if best is None:
             return found
-        found.append([throws[j] for j in best])
+        found.append((throws[seed], [throws[j] for j in best]))
         left[best] = False
 
 
@@ -142,14 +174,30 @@ def together(throws: list[Throw], limits: tuple[float, float]) -> np.ndarray:
     return (_apart(throws) <= distance) & (_turned(throws) <= angle)
 
 
-def _apart(throws: list[Throw]) -> np.ndarray:
+def nearest[Entry: Stance](throws: Sequence[Stance], entries: Sequence[Entry], limits: tuple[float, float]) -> list[Entry | None]:
+    """For each throw the closest entry within the same limits that put throws together, or None."""
+    found: list[Entry | None] = [None] * len(throws)
+    known = [i for i, t in enumerate(throws) if t.pos and t.view]
+    if not known or not entries:
+        return found
+    distance, angle = limits
+    every = [*(throws[i] for i in known), *entries]
+    apart, turned = _apart(every)[:len(known), len(known):], _turned(every)[:len(known), len(known):]
+    away = np.where((apart <= distance) & (turned <= angle), apart / distance + turned / angle, np.inf)
+    for i, row in zip(known, away, strict=True):
+        if np.isfinite(row.min()):
+            found[i] = entries[int(row.argmin())]
+    return found
+
+
+def _apart(throws: Sequence[Stance]) -> np.ndarray:
     at = np.array([t.pos for t in throws])
     return np.linalg.norm(at[:, None] - at[None], axis=2)
 
 
-def _turned(throws: list[Throw]) -> np.ndarray:
+def _turned(throws: Sequence[Stance]) -> np.ndarray:
     """Degrees between every two aims."""
-    aim = np.array([t.view for t in throws])
+    aim = np.array([t.view for t in throws], float)
     aim /= np.maximum(np.linalg.norm(aim, axis=1, keepdims=True), 1e-9)
     return np.degrees(np.arccos(np.clip(aim @ aim.T, -1, 1)))
 

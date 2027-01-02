@@ -5,14 +5,14 @@ import { abilityOf, toolName } from './abilities';
 
 describe('abilities', () => {
   it('have their name, agent and type', () => {
-    expect(abilityOf('toxic-screen')).toEqual({ name: 'Toxic Screen', agent: 'viper', type: 'wall' });
+    expect(abilityOf('toxic-screen')).toEqual({ name: 'Toxic Screen', agent: 'viper', type: 'wall', landing: 'estimated_line' });
     expect(abilityOf('zero-point').name).toBe('ZERO/point');
   });
 
   it('get a readable name and the type "other" when they are new', () => {
-    expect(abilityOf('moon-beam')).toEqual({ name: 'Moon Beam', agent: null, type: 'other' });
+    expect(abilityOf('moon-beam')).toEqual({ name: 'Moon Beam', agent: null, type: 'other', landing: 'unknown' });
     expect(abilityOf('constructor').name).toBe('Constructor');
-    expect(abilityOf(null)).toEqual({ name: 'Unknown ability', agent: null, type: 'other' });
+    expect(abilityOf(null)).toEqual({ name: 'Unknown ability', agent: null, type: 'other', landing: 'unknown' });
   });
 
   it('are named with their agent when they killed someone', () => {
