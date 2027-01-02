@@ -60,7 +60,7 @@ def _hurt(rnd: dict) -> tuple[dict[str, list[int]], set[tuple]]:
     unexplained = {_source(hit) for hit in damage if not _has_place(hit)}
     for hits in _burns([hit for hit in damage if _has_place(hit)]):
         own = [c for c in rnd["casts"] if (c["player"], c["ability"]) == _source(hits[0])]
-        if any(c["id"] in areas and math.dist(areas[c["id"]], hits[0]["pos"]) <= APART for c in own):
+        if any(c["id"] in areas and hits[0]["t"] - c["t"] <= LIMITS[c["ability"]] and math.dist(areas[c["id"]], hits[0]["pos"]) <= APART for c in own):
             continue  # somebody came back into the same one
         if cast := _thrown([c for c in own if c["id"] not in areas], hits[0]):
             first = [hit["pos"] for hit in hits if hit["t"] - hits[0]["t"] <= FIRST_HITS]

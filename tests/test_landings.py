@@ -119,6 +119,12 @@ def test_coming_back_into_the_same_one_moves_nothing_and_blames_no_other():
     assert labels(casts, hits) == {"c1": {"label": "estimated_area", "at": [900, 0], "radius": 500}, "c2": {"label": "unknown", "hurtNobody": True}}
 
 
+def test_a_second_throw_at_the_same_spot_hurt_someone_after_the_time_limit_of_the_first():
+    casts = [(5, "r1", "shock-bolt"), (14, "r1", "shock-bolt")]
+    hits = [(7, "r1", "shock-bolt", 900, 0), (16, "r1", "shock-bolt", 600, 300)]
+    assert areas(casts, hits) == {"c1": [900, 0], "c2": [600, 300]}
+
+
 def test_each_throw_gets_its_own_victims():
     casts = [(5, "r1", "shock-bolt"), (20, "r1", "shock-bolt")]
     assert areas(casts, [(7, "r1", "shock-bolt", 900, 0), (22, "r1", "shock-bolt", 0, 900)]) == {"c1": [900, 0], "c2": [0, 900]}
