@@ -1,0 +1,11 @@
+.map3d { position: relative; height: 100%; display: flex; flex-direction: column; gap: 8px; }
+.map3d-view { position: relative; flex: 1; min-height: 0; border-radius: 14px; background: #222731; color: white; overflow: hidden; }
+.map3d-view canvas { position: absolute; width: 100%; height: 100%; cursor: grab; outline-offset: -4px; }
+.map3d-view canvas:focus-visible { outline-color: white; }
+.map3d-view canvas:active { cursor: grabbing; }
+.map3d-view p { position: absolute; bottom: 10px; left: 10px; margin: 0; padding: 5px 10px; border-radius: 12px; background: #161b24dc; pointer-events: none; }
+.map3d-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 13px; color: var(--ink2); }
+.map3d-notes p { margin: 0; }
+.map3d-notes button { padding: 5px 12px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 99px; }
+.map3d-notes button:hover { background: var(--ink); color: var(--page); }
+.map3d-notes summary { cursor: pointer; font-weight: 600; }

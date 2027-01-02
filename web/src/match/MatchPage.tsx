@@ -1,10 +1,12 @@
 import type { Catalog, Game, Match, Report, Series, Status } from '../data/types';
 import { useMatch } from '../data/useMatch';
 import { count, day, mapName } from '../data/words';
+import { readAsked, writeAsked } from '../heatmap/asked';
+import { UtilityPage } from '../heatmap/UtilityPage';
 import { Replay } from '../replay/Replay';
 import { Sign } from '../replay/Teams';
 import { MadeUpLabel, Message, ProgressBar } from '../ui/parts';
-import { TO_MATCHES, toMatch, toRound, toRounds } from '../ui/route';
+import { TO_MATCHES, toMatch, toRound, toRounds, toUtility } from '../ui/route';
 import { Economy } from './Economy';
 import { comesSoon, KeyRounds } from './KeyRounds';
 import { MapTabs } from './MapTabs';
@@ -22,21 +24,26 @@ interface Props {
   round: number | null;
   /** The rounds it was opened with, see `readList`, or empty. */
   list: string;
+  /** What is chosen on the utility page, or nothing on the other pages. */
+  utility?: string;
   catalog: Catalog;
   status: Status | null;
   onImported: () => void;
 }
 
-export function MatchPage({ id, round, list, catalog, status, onImported }: Props) {
+export function MatchPage({ id, round, list, utility, catalog, status, onImported }: Props) {
   const series = catalog.series.find((s) => s.games.some((g) => g.id === id));
   const game = series?.games.find((g) => g.id === id);
-  if (series && game) return <Opened key={id} series={series} game={game} round={round} list={list} canImport={!!status} onImported={onImported} />;
+  if (series && game) return <Opened key={id} series={series} game={game} round={round} list={list} utility={utility} canImport={!!status} onImported={onImported} />;
   return (
     <Message title="This match is not in the list" action={<a className="go" href={TO_MATCHES}>Show all matches</a>}>
       The link may be old, or its match data is missing on this computer.
     </Message>
   );
 }
+
+/** Squares are places on one map, and the agents can differ, so those choices stay behind. */
+const onOtherMap = (query: string) => writeAsked({ ...readAsked(query), spot: undefined, ability: undefined, used: undefined });
 
 /** "Red beat Blue", or only the names while the score is not known. */
 function result({ teams }: Series, { score }: Game): string {
@@ -45,7 +52,7 @@ function result({ teams }: Series, { score }: Game): string {
   return score[0] > score[1] ? `${one} beat ${two}` : `${two} beat ${one}`;
 }
 
-function Opened({ series, game, round, list, canImport, onImported }: { series: Series; game: Game; round: number | null; list: string; canImport: boolean; onImported: () => void }) {
+function Opened({ series, game, round, list, utility, canImport, onImported }: { series: Series; game: Game; round: number | null; list: string; utility: string | undefined; canImport: boolean; onImported: () => void }) {
   const { state, importAgain } = useMatch(game.id, canImport && !game.whyNot, onImported);
   const name = `${series.teams.map((t) => t.name).join(' vs ')} on ${mapName(game.map)}`;
   const again = canImport && (
@@ -54,8 +61,13 @@ function Opened({ series, game, round, list, canImport, onImported }: { series: 
     </button>
   );
   const order = series.teams.map((t) => t.id);
-  // In the replay, the other map opens in the replay too.
-  const tabs = series.games.length > 1 && <MapTabs series={series} open={game.id} canImport={canImport} to={round === null ? toMatch : (id) => toRound(id, 1)} />;
+  // The other map opens on the same page.
+  const other = (id: string) => {
+    if (utility !== undefined) return toUtility(id, onOtherMap(utility));
+    return round === null ? toMatch(id) : toRound(id, 1);
+  };
+  const tabs = series.games.length > 1 && <MapTabs series={series} open={game.id} canImport={canImport} to={other} />;
+  if (state.step === 'ready' && utility !== undefined) return <UtilityPage match={state.match} mapFile={game.mapFile} query={utility} order={order} tabs={tabs} />;
   if (state.step === 'ready' && round !== null) return <Replay match={state.match} mapFile={game.mapFile} n={round} order={order} canBuild={canImport} tabs={tabs} list={list} />;
   const [one, two] = series.teams;
   return (
