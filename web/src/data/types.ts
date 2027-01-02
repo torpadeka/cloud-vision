@@ -544,7 +544,8 @@ export interface LineupSpot {
   games: number;
   /** Every throw was recorded roughly. */
   rough: boolean;
-  throws: { round: string; t: number }[];
+  /** `cast` is its ID in the round. */
+  throws: { round: string; t: number; cast: string }[];
   /** What a landing of this spot is saved for. It is not always `pos` and `view`. */
   stance: Stance;
   /** `stance` is what it was saved for, which can be a lineup nearby. Then it may cover only some of the throws. */
