@@ -13,8 +13,8 @@ configure({ defaultIgnore: 'script, style, .plan-sheet *' });
 const played = (n: number) => series(`s${n}`, { date: `2026-01-0${n}`, games: [{ id: `s${n}-1`, n: 1, map: 'haven', mapFile: 'haven', score: [13, 9], ready: true, whyNot: null }] });
 const ALL = ['s1-1', 's2-1', 's3-1'];
 const TWO = ['s2-1', 's3-1'];
-const side: PlaybookSide = { rounds: ['s1-1:1'], won: [], buys: { gun: { rounds: [], won: [] }, low: { rounds: [], won: [] }, pistol: { rounds: [], won: [] } }, utility: [], operator: { holders: [], spots: [], won: [], lost: [] } };
-const playbook = (games: string[]): Playbook => ({ format: 1, team: '1', hasPlaces: true, games: games.map((id) => ({ id, players: [] })), sides: { attack: side, defense: side }, plans: { why: 'Plans are off here.', groups: [] } });
+const side: PlaybookSide = { rounds: ['s1-1:1'], won: [], lost: [], buys: { gun: { rounds: [], won: [] }, low: { rounds: [], won: [] }, pistol: { rounds: [], won: [] } }, utility: [], operator: { holders: [], spots: [], won: [], lost: [] } };
+const playbook = (games: string[]): Playbook => ({ format: 2, team: '1', hasPlaces: true, games: games.map((id) => ({ id, players: [] })), sides: { attack: side, defense: side }, changes: { attack: [], defense: [] }, plans: { why: 'Plans are off here.', groups: [] } });
 const lineups = (games: string[]): Lineups => ({ format: 2, team: '1', games, hasPlaces: true, players: {}, rounds: { attack: [], defense: [] }, abilities: [], plans: { why: null, sites: [], groups: [] } });
 
 const line = (label: string, text: string, change: Partial<PlanLine> = {}): PlanLine => ({ label, text, facts: ['f1'], rounds: ['s1-1:1', 's2-1:1'], model: null, t: 10, ...change });

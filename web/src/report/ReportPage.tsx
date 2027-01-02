@@ -135,7 +135,7 @@ function Opened({ team, name, map, mapFile, madeUp, asked, catalog, canImport, o
             <Choice label="View" options={VIEWS} value={asked.view ?? 'report'} onChange={(view) => onChange({ view: view === 'plan' ? view : undefined })} />
             {asked.view === 'plan'
               ? <PlayerPlan {...{ team, name, map, mapFile, madeUp, chosen, canImport }} games={shown.lineups.games} />
-              : <Report {...{ name, map, mapFile, madeUp, side, asked, onChange, chosen }} newest={(asked.games ? all.find(({ game }) => game.ready) : all[0])?.game.id ?? chosen[0]!.game.id} playbook={shown.playbook} lineups={shown.lineups} />}
+              : <Report {...{ name, map, mapFile, madeUp, side, asked, onChange, all, chosen }} newest={(asked.games ? all.find(({ game }) => game.ready) : all[0])?.game.id ?? chosen[0]!.game.id} playbook={shown.playbook} lineups={shown.lineups} />}
           </div>
         )}
       </div>
@@ -172,12 +172,13 @@ interface ReportProps extends Pick<OpenedProps, 'name' | 'map' | 'mapFile' | 'ma
   side: 'attack' | 'defense';
   playbook: Playbook;
   lineups: Parameters<typeof Habits>[0]['lineups'];
+  all: Played[];
   chosen: Played[];
   /** Their latest game on this map that was read, chosen or not. */
   newest: string;
 }
 
-function Report({ playbook, lineups, side, asked, chosen, newest, onChange, ...rest }: ReportProps) {
+function Report({ playbook, lineups, side, asked, all, chosen, newest, onChange, ...rest }: ReportProps) {
   // The latest name of a player counts.
   const names = useMemo(() => Object.fromEntries(playbook.games.flatMap((g) => g.players.map((p) => [p.id, p.name]))) as Record<string, string>, [playbook]);
   const signs = useMemo(() => initials(names), [names]);
@@ -191,12 +192,12 @@ function Report({ playbook, lineups, side, asked, chosen, newest, onChange, ...r
       {why ? (
         <>
           <Choice label="Side" options={SIDES} value={side} onChange={(value) => onChange({ side: value })} />
-          <p className="note">{why} The report has everything else: rounds, lineups, utility and the Operator.</p>
+          <p className="note">{why} The report has everything else: rounds, what changed, lineups, utility and the Operator.</p>
         </>
       ) : (
         <Plays {...rest} {...{ playbook, lineups, side, nameOf, onChange }} letters={signs} chosen={asked.plan} game={newest} ownChoice={!!asked.games} />
       )}
-      <Habits {...{ playbook, lineups, side, nameOf, toLineup }} />
+      <Habits {...{ playbook, lineups, side, all, nameOf, toLineup }} />
       <p className="hint scout-end">This report says what they did in these games, not what they will do next.</p>
     </>
   );

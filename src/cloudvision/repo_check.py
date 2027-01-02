@@ -42,12 +42,16 @@ CODE = {".py", ".ts", ".tsx", ".js", ".mjs", ".md", ".css", ".html"}
 PASTED = 50
 """Code may mention GRID's field names. This many of them means pasted data."""
 TOO_BIG = 5_000_000
+SUBMODULE = "160000"
+"""The file mode of a link to another repository. It has no content here."""
 
 
 @dataclass(frozen=True)
 class Problem:
     path: str
     reason: str
+    commit: str = ""
+    """Where the file came into the history, if that is what was searched."""
 
 
 def check_file(path: str, content: bytes, pictures: Set[bytes] = frozenset()) -> str | None:
@@ -84,10 +88,11 @@ def never(path: str, content: bytes, pictures: Set[bytes] = frozenset()) -> str 
         return "it can hold your API key"
     if len(content) > TOO_BIG:
         return "it is larger than 5 MB, and nothing in this repo should be"
-    for name, pattern in KEYS:
-        if pattern.search(content):
-            return f"it contains {name}"
-    return None
+    return _key_in(content)
+
+
+def _key_in(content: bytes) -> str | None:
+    return next((f"it contains {name}" for name, pattern in KEYS if pattern.search(content)), None)
 
 
 def check_staged(project: Path, *pictures: Path) -> list[Problem]:
@@ -98,6 +103,39 @@ def check_staged(project: Path, *pictures: Path) -> list[Problem]:
 def check_tracked(project: Path, *pictures: Path) -> list[Problem]:
     """Check every file git knows. Used before a release."""
     return _check(project, pictures, "ls-files", "-z")
+
+
+def check_history(project: Path, *pictures: Path, also: Iterable[str] = ()) -> list[Problem]:
+    """Check every version of every file in all commits of this clone, also on other branches and of files deleted since.
+
+    `also` are commits that no branch here points to. Each problem names the first commit that has it.
+    """
+    if _git(project, "rev-parse", "--is-shallow-repository").strip() == b"true":
+        raise RuntimeError("this clone has only a part of the history. Run: git fetch --unshallow")
+    known = picture_hashes(*pictures)
+    commits = _git(project, "rev-list", "--reverse", "--topo-order", "--ignore-missing", "HEAD", "--branches", "--remotes", "--tags", *also)
+    found = []
+    for commit, message in zip(commits.decode().split(), _contents(project, commits.decode().split()), strict=True):
+        if reason := _key_in(message):
+            found.append(Problem("(the text of the commit)", reason, commit))
+
+    # The same content can lie at two paths, and a path decides what is allowed. So this goes through the changes of every
+    # commit, for a merge those to each parent. `rev-list --objects` would name only one path for each content.
+    changes = iter(_git(project, "diff-tree", "--stdin", "--root", "-m", "-r", "--no-renames", "--raw", "--no-abbrev", "-z", stdin=commits).decode().split("\0"))
+    first: dict[tuple[str, str], str] = {}
+    commit = ""
+    for part in changes:
+        if part.startswith(":"):
+            _, mode, _, blob, change = part.split()
+            path = next(changes)
+            if change != "D" and mode != SUBMODULE:
+                first.setdefault((path, blob), commit)
+        elif part:
+            commit = part.split()[0]
+    for ((path, _), commit), content in zip(first.items(), _contents(project, [blob for _, blob in first]), strict=True):
+        if reason := check_file(path, content, known):
+            found.append(Problem(path, reason, commit))
+    return found
 
 
 def picture_hashes(*folders: Path) -> set[bytes]:
@@ -115,19 +153,30 @@ def _check(project: Path, pictures: tuple[Path, ...], *list_files: str) -> list[
     return [Problem(path, reason) for path, content in _staged_content(project, paths) if (reason := check_file(path, content, known))]
 
 
+def tracked(project: Path, *inside: str) -> dict[str, bytes]:
+    """The files git knows in these folders, as git stores them."""
+    paths = [p.decode() for p in _git(project, "ls-files", "-z", "--", *inside).split(b"\0") if p]
+    return dict(_staged_content(project, paths))
+
+
 def _staged_content(project: Path, paths: list[str]) -> Iterable[tuple[str, bytes]]:
     """Read the files as git will store them, not as they are on disk."""
-    if not paths:
+    return zip(paths, _contents(project, [f":{p}" for p in paths]), strict=True)
+
+
+def _contents(project: Path, objects: list[str]) -> Iterable[bytes]:
+    """What git stores under each of these names."""
+    if not objects:
         return
-    out = _git(project, "cat-file", "--batch", stdin="".join(f":{p}\n" for p in paths).encode())
+    out = _git(project, "cat-file", "--batch", stdin="".join(f"{o}\n" for o in objects).encode())
     at = 0
-    for path in paths:
+    for name in objects:
         end = out.index(b"\n", at)
         header = out[at:end].split()
         if header[-1] == b"missing":
-            raise RuntimeError(f"git could not read {path}")
+            raise RuntimeError(f"git could not read {name.removeprefix(':')}")
         size = int(header[-1])
-        yield path, out[end + 1 : end + 1 + size]
+        yield out[end + 1 : end + 1 + size]
         at = end + 1 + size + 1
 
 

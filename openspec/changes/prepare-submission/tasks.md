@@ -16,10 +16,10 @@
 ## 2. Repo
 
 - [x] 2.1 Agree on the license and add `LICENSE`
-- [ ] 2.2 Write `check-submission`, including the search through the git history
+- [x] 2.2 Write `check-submission`, including the search through the git history
 - [ ] 2.3 Write the README: what it is, screenshots, quick start, GRID data steps, optional AI setup, limits, credits
 - [ ] 2.4 Write `docs/method.md`: import, maps, plans, landings, tips and all test results
-- [ ] 2.5 Check `.idea` for personal paths and settings, then commit the shared part
+- [x] 2.5 Check `.idea` for personal paths and settings, then commit the shared part
 - [x] 2.6 Check Riot's current text for fan projects and add the notices it asks for. The public demo and the video use our own drawing, not the official minimaps
 
 ## 3. Try it as a stranger

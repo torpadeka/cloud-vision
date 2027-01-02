@@ -3,7 +3,10 @@ import type { Lineups, Playbook, Side } from '../data/types';
 import { BUY, count } from '../data/words';
 import { keyOf, placeOf, whenOf } from '../lineups/words';
 import { fromPlace } from '../match/names';
+import type { Played } from '../lineups/asked';
 import { PART } from '../match/UtilityUse';
+import { Changes } from './Changes';
+import { Lost } from './Lost';
 import { ON, Open } from './open';
 
 const LINEUPS = 8;
@@ -13,13 +16,15 @@ interface Props {
   lineups: Lineups;
   playbook: Playbook;
   side: Side;
+  /** All games of the team on this map. */
+  all: Played[];
   nameOf: (player: string) => string;
   /** The Lineups page with the same games, and one of them open if asked. */
   toLineup: (open?: string, spot?: number) => string;
 }
 
-/** What doesn't need plans: round types, repeated lineups, utility and the Operator. Maps without plans have these too. */
-export function Habits({ lineups, playbook, side, nameOf, toLineup }: Props) {
+/** What doesn't need plans: round types, lost rounds, what changed, repeated lineups, utility and the Operator. Maps without plans have these too. */
+export function Habits({ lineups, playbook, side, all, nameOf, toLineup }: Props) {
   const own = playbook.sides[side];
   const team = { kind: 'team' as const, id: playbook.team };
   const one = (id: string) => ({ kind: 'player' as const, id });
@@ -46,6 +51,9 @@ export function Habits({ lineups, playbook, side, nameOf, toLineup }: Props) {
           </table>
         </div>
       </section>
+
+      <Lost playbook={playbook} side={side} />
+      <Changes {...{ playbook, side, all, nameOf, toLineup }} />
 
       <section>
         <h2 id="report-lineups">Lineups {ON[side]}</h2>

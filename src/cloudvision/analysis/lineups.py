@@ -45,20 +45,11 @@ def find(matches: list[dict], team: str, place: Place | None) -> dict:
     """
     matches = sorted(matches, key=lambda m: (m["date"], m["id"]))
     rounds: dict[str, list[str]] = {side: [] for side in SIDES}
-    throws: dict[tuple[str, str, str, str], list[Throw]] = {}
     names = {}
-    for number, match in enumerate(matches):
-        agents = {p["id"]: p["agent"] for p in match["players"] if p["team"] == team}
+    for match in matches:
         names |= {p["id"]: p["name"] for p in match["players"] if p["team"] == team}
         for rnd in match["rounds"]:
-            side = rnd["teams"][team]["side"]
-            rounds[side].append(rnd["id"])
-            for cast in rnd["casts"]:
-                # What happens after a round is decided is no habit worth preparing for.
-                if cast["player"] not in agents or not cast["ability"] or cast["slot"] == "ULTIMATE" or cast["t"] > rnd["decided"]:
-                    continue
-                key = (side, cast["player"], agents[cast["player"]], cast["ability"])
-                throws.setdefault(key, []).append(Throw(number, rnd["id"], cast["t"], cast["pos"], cast["view"], cast["precision"]))
+            rounds[rnd["teams"][team]["side"]].append(rnd["id"])
     return {
         "format": FORMAT,
         "team": team,
@@ -66,14 +57,34 @@ def find(matches: list[dict], team: str, place: Place | None) -> dict:
         "hasPlaces": place is not None,
         "players": names,
         "rounds": rounds,
-        "abilities": sorted((_ability(key, found, place) for key, found in throws.items()), key=_order),
+        "abilities": sorted((_ability(key, found, place) for key, found in throws_of(matches, team).items()), key=_order),
     }
+
+
+def throws_of(matches: list[dict], team: str) -> dict[tuple[str, str, str, str], list[Throw]]:
+    """Everything the team used, by side, player, agent and ability. The matches are in order, and no ultimates are in it."""
+    throws: dict[tuple[str, str, str, str], list[Throw]] = {}
+    for number, match in enumerate(matches):
+        agents = {p["id"]: p["agent"] for p in match["players"] if p["team"] == team}
+        for rnd in match["rounds"]:
+            side = rnd["teams"][team]["side"]
+            for cast in rnd["casts"]:
+                # What happens after a round is decided is no habit worth preparing for.
+                if cast["player"] not in agents or not cast["ability"] or cast["slot"] == "ULTIMATE" or cast["t"] > rnd["decided"]:
+                    continue
+                key = (side, cast["player"], agents[cast["player"]], cast["ability"])
+                throws.setdefault(key, []).append(Throw(number, rnd["id"], cast["t"], cast["pos"], cast["view"], cast["precision"]))
+    return throws
+
+
+def limits_of(ability: str) -> tuple[float, float]:
+    return WIDER if ability in WIDER_FOR else CLOSE
 
 
 def _ability(key: tuple[str, str, str, str], throws: list[Throw], place: Place | None) -> dict:
     """One ability of one player on one side: its repeated spots, and how much of its use they explain."""
     side, player, agent, ability = key
-    groups = group(throws, WIDER if ability in WIDER_FOR else CLOSE)
+    groups = group(throws, limits_of(ability))
     used = list(dict.fromkeys(t.round for t in throws))
     repeated = {t.round for found in groups for t in found}
     return {
@@ -81,7 +92,7 @@ def _ability(key: tuple[str, str, str, str], throws: list[Throw], place: Place |
         "used": used,
         "repeated": [r for r in used if r in repeated],
         "label": label(len(repeated), len(used), len(groups)),
-        "spots": [_spot(found, place) for found in groups],
+        "spots": [describe(found, place) for found in groups],
     }
 
 
@@ -101,23 +112,23 @@ def label(repeated: int, used: int, spots: int) -> str | None:
     return "know" if repeated >= COMMON * used else "mixed"
 
 
-def group(throws: list[Throw], limits: tuple[float, float]) -> list[list[Throw]]:
+def group(throws: list[Throw], limits: tuple[float, float], rounds: int = ROUNDS, games: int = GAMES) -> list[list[Throw]]:
     """Take the throw whose matches cover the most rounds, put its group aside, and repeat. In a tie, the earlier throw wins."""
     throws = [t for t in throws if t.pos and t.view]
     if not throws:
         return []
-    near = _near(throws, limits)
+    near = together(throws, limits)
     _, round_of = np.unique([t.round for t in throws], return_inverse=True)
     left = np.ones(len(throws), bool)
     found = []
     while True:
-        best, most = None, ROUNDS - 1
+        best, most = None, rounds - 1
         for i in np.flatnonzero(left):
             close = np.flatnonzero(near[i] & left)
             if len(close) <= most:
                 continue
             covered = len(np.unique(round_of[close]))
-            if covered > most and len({throws[j].game for j in close}) >= GAMES:
+            if covered > most and len({throws[j].game for j in close}) >= games:
                 best, most = close, covered
         if best is None:
             return found
@@ -125,7 +136,7 @@ def group(throws: list[Throw], limits: tuple[float, float]) -> list[list[Throw]]
         left[best] = False
 
 
-def _near(throws: list[Throw], limits: tuple[float, float]) -> np.ndarray:
+def together(throws: list[Throw], limits: tuple[float, float]) -> np.ndarray:
     """Which throws belong together, as a table of every throw with every other."""
     distance, angle = limits
     return (_apart(throws) <= distance) & (_turned(throws) <= angle)
@@ -143,7 +154,8 @@ def _turned(throws: list[Throw]) -> np.ndarray:
     return np.degrees(np.arccos(np.clip(aim @ aim.T, -1, 1)))
 
 
-def _spot(throws: list[Throw], place: Place | None) -> dict:
+def describe(throws: list[Throw], place: Place | None) -> dict:
+    """One lineup for the page."""
     # A throw that really happened, closest to all others. An average could lie inside a wall.
     middle = throws[int(_apart(throws).sum(axis=1).argmin())]
     return {

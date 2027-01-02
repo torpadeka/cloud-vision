@@ -2,12 +2,12 @@
 
 - [x] 1.1 Build the report setup: team, map, games, with date, opponent and players per game
 - [x] 1.2 Build the playbook page with signs, plants, losses and the teams they faced
-- [ ] 1.3 Build "What changed" with the "gone" and "new" rules, with tests for both
+- [x] 1.3 Build "What changed" with the "gone" and "new" rules, with tests for both
 
 ## 2. Lost rounds
 
-- [ ] 2.1 Sort lost rounds by side and plant site, and count both full buys
-- [ ] 2.2 Build the page and link every row to its rounds
+- [x] 2.1 Sort lost rounds by side and plant site, and count both full buys
+- [x] 2.2 Build the page and link every row to its rounds
 
 ## 3. Similar rounds
 
@@ -24,6 +24,6 @@
 
 ## 5. Check
 
-- [ ] 5.1 Confirm all FlyQuest Red numbers: lost rounds, both full buys, "Group up toward C", and the habit that is gone. "Group up toward C" is confirmed and has a test
+- [x] 5.1 Confirm all FlyQuest Red numbers: lost rounds, both full buys, "Group up toward C", and the habit that is gone
 - [x] 5.2 Build a report for another team on Lotus or Ascent and click every number
 - [ ] 5.3 Print the plan and have a player read it without explanation

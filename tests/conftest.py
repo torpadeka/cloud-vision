@@ -41,6 +41,16 @@ def git_repo(tmp_path):
     return add
 
 
+@pytest.fixture
+def git():
+    """Run git in a test repository and get what it said. Commits get a made-up author and never run a hook."""
+    def run(repo: Path, *args: str) -> str:
+        who = ["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.hooksPath=", "-c", "protocol.file.allow=always"]
+        return subprocess.run(["git", *who, *args], cwd=repo, check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+
+    return run
+
+
 def pytest_collection_modifyitems(items):
     if settings.load().has_grid:
         return

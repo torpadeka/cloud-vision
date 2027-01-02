@@ -49,6 +49,18 @@ With at least 3 games, the system SHALL show each habit game by game and mark ha
 - **WHEN** the FlyQuest Red report is open
 - **THEN** Viper's smoke near C Link is marked as gone, because it was in all five earlier games and not in the latest one
 
+#### Scenario: Almost the same is not gone
+- **WHEN** a lineup was in every earlier game, and in the latest one somebody on the team stood and aimed nearly the same
+- **THEN** it is not marked as gone, and the page shows those rounds
+
+#### Scenario: Player was not there
+- **WHEN** a habit is gone and its player sat out or played another agent in the latest game
+- **THEN** the page says so next to the mark
+
+#### Scenario: Fewer than 3 games
+- **WHEN** two games are chosen
+- **THEN** nothing is marked, and the page says that it needs at least 3 games
+
 #### Scenario: One game proves little
 - **WHEN** a habit is marked
 - **THEN** the page says that one game can't show if it's a new plan or a one-off
