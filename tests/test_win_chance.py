@@ -271,7 +271,7 @@ def test_the_made_up_matches_pass_with_their_own_model(made_up):
 
 
 def test_without_made_up_matches_nothing_is_played(tmp_path, monkeypatch):
-    monkeypatch.setattr(make, "play_extra", lambda pool: pytest.fail("played for nothing"))
+    monkeypatch.setattr(make, "play_extra", lambda *args: pytest.fail("played for nothing"))
     assert make.find_key_rounds(tmp_path / "sample-grid", Store(tmp_path), again=True) is None
 
 

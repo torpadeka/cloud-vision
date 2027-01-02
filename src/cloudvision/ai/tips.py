@@ -118,11 +118,13 @@ def facts_for(tip: dict) -> list[Fact]:
             if position in positions_included:
                 continue
             positions_included.add(position)
-        n = len(drills) + 1
+        n = len(observations) + 1
         observation, drill, names = forms
         text = f"In these rounds, {observation}. {_comparison(tip, action)}"
         observations.append(Fact(f"beaten-{n}", text, names, examples))
-        drills.append(Fact(f"practice-{n}", f"Try {drill}.", names, examples))
+        # What was more common when the plan worked may have helped it, so the count stays and nobody is told to try it.
+        if action["beaten"] * tip["worked"] >= action["worked"] * tip["beaten"]:
+            drills.append(Fact(f"practice-{n}", f"Try {drill}.", names, examples))
         if n == 2:
             break
     return [spot, *observations, Fact("watch", f"Compare the {opponents} in the first 20 seconds.", (), watch), *drills]

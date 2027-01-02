@@ -9,6 +9,7 @@ from cloudvision.importer.build import import_map
 from cloudvision.library import Library
 from cloudvision.server.app import create_app
 from cloudvision.settings import Settings
+from cloudvision.site_files import NOTICE, NOTICE_FILE
 from cloudvision.store import Store, read_json, write_json
 
 from .feed import Feed, save, table
@@ -63,6 +64,16 @@ def test_nothing_real_or_private_gets_in(settings):
     assert not [f for f in files if any(text in f.name.encode() + f.read_bytes() for text in (b"2912345", b"Realteam", b"sk-secret", b"riot"))]
 
 
+@pytest.mark.parametrize("made_up", [True, False])
+def test_a_real_map_comes_with_its_notice(settings, made_up):
+    """It says that the map is not under the MIT license, and `check-site` stops a site without it."""
+    write_json(Store(settings.data).map("foundry"), {"map": "foundry", "madeUp": made_up})
+    demo.save(settings)
+    notice = demo.folder_of(settings) / NOTICE_FILE
+    assert notice.is_file() is not made_up
+    assert made_up or notice.read_text(encoding="utf-8") == NOTICE
+
+
 def test_saving_again_drops_old_files_but_never_a_folder_of_someone_else(settings):
     demo.save(settings)
     folder = demo.folder_of(settings)
@@ -113,7 +124,7 @@ def test_it_says_what_is_missing(settings):
 
 
 def test_the_first_screen_is_saved_and_the_command_says_what_it_lacks(settings, monkeypatch, capsys):
-    monkeypatch.setattr(cli, "_samples", lambda args: 0)
+    monkeypatch.setattr(cli, "_make_samples", lambda *args, **more: 0)
     monkeypatch.setattr(cli.settings_module, "load", lambda: settings)
     assert cli.main(["save-demo"]) == 1, "the build must not publish a first screen with a gap"
     found = read_json(demo.folder_of(settings) / "data" / "start.json")

@@ -10,8 +10,7 @@ import numpy as np
 import shapely
 from shapely import Polygon
 
-from .arena import STEP_UP, Arena, Patch
-from .grid_file import OFFSET
+from .arena import CORNER, STEP_UP, Arena, Patch
 
 BODY = 0.4
 """Meters between a player's middle and a wall."""
@@ -45,7 +44,7 @@ def walkabout(arena: Arena, first_game: int) -> np.ndarray:
         one[((levels > one) & (levels < one + HEAD)).any(axis=0)] = np.nan
     level, point = np.nonzero(~np.isnan(levels))
     at = {"right": right[point], "up": up[point], "z": levels[level, point]}
-    found = np.column_stack([at["up"] * 100 + OFFSET, at["right"] * 100 + OFFSET, at["z"] * 100])
+    found = np.column_stack([at["up"] * 100 + CORNER[0], at["right"] * 100 + CORNER[1], at["z"] * 100])
     game = first_game + np.random.default_rng(0).integers(0, GAMES, len(found))
     return np.column_stack([found, np.zeros_like(found), game]).astype(np.float32)
 

@@ -36,7 +36,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision find-rules` | Tests on all imported matches whether anything beats a plan for every team |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
-| `uv run cloudvision save-demo` | Saves the app with the made-up matches as plain files, for a web server without Python |
+| `uv run cloudvision save-demo` | Saves the app with the made-up matches as plain files, for a web server without Python. With `--map haven`, they are played on the real Haven |
 | `uv run cloudvision collect-maps` | Collects the real maps for the public site and says how large they are |
 | `uv run cloudvision check-site FOLDER` | Stops a folder with match data, Riot's pictures or keys before it goes online |
 | `uv run cloudvision find-real-names FOLDER` | Stops a folder with real teams, players or match IDs before it goes online |
@@ -182,7 +182,7 @@ Below that is what the other team did in those rounds, and apart from it how the
 
 The panel doesn't say why a round was won, and it never promises that something works. We tested that, and past rounds can't tell. The numbers are in `openspec/changes/add-counter-tips/design.md`. The first look on a map with many imported games can take 15 seconds.
 
-When enough rounds are available, the short tip shows what to look for, what the other team did, rounds to watch and a drill to try. An early lineup names the agent, ability and place. Its examples open a second before each throw, even before the barriers drop. Drill examples open at 10 seconds. When an action was just as common in rounds where the plan worked, the tip says so.
+When enough rounds are available, the short tip shows what to look for, what the other team did, rounds to watch and a drill to try. An early lineup names the agent, ability and place. Its examples open a second before each throw, even before the barriers drop. Drill examples open at 10 seconds. When an action was just as common in rounds where the plan worked, the tip says so. If nothing it counted is worth a try, it says that too.
 
 With AI set up, **Write with AI** makes a request to the chosen model to vary the opening words of each line. The evidence stays fixed. The app checks every line and fills gaps with the original wording. **Write again** requests a new version. Opening a saved tip makes no AI request.
 
@@ -221,7 +221,9 @@ Win chances, site meter values and everything else made from one real match stay
 
 Run `uv run cloudvision check-site FOLDER` on the finished folder before every deploy. It needs no match data, names each file that must not go online, and then ends with an error. It doesn't know the names of real teams. `uv run cloudvision find-real-names FOLDER` searches for those, and for real players and match IDs. It needs the small tables in `meta` of the GRID data repo.
 
-The current maps are in the [site-maps-1 release](https://github.com/torpadeka/cloud-vision/releases/tag/site-maps-1), for builds that have no match data. To take the real maps off the site, delete that release and publish the site without them. The made-up matches have their own map.
+The current maps are in the [site-maps-1 release](https://github.com/torpadeka/cloud-vision/releases/tag/site-maps-1), for builds that have no match data. To take the real maps off the site, delete that release and publish the site without them. In [demo.yml](.github/workflows/demo.yml), also take out the step that downloads them and `--map haven`, and in [submission.py](src/cloudvision/submission.py) the same `"--map", "haven"`. The demo's matches are then played on our own map.
+
+`save-demo --map haven` takes Haven from `site-maps` in the output folder. Run `collect-maps` first, or unpack `site-maps.zip` from the release there. These made-up matches are kept in `demo-on-haven`, apart from real matches on Haven. The app on your own PC still shows the made-up matches on our own map.
 
 ## Publishing the demo
 
@@ -241,7 +243,7 @@ To stop publishing, delete the variable `VERCEL_PROJECT_ID`. That doesn't take t
 
 The match data is licensed and stays outside this folder. Every commit runs `uv run cloudvision check-repo`, which stops data files and API keys.
 
-Before we submit, `uv run cloudvision check-submission` looks at every file in every commit, also on other branches and in pull requests, and at files that were deleted later. It names the commit and the file. It also checks the license, this README and the shared PyCharm files, and runs all tests and the demo with its searches. That takes about 5 minutes, so `--quick` leaves out the tests and the demo. Only when all of it is fine does it list what a person has to look at.
+Before we submit, `uv run cloudvision check-submission` looks at every file in every commit, also on other branches and in pull requests, and at files that were deleted later. It names the commit and the file. It also checks the license, this README and the shared PyCharm files, and runs all tests and the demo with its searches. The demo needs the real maps, so run `collect-maps` once before. That takes about 5 minutes, so `--quick` leaves out the tests and the demo. Only when all of it is fine does it list what a person has to look at.
 
 Match data is provided by GRID. Minimaps and ability icons belong to Riot Games, are loaded on your own computer and are not part of this repo.
 

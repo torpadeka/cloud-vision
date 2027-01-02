@@ -85,7 +85,9 @@ def _parser() -> argparse.ArgumentParser:
     made_up.add_argument("--again", action="store_true", help="also if they are already there")
     made_up.set_defaults(run=_samples)
 
-    commands.add_parser("save-demo", help="save the app with the made-up matches as plain files, for a web server without Python").set_defaults(run=_save_demo, again=False)
+    save = commands.add_parser("save-demo", help="save the app with the made-up matches as plain files, for a web server without Python")
+    save.add_argument("--map", choices=["haven"], help="play them on this real map, from what collect-maps made or from our release")
+    save.set_defaults(run=_save_demo)
 
     commands.add_parser("collect-maps", help="collect the real maps for the public site, and say how large they are").set_defaults(run=_collect_maps)
 
@@ -450,27 +452,37 @@ def _map_pictures(args) -> int:
 
 
 def _samples(args) -> int:
+    return _make_samples(settings_module.load(), args.again)
+
+
+def _make_samples(settings, again: bool = False, map_file: Path | None = None) -> int:
     from .sample import make
     from .store import Store
 
-    settings = settings_module.load()
     began, progress = time.perf_counter(), make.Progress()
-    make.make(settings.samples, Store(settings.data), progress, args.again)
+    make.make(settings.samples, Store(settings.data), progress, again, map_file)
     if not progress.problem:
-        make.find_key_rounds(settings.samples, Store(settings.data), args.again)
+        make.find_key_rounds(settings.samples, Store(settings.data), again, map_file)
     print(progress.problem or f"The made-up matches are ready ({time.perf_counter() - began:.0f} s).")
     return 1 if progress.problem else 0
 
 
 def _save_demo(args) -> int:
-    from . import demo, start
-    from .store import read_json
+    from . import demo, site_files, start
+    from .store import Store, read_json
 
-    if _samples(args):
+    settings = own = settings_module.load()
+    map_file = None
+    if args.map:
+        own = demo.on_map(settings, args.map)
+        map_file = site_files.folder_of(Store(settings.data)) / "data" / "maps" / f"{args.map}.json"
+        if not map_file.is_file():
+            print(f"{map_file} is missing. Run collect-maps, or unpack site-maps.zip from our release site-maps-1 into {map_file.parents[2]}. Nothing was saved.", file=sys.stderr)
+            return 1
+    if _make_samples(own, map_file=map_file):
         return 1
-    settings = settings_module.load()
     try:
-        matches = demo.save(settings)
+        matches = demo.save(own, demo.folder_of(settings))
     except demo.NotSaved as error:
         print(f"{error} Nothing was saved.", file=sys.stderr)
         return 1

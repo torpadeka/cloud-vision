@@ -221,3 +221,28 @@ def test_write_from_evidence_only_and_reuse_checked_lines(tmp_path, monkeypatch)
         assert read()["lines"][-1]["model"] is None
         assert client.post(url).status_code == 409
         assert len(sent) == 1
+
+def test_what_was_more_common_when_the_plan_worked_is_counted_but_never_suggested():
+    tip = plan() | {"beaten": 27, "worked": 37}
+    near, recon = dict(tip["did"][0], id="near-A-2", beaten=5, worked=19), tip["did"][0] | {"beaten": 20, "worked": 10}
+    tip["did"] = [near, recon]
+    facts = facts_for(tip)
+    assert [f.id for f in facts] == ["spot", "beaten-1", "beaten-2", "watch", "practice-2"]
+    assert "5 of the 27 rounds the attackers lost and in 19 of the 37 rounds the attackers won" in facts[1].text
+    assert facts[-1].text == "Try using recon near A in the first 20 seconds."
+    assert all(validate(f.text, [f.id], facts) is None for f in facts)
+    tip["did"] = [near]
+    assert [line["kind"] for line in brief(tip)["lines"]] == ["Spot it", "When it was beaten", "Watch"]
+
+
+@pytest.mark.parametrize(("beaten", "worked", "suggested"), [(3, 4, True), (3, 5, False), (6, 9, True), (1, 0, True)])
+def test_an_idea_needs_at_least_the_same_share_of_the_beaten_rounds(beaten, worked, suggested):
+    tip = plan() | {"beaten": 6, "worked": 9}
+    tip["did"][0].update(beaten=beaten, worked=worked, same=beaten == 3)
+    assert any(f.id == "practice-1" for f in facts_for(tip)) is suggested
+
+
+def test_an_idea_stays_if_the_plan_never_worked():
+    tip = plan() | {"worked": 0}
+    tip["did"][0]["worked"] = 0
+    assert facts_for(tip)[-1].id == "practice-1"
