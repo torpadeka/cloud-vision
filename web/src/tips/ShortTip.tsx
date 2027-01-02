@@ -8,11 +8,12 @@ export function PracticeNote() {
 
 interface Props {
   game: string;
+  practiceAs: 'attackers' | 'defenders';
   initial: CounterBrief;
   renderRound: (id: string, rounds: string[], cue: boolean) => ReactNode;
 }
 
-export function ShortTip({ game, initial, renderRound }: Props) {
+export function ShortTip({ game, practiceAs, initial, renderRound }: Props) {
   const [brief, setBrief] = useState(initial);
   const [busy, setBusy] = useState(false);
   const written = brief.lines.some((line) => line.model);
@@ -26,7 +27,17 @@ export function ShortTip({ game, initial, renderRound }: Props) {
     <section className="counter-tip" aria-label="Counter tip" aria-busy={busy}>
       {brief.lines.map(({ kind, text, model, rounds }, i) => (
         <div key={i}>
-          {brief.lines[i - 1]?.kind !== kind && <h3>{kind}</h3>}
+          {brief.lines[i - 1]?.kind !== kind && (
+            <>
+              <h3>{kind}</h3>
+              {kind === 'When it was beaten' && (
+                <p className="hint">Compare rounds with the same plan. The counts alone can't tell us whether the action helped.</p>
+              )}
+              {kind === 'Test in practice' && (
+                <p className="hint">Play as the {practiceAs}. Open an example and rewind to check where players stood and when they used utility.</p>
+              )}
+            </>
+          )}
           <p>{text}</p>
           <small>
             {kind === 'When it was beaten' && 'Examples: '}

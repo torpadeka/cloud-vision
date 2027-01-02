@@ -67,7 +67,7 @@ def test_only_actions_with_rounds_can_be_practiced():
     assert validate(line, ["practice-1"], facts) is None
     for cites in ([], ["first-kill"], ["watch"], ["practice-1", "spot"], ["practice-2"]):
         assert validate(line, cites, facts)
-    assert validate(facts[1].text.replace("5 of 6", "2 of 6"), ["beaten-1"], facts)
+    assert validate(facts[1].text.replace("5 of the 6", "2 of the 6"), ["beaten-1"], facts)
     tip["did"] = [*tip["ended"], dict(tip["did"][0], rounds=[])]
     assert not any(f.id.startswith("practice") for f in facts_for(tip))
     assert brief(tip | {"source": None}) is None
@@ -93,14 +93,58 @@ def test_spot_uses_the_teams_lineup_even_when_the_drill_comes_from_other_teams()
     assert not signs.find(lineups, "attack", "Lean A", plans, for_tip=True)
 
 
+@pytest.mark.parametrize("action", ["near-A-2", "setup-A", "recon-A"])
+def test_lineup_and_drill_may_independently_cite_the_same_site(action):
+    tip = plan() | {"sign": {
+        "agent": "sova", "ability": "recon-bolt", "place": "near A",
+        "times": {"own:1": -4}, "followed": ["own:1"], "rounds": ["own:1"],
+    }}
+    tip["did"][0]["id"] = action
+    facts = facts_for(tip)
+    assert "Recon Bolt near A" in facts[0].text
+    for f in facts:
+        assert validate(f.text, [f.id], facts) is None
+    drill = facts[-1]
+    assert validate(drill.text.replace("near A", "near B"), [drill.id], facts)
+    assert validate(drill.text, ["spot"], facts)
+
+
+@pytest.mark.parametrize("plan_name", ["Other shapes", "Spread out"])
+def test_a_lineup_does_not_imply_one_setup_for_a_mixed_group(plan_name):
+    tip = plan() | {"plan": plan_name, "sign": {
+        "agent": "cypher", "ability": "spycam", "place": "near C",
+        "times": {"own:1": 3}, "followed": ["own:1"], "rounds": ["own:1"],
+    }}
+    facts = facts_for(tip)
+    cue = facts[0].text
+    assert "covers several setups" in cue and "used the plan" not in cue
+    assert validate(cue, ["spot"], facts) is None
+    assert validate(cue.replace(" That group covers several setups.", ""), ["spot"], facts)
+
+
+def test_counts_name_the_side_playing_the_plan():
+    tip = plan() | {"beaten": 7, "worked": 8}
+    tip["did"][0].update(beaten=7, worked=6)
+    assert "all 7 rounds the attackers lost and in 6 of the 8 rounds the attackers won" in facts_for(tip)[1].text
+    tip["side"] = "defense"
+    tip["did"][0].update(beaten=3, worked=0)
+    text = facts_for(tip)[1].text
+    assert "attackers used recon" in text and "3 of the 7 rounds the defenders lost" in text
+    assert "didn't happen in any of the 8 rounds the defenders won" in text
+    tip["worked"] = 1
+    assert "didn't happen in the only round the defenders won" in facts_for(tip)[1].text
+    tip["did"][0]["worked"] = 1
+    assert "and in the only round the defenders won" in facts_for(tip)[1].text
+
+
 def test_same_comparison_is_required_even_when_the_model_rephrases_it():
     tip = plan()
     tip["did"][0].update(same=True, beaten=6, worked=9)
     facts = facts_for(tip)
     text = facts[1].text.replace("In these rounds,", "In the sample,")
-    assert "6 of 6 when beaten, 9 of 9, just as common when it worked" in text
+    assert "all 6 rounds the attackers lost and in all 9 rounds the attackers won (just as common when it worked)" in text
     assert validate(text, ["beaten-1"], facts) is None
-    assert validate(text.replace(", just as common", ""), ["beaten-1"], facts)
+    assert validate(text.replace(" (just as common when it worked)", ""), ["beaten-1"], facts)
     assert validate("Try using recon because it worked.", ["practice-1"], facts)
     assert "just as common when it worked" in brief(tip)["lines"][1]["text"]
 
@@ -118,7 +162,7 @@ def test_without_wins_or_a_lineup():
     tip["did"][0]["worked"] = 0
     lines = brief(tip)["lines"]
     assert "3 attackers toward A at 10 seconds" in lines[0]["text"]
-    assert "no wins to compare" in lines[1]["text"]
+    assert "The attackers won no rounds with this plan." in lines[1]["text"]
     assert "0 of 0" not in lines[1]["text"]
 
 

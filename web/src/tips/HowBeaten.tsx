@@ -141,7 +141,7 @@ function Facts({ tip, game }: { tip: PlanTip; game: string }) {
         {tip.source === 'team' ? `The counts are from ${from.replace(/games?$/, 'of their games')}.` : `This team has too few beaten rounds, so the counts are from other teams with the same plan on this map: ${from}.`}
       </p>
       {tip.brief && (
-        <ShortTip key={tip.brief.key} game={game} initial={tip.brief} renderRound={(id, rounds, cue) => {
+        <ShortTip key={tip.brief.key} game={game} practiceAs={they} initial={tip.brief} renderRound={(id, rounds, cue) => {
           const { game: match, n } = split(id);
           const replay = tip.replays?.[match];
           const label = replay ? `${day(replay.date)}, ${replay.teams.join(' vs ')}` : match;

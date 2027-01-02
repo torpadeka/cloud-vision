@@ -33,7 +33,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function ask(found: Beaten | null, more: { plan?: string; ownChoice?: boolean; latest?: boolean; onOpen?: () => void } = {}) {
+async function ask(found: Beaten | null, more: { plan?: string; side?: PlanTip['side']; ownChoice?: boolean; latest?: boolean; onOpen?: () => void } = {}) {
   const { answer, asked } = serve(found ? { 'data/beaten/s1-1.json': found } : {});
   vi.stubGlobal('fetch', vi.fn(answer));
   render(<HowBeaten game="s1-1" team="1" side="attack" buy="gun" plan="Group up toward A" {...more} />);
@@ -120,9 +120,18 @@ it('labels AI lines, offers another attempt and keeps the fixed note', async () 
   expect(asked).toEqual(['POST api/ai/tips/s1-1/example']);
 });
 
+it('explains what counts mean and gives the practice role once for both drills', async () => {
+  const observation = { ...brief.lines[0]!, kind: 'When it was beaten' as const, text: 'Attackers used recon.' };
+  const box = await ask(file(tip({ side: 'defense', brief: { ...brief, lines: [observation, ...brief.lines, ...brief.lines] } })), { side: 'defense' });
+  const panel = within(within(box).getByRole('region', { name: 'Counter tip' }));
+  expect(panel.getByText(/counts alone can't tell us/)).toBeTruthy();
+  expect(panel.getByText(/Play as the attackers/)).toBeTruthy();
+});
+
 it('shows practice ideas with AI off and keeps the AI button out of static exports', async () => {
   const box = await ask(file(tip({ brief: { ...brief, canWrite: false, problem: 'AI text is off.' } })));
   expect(box.textContent).toContain('AI text is off.');
+  expect(box.textContent).toContain('Play as the defenders.');
   expect(box.textContent).toContain('Rehearse using recon');
   expect(within(box).queryByRole('button', { name: /Write/ })).toBeNull();
 });
