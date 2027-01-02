@@ -26,7 +26,8 @@ interface Props {
 /** A report about any team on any map: what they did in the chosen games, never what they will do. */
 export function ReportPage({ query, catalog, canImport, onImported }: Props) {
   const asked = useMemo(() => readAsked(query), [query]);
-  const change = (part: Partial<Asked>) => replaceAddress(toScouting(writeAsked({ ...asked, ...part })));
+  // A link can open a tip. After any choice on the page, nobody asked for it anymore.
+  const change = (part: Partial<Asked>) => replaceAddress(toScouting(writeAsked({ ...asked, tip: undefined, ...part })));
   const teams = useMemo(() => [{ label: 'Teams', teams: choices(catalog, false).teams }, { label: 'Made-up teams', teams: choices(catalog, true).teams }].filter((g) => g.teams.length), [catalog]);
   const maps = useMemo(() => (asked.team ? mapsOf(catalog, asked.team, canImport) : []), [catalog, asked.team, canImport]);
   const team = asked.team && teams.some((g) => g.teams.some((t) => t.id === asked.team)) ? asked.team : undefined;
@@ -195,7 +196,7 @@ function Report({ playbook, lineups, side, asked, all, chosen, newest, onChange,
           <p className="note">{why} The report has everything else: rounds, what changed, lineups, utility and the Operator.</p>
         </>
       ) : (
-        <Plays {...rest} {...{ playbook, lineups, side, nameOf, onChange }} letters={signs} chosen={asked.plan} game={newest} ownChoice={!!asked.games} />
+        <Plays {...rest} {...{ playbook, lineups, side, nameOf, onChange }} letters={signs} chosen={asked.plan} withTip={asked.tip} game={newest} ownChoice={!!asked.games} />
       )}
       <Habits {...{ playbook, lineups, side, all, nameOf, toLineup }} />
       <p className="hint scout-end">This report says what they did in these games, not what they will do next.</p>

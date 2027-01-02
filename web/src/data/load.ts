@@ -1,5 +1,6 @@
 import type { CounterBrief } from './types';
 import {
+  START_FORMAT, type Start,
   type AiDraft, type AiModels, type AiStatus, type AiTest, type Beaten, BEATEN_FORMAT, type Catalog, type Drawing, DRAWING_FORMAT, FORMAT, type Job, type Lineups, LINEUPS_FORMAT, MAP_FORMAT, type MapFile, type Match, type MinimapPlace, OPERATOR_FORMAT, type OperatorProfile, type Places, type PlanDraft, type PlanDrafts, type PlanLine, type Playbook, PLAYBOOK_FORMAT, PLAYER_PLAN_FORMAT, type PlayerPlanFile, type PlayerCounts, PLANS_FORMAT, PLAYERS_FORMAT, type TeamPlans, type Utility, UTILITY_FORMAT,
   type Report, type Side, SITE_CHANCES_FORMAT, type SiteChances, type Status, WIN_CHANCES_FORMAT, type WinChances,
   type MatchSimilar, type PlanSimilar, SIMILAR_FORMAT, type Similar,
@@ -35,6 +36,9 @@ async function readJson<T>(path: string, looksRight: (value: T) => boolean): Pro
 }
 
 export const loadCatalog = () => readJson<Catalog>('data/catalog.json', (c) => Array.isArray(c.series) && !!c.teams);
+
+/** The public demo's first screen. Only saved pages have it. */
+export const loadStart = () => readJson<Start>('data/start.json', (s) => s.format === START_FORMAT);
 
 export const loadMatch = (id: string) =>
   readJson<Match>(`data/games/${encodeURIComponent(id)}.json`, (m) => m.format === FORMAT && m.id === id && Array.isArray(m.rounds) && m.rounds.length > 0);

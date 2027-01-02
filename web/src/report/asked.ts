@@ -11,6 +11,8 @@ export interface Asked {
   plan?: string;
   /** The page for the players instead of the report. */
   view?: 'plan';
+  /** Open how the plan was beaten right away. */
+  tip?: boolean;
   /** IDs of the chosen games. Without them, the six latest ones. */
   games?: string[];
 }
@@ -20,12 +22,12 @@ export function readAsked(query: string): Asked {
   const text = (name: string) => from.get(name) || undefined;
   const side = text('side');
   const games = from.getAll('g');
-  return { team: text('team'), map: text('map'), side: side === 'attack' || side === 'defense' ? side : undefined, plan: text('plan'), view: text('view') === 'plan' ? 'plan' : undefined, games: games.length ? games : undefined };
+  return { team: text('team'), map: text('map'), side: side === 'attack' || side === 'defense' ? side : undefined, plan: text('plan'), view: text('view') === 'plan' ? 'plan' : undefined, tip: from.has('tip') || undefined, games: games.length ? games : undefined };
 }
 
 export function writeAsked({ games = [], ...rest }: Asked): string {
   const to = new URLSearchParams();
-  for (const [name, value] of Object.entries(rest)) if (value) to.set(name, value);
+  for (const [name, value] of Object.entries(rest)) if (value) to.set(name, String(value));
   for (const id of games) to.append('g', id);
   return to.toString();
 }

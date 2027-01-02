@@ -169,7 +169,7 @@ Below that is what the other team did in those rounds, and apart from it how the
 
 The panel doesn't say why a round was won, and it never promises that something works. We tested that, and past rounds can't tell. The numbers are in `openspec/changes/add-counter-tips/design.md`. The first look on a map with many imported games can take 15 seconds.
 
-When enough rounds are available, the short tip shows what to look for, what the other team did, rounds to watch and a drill to try. An early lineup names the agent, ability and place. Its examples open a second before each throw, even before the barriers drop. Drill examples open at 10 seconds. When an action was just as common in rounds where the plan worked, the tip says so.
+When enough rounds are available, the short tip shows what to look for, what the other team did, rounds to watch and a drill to try. An early lineup names the agent, ability and place. Its examples open a second before each throw, even before the barriers drop. Drill examples open at 10 seconds. When an action was just as common in rounds where the plan worked, the tip says so. If nothing it counted is worth a try, it says that too.
 
 With AI set up, **Write with AI** makes a request to the chosen model to vary the opening words of each line. The evidence stays fixed. The app checks every line and fills gaps with the original wording. **Write again** requests a new version. Opening a saved tip makes no AI request.
 
@@ -211,6 +211,8 @@ Run `uv run cloudvision check-site FOLDER` on the finished folder before every d
 The current maps are in the [site-maps-1 release](https://github.com/torpadeka/cloud-vision/releases/tag/site-maps-1), for builds that have no match data. To take the real maps off the site, delete that release and publish the site without them. The made-up matches have their own map.
 
 ## Publishing the demo
+
+The first screen of the demo, "Start here", leads to a round, a throw in 3D, a match summary and a tip. `save-demo` picks them by rule from the made-up matches, and ends with an error if one is missing. The app on your own PC doesn't show this screen. Put the address of our video in [video.ts](web/src/start/video.ts) once it is on YouTube.
 
 GitHub Actions makes the demo with the made-up matches on every pull request and on `main` ([demo.yml](.github/workflows/demo.yml)). It runs both searches from above on the finished files. Only `main` is published, and only when nothing was found.
 

@@ -23,8 +23,8 @@ interface Asked {
 }
 
 /** A button for one plan, and the panel with the rounds in which it was beaten. */
-export function HowBeaten({ onOpen, ...asked }: Asked & { onOpen?: () => void }) {
-  const [open, setOpen] = useState(false);
+export function HowBeaten({ onOpen, startOpen = false, onDone, ...asked }: Asked & { onOpen?: () => void; /** A link led to the panel. */ startOpen?: boolean; /** Closed, and not by following one of its links. */ onDone?: () => void }) {
+  const [open, setOpen] = useState(startOpen);
   return (
     <>
       <button
@@ -36,12 +36,12 @@ export function HowBeaten({ onOpen, ...asked }: Asked & { onOpen?: () => void })
       >
         How was this beaten?
       </button>
-      {open && <Tips {...asked} onClose={() => setOpen(false)} />}
+      {open && <Tips {...asked} onClose={(followedLink) => { setOpen(false); if (!followedLink) onDone?.(); }} />}
     </>
   );
 }
 
-function Tips({ onClose, ...asked }: Asked & { onClose: () => void }) {
+function Tips({ onClose, ...asked }: Asked & { onClose: (followedLink: boolean) => void }) {
   const found = useCounts(asked.game, loadBeaten);
   const tip = found?.tips.find((t) => t.team === asked.team && t.side === asked.side && t.buy === asked.buy && t.plan === asked.plan);
   return (

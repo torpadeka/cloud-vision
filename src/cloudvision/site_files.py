@@ -19,6 +19,7 @@ from .maps.flat import FORMAT as DRAWING_FORMAT
 from .maps.versions import map_of
 from .repo_check import Problem, check_file, never, picture_hashes
 from .sample.arena import ARENAS
+from .start import LINKS
 from .store import Store, read_json, replace_folder, write_json
 
 NOTICE_FILE = "data/real-maps.txt"
@@ -136,6 +137,8 @@ def _data_problem(path: str, content: bytes, files: dict[str, Path]) -> str | No
         return None
     if path == "data/catalog.json":
         return _catalog_problem(_json(content))
+    if path == "data/start.json":
+        return _start_problem(_json(content), files)
     _, kind, *rest = path.split("/")
     if len(rest) != 1 or not rest[0].endswith(".json"):
         return "the site has no use for this file"
@@ -166,6 +169,17 @@ def _catalog_problem(catalog: Any) -> str | None:
         return "it is not a list of matches"
     real = [s.get("id") for s in series if s.get("madeUp") is not True or not str(s.get("id")).startswith(MADE_UP)]
     return f"it lists {len(real)} real matches" if real else None
+
+
+def _start_problem(content: Any, files: dict[str, Path]) -> str | None:
+    """The first screen names matches and a team, and all of them must be made up."""
+    if not isinstance(content, dict) or set(content) != {"format", *LINKS} or not all(content[k] is None or isinstance(content[k], dict) and set(content[k]) == fields for k, fields in LINKS.items()):
+        return "it is not the list of links of the first screen"
+    links = [content[k] for k in LINKS if content[k]]
+    matches = [str(link["match"]) for link in links if "match" in link]
+    if any(_match_problem(m, {}, _other(files, f"data/games/{m}.json")) for m in matches) or not all(str(k["team"]).startswith(MADE_UP) for k in links if "team" in k):
+        return "it leads to a match or team that is not marked as made up"
+    return None
 
 
 def _match_problem(name: str, content: Any, match: dict) -> str | None:
