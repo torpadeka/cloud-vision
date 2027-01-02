@@ -74,7 +74,7 @@ def steps(project: Path, settings: Settings, quick: bool = False) -> Iterator[St
     yield Step("Web tests", lambda: command(project, "npm", "--prefix", "web", "test", note=r"^\s*Tests\s+(.*)$"))
     yield Step("Python tests", lambda: command(project, sys.executable, "-m", "pytest", note=r"^(\d+ passed.*?)(?: in .*)?$"))
     site = str(demo.folder_of(settings))
-    yield Step("Demo is made", lambda: command(project, sys.executable, "-m", "cloudvision", "save-demo"))
+    yield Step("Demo is made", lambda: command(project, sys.executable, "-m", "cloudvision", "save-demo", "--map", "haven"))  # as in demo.yml
     yield Step("Demo has no match data or keys", lambda: command(project, sys.executable, "-m", "cloudvision", "check-site", site))
     yield Step("Demo names nobody real", lambda: command(project, sys.executable, "-m", "cloudvision", "find-real-names", site))
 

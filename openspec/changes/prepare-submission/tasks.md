@@ -1,6 +1,6 @@
 ## 1. Demo
 
-- [ ] 1.1 Let the generator use the Haven map file and make the demo matches there. If the organizers said no, keep the made-up map
+- [x] 1.1 Let the generator use the Haven map file and make the demo matches there. If the organizers said no, keep the made-up map
 - [ ] 1.2 Build the app as plain files with these matches, and publish them on Vercel (GitHub Pages is the backup)
 - [ ] 1.3 Prepare and save AI text for the made-up matches, and read every line
 - [ ] 1.4 Add the "Start here" screen with four links and the video link (the screen is done, and the video's address goes in `web/src/start/video.ts`)

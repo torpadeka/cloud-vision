@@ -1,7 +1,7 @@
 """The ground the made-up matches are played on: where players can walk and what they can see.
 
-`foundry()` is our own made-up map. Any other shape with floor heights, sites and spawns
-can be turned into an `Arena` too, so the same generator works on real maps later.
+`foundry()` is our own made-up map. `from_file()` turns the finished file of a real map into an `Arena`,
+so the matches of the public demo can be played on a map that the judges know.
 """
 
 from __future__ import annotations
@@ -9,8 +9,11 @@ from __future__ import annotations
 import heapq
 from dataclasses import dataclass
 from functools import cache
+from pathlib import Path
 
 import numpy as np
+
+from ..store import read_json
 
 CELL = 1.0
 """Meters between two points a player can stand on."""
@@ -18,6 +21,12 @@ SIGHT = 42.0
 """Meters. Fights further away than this don't happen on a map this small."""
 STEP_UP = 0.6
 JUMP_UP = 1.7
+CORNER = (-5000.0, -5000.0)
+"""Where our own drawing starts on GRID's x and y, in centimeters."""
+SPAWNS = {"haven": {"attack": (15, -20), "defense": (32, -133)}}
+"""Where the teams start on real maps, by GRID's x and y in meters. The middle of where they stood at the start of rounds in 60 matches."""
+Levels = dict[tuple[int, int], list[tuple[float, bool]]]
+"""The heights to stand on in each cell, and if that is a box."""
 
 
 @dataclass(frozen=True)
@@ -49,18 +58,13 @@ def ramp(right0: float, up0: float, right1: float, up1: float, z0: float, z1: fl
 class Arena:
     """Points to stand on, the ways between them, and lines of sight. All in meters."""
 
-    def __init__(self, name: str, patches: list[Patch], sites: dict[str, tuple[float, float]], spawns: dict[str, tuple[float, float]]):
-        self.name = name
-        self.patches = patches
-        levels: dict[tuple[int, int], list[tuple[float, bool]]] = {}
-        for patch in patches:
-            for cell, z in _cells(patch):
-                here = levels.setdefault(cell, [])
-                if patch.box:
-                    here[:] = [(h, b) for h, b in here if h > z]  # nobody stands inside a box
-                    here.append((z, True))
-                elif all(abs(z - h) > STEP_UP for h, _ in here):
-                    here.append((z, False))
+    def __init__(
+        self, name: str, levels: Levels, sites: dict[str, tuple[float, float]], spawns: dict[str, tuple[float, float]],
+        patches: list[Patch] | None = None, corner: tuple[float, float] = CORNER,
+    ):
+        self.name, self.corner = name, corner
+        self.patches = patches or []
+        """What the map was drawn from. A real map has none."""
         self.points = np.array([[(c + 0.5) * CELL, (r + 0.5) * CELL, z] for (c, r), hs in levels.items() for z, _ in hs])
         self._index: dict[tuple[int, int], list[int]] = {}
         boxes = []
@@ -158,6 +162,47 @@ class Arena:
         return (*low.tolist(), *high.tolist())
 
 
+def drawn(name: str, patches: list[Patch], sites: dict[str, tuple[float, float]], spawns: dict[str, tuple[float, float]]) -> Arena:
+    """A map from our own drawing."""
+    levels: Levels = {}
+    for patch in patches:
+        for cell, z in _cells(patch):
+            here = levels.setdefault(cell, [])
+            if patch.box:
+                here[:] = [(h, b) for h, b in here if h > z]  # nobody stands inside a box
+                here.append((z, True))
+            elif all(abs(z - h) > STEP_UP for h, _ in here):
+                here.append((z, False))
+    return Arena(name, levels, sites, spawns, patches)
+
+
+@cache
+def from_file(path: Path) -> Arena:
+    """A finished map file as the ground to play on. Upper floors over other floors are left out, and so is ground that nobody can walk to."""
+    file = read_json(path)
+    rows, columns = file["size"]
+    x0, y0 = file["origin"]
+    each = round(CELL * 100 / file["cell"])
+    floor = np.array([np.nan if z is None else z for z in file["floor"]], float).reshape(rows, columns)
+    levels: Levels = {}
+    for r in range(rows // each):
+        for c in range(columns // each):
+            squares = floor[r * each : (r + 1) * each, c * each : (c + 1) * each]
+            known = squares[~np.isnan(squares)]
+            if len(known) > squares.size / 2:
+                levels[c, r] = [(float(np.median(known)) / 100, False)]
+
+    def on_drawing(x: float, y: float) -> tuple[float, float]:
+        return (y - y0) / 100, (x - x0) / 100
+
+    sites = {s["name"]: on_drawing(*s["pos"]) for s in file["sites"]}
+    spawns = {side: on_drawing(x * 100, y * 100) for side, (x, y) in SPAWNS[file["map"]].items()}
+    whole = Arena(file["map"], levels, sites, spawns, corner=(x0, y0))
+    far, _ = whole.ways_to(whole.spawns["attack"])
+    reached = {(int(right / CELL), int(up / CELL)) for right, up, _ in whole.points[np.isfinite(far)]}
+    return Arena(file["map"], {cell: here for cell, here in levels.items() if cell in reached}, sites, spawns, corner=(x0, y0))
+
+
 def _cells(patch: Patch):
     """All cells whose center lies in the patch, with their height."""
     xs, ys = zip(*patch.corners, strict=True)
@@ -183,7 +228,7 @@ NAMES: dict[str, dict[str, tuple[float, float]]] = {
 @cache
 def foundry() -> Arena:
     """Our own map: a raised A site behind two ramps, a B site under a balcony, and a mid lane."""
-    return Arena(
+    return drawn(
         "foundry",
         [
             room(36, 2, 64, 16, cut=3),  # attacker spawn
@@ -217,3 +262,8 @@ def foundry() -> Arena:
 
 
 ARENAS = {"foundry": foundry}
+
+
+def arena_on(map_file: Path | None) -> Arena:
+    """Our own map, or the real one in this file."""
+    return from_file(map_file) if map_file else foundry()

@@ -36,7 +36,7 @@ The hackathon GRID dataset covers January 2025 to September 2026. It includes VC
 | `uv run cloudvision find-rules` | Tests on all imported matches whether anything beats a plan for every team |
 | `uv run cloudvision map-pictures` | Draws all built maps on one page, to look for mistakes |
 | `uv run cloudvision samples --again` | Creates the made-up matches and their map again |
-| `uv run cloudvision save-demo` | Saves the app with the made-up matches as plain files, for a web server without Python |
+| `uv run cloudvision save-demo` | Saves the app with the made-up matches as plain files, for a web server without Python. With `--map haven`, they are played on the real Haven |
 | `uv run cloudvision collect-maps` | Collects the real maps for the public site and says how large they are |
 | `uv run cloudvision check-site FOLDER` | Stops a folder with match data, Riot's pictures or keys before it goes online |
 | `uv run cloudvision find-real-names FOLDER` | Stops a folder with real teams, players or match IDs before it goes online |
@@ -208,7 +208,9 @@ Win chances, site meter values and everything else made from one real match stay
 
 Run `uv run cloudvision check-site FOLDER` on the finished folder before every deploy. It needs no match data, names each file that must not go online, and then ends with an error. It doesn't know the names of real teams. `uv run cloudvision find-real-names FOLDER` searches for those, and for real players and match IDs. It needs the small tables in `meta` of the GRID data repo.
 
-The current maps are in the [site-maps-1 release](https://github.com/torpadeka/cloud-vision/releases/tag/site-maps-1), for builds that have no match data. To take the real maps off the site, delete that release and publish the site without them. The made-up matches have their own map.
+The current maps are in the [site-maps-1 release](https://github.com/torpadeka/cloud-vision/releases/tag/site-maps-1), for builds that have no match data. To take the real maps off the site, delete that release and publish the site without them. In [demo.yml](.github/workflows/demo.yml), also take out the step that downloads them and `--map haven`, and in [submission.py](src/cloudvision/submission.py) the same `"--map", "haven"`. The demo's matches are then played on our own map.
+
+`save-demo --map haven` takes Haven from `site-maps` in the output folder. Run `collect-maps` first, or unpack `site-maps.zip` from the release there. These made-up matches are kept in `demo-on-haven`, apart from real matches on Haven. The app on your own PC still shows the made-up matches on our own map.
 
 ## Publishing the demo
 
@@ -228,7 +230,7 @@ To stop publishing, delete the variable `VERCEL_PROJECT_ID`. That doesn't take t
 
 The match data is licensed and stays outside this folder. Every commit runs `uv run cloudvision check-repo`, which stops data files and API keys.
 
-Before we submit, `uv run cloudvision check-submission` looks at every file in every commit, also on other branches and in pull requests, and at files that were deleted later. It names the commit and the file. It also checks the license, this README and the shared PyCharm files, and runs all tests and the demo with its searches. That takes about 5 minutes, so `--quick` leaves out the tests and the demo. Only when all of it is fine does it list what a person has to look at.
+Before we submit, `uv run cloudvision check-submission` looks at every file in every commit, also on other branches and in pull requests, and at files that were deleted later. It names the commit and the file. It also checks the license, this README and the shared PyCharm files, and runs all tests and the demo with its searches. The demo needs the real maps, so run `collect-maps` once before. That takes about 5 minutes, so `--quick` leaves out the tests and the demo. Only when all of it is fine does it list what a person has to look at.
 
 Match data is provided by GRID. Minimaps and ability icons belong to Riot Games, are loaded on your own computer and are not part of this repo.
 

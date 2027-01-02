@@ -43,6 +43,8 @@ class Spots:
         """The way in from mid."""
         centers = arena.points[middle[int(len(middle) * 0.3) : int(len(middle) * 0.7)]]
         lane = frozenset(i for i, p in enumerate(arena.points) if min(abs(centers[:, :2] - p[:2]).max(axis=1)) < 10)
+        # With three sites the ways part later. Closer to the spawn, a spot on the way to A still counts as mid.
+        waiting = 0.42 if len(arena.sites) == 3 else 0.33
         for site, center in arena.sites.items():
             way_in = arena.route(attack, center, avoid=lane)  # each site has its own lane besides mid
             way_back = arena.route(defense, center)
@@ -50,7 +52,7 @@ class Spots:
             self.front[site], self.rear[site], self.side[site] = _along(way_in, 0.76), _along(way_back, 0.72), _along(from_mid, 0.62)
             on_site = sorted(set(arena.around(center, 3, 19)) - set(arena.around(self.front[site], 0, 9)))
             plant = _pick(rng, arena.around(center, 0, 5), 4, 2.5, arena)
-            lobby = self._near(rng, way_in, 0.33, 8, 7)
+            lobby = self._near(rng, way_in, waiting, 8, 7)
             way = self._near(rng, way_in, 0.48, 5, 6)
             hidden = [i for i in on_site if not self._sees_any(i, lobby + way)]
             seen = arena.sees(arena.points[on_site], arena.points[[plant[0]] * len(on_site)])

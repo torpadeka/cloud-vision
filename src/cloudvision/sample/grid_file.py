@@ -10,12 +10,10 @@ from random import Random
 import orjson
 import zstandard
 
-from .arena import Arena
+from .arena import CORNER, Arena
 from .match import AFTER, Gear, PlayedMap, PlayedRound
 from .simulate import Moment, Player, Vec
 
-OFFSET = -5000.0
-"""GRID's coordinates are centimeters with zero somewhere on the map."""
 FULL_LOOK = 1.2
 """GRID doesn't repeat all positions with every event. Seconds between two times it does."""
 FIDGET = 4.0
@@ -24,15 +22,15 @@ FIDGETS = 0.25
 """How often a player does that between two looks. Like in real matches, some positions are more than 5 seconds old."""
 
 
-def grid_xyz(at: Vec) -> dict[str, float]:
-    """Meters on our drawing to GRID's axes: x goes up on the drawing, y goes to the right."""
+def grid_xyz(at: Vec, corner: tuple[float, float] = CORNER) -> dict[str, float]:
+    """Meters on the drawing to GRID's centimeters: x goes up on the drawing, y goes to the right. Zero is somewhere on the map."""
     right, up, z = at
-    return {"x": round(up * 100 + OFFSET, 3), "y": round(right * 100 + OFFSET, 3), "z": round(z * 100, 3)}
+    return {"x": round(up * 100 + corner[0], 3), "y": round(right * 100 + corner[1], 3), "z": round(z * 100, 3)}
 
 
-def _flat(at: Vec, shift: tuple[float, float]) -> dict[str, float]:
+def _flat(at: Vec, shift: tuple[float, float], corner: tuple[float, float]) -> dict[str, float]:
     """Event files hold no heights."""
-    place = grid_xyz(at)
+    place = grid_xyz(at, corner)
     return {"x": round(place["x"] + shift[0], 3), "y": round(place["y"] + shift[1], 3)}
 
 
@@ -48,7 +46,7 @@ class GridFile:
         self.events: list[bytes] = []
         self.casts: list[bytes] = []
         left, low, right, high = arena.bounds
-        corner, other = grid_xyz((left, low, 0)), grid_xyz((right, high, 0))
+        corner, other = grid_xyz((left, low, 0), arena.corner), grid_xyz((right, high, 0), arena.corner)
         self._map = {
             "name": arena.name,
             "bounds": {"min": {k: corner[k] for k in "xy"}, "max": {k: other[k] for k in "xy"}},
@@ -105,7 +103,7 @@ class GridFile:
     def _moment(self, when: datetime, m: Moment, rnd: PlayedRound, state: dict) -> None:
         def player(pid: str, change: dict | None = None) -> dict:
             # A dead player's fire can still hurt someone, but then nobody stands there.
-            here = {"position": _flat(m.places[pid], self.shift[pid])} if pid in m.places else {}
+            here = {"position": _flat(m.places[pid], self.shift[pid], self.arena.corner)} if pid in m.places else {}
             return {"type": "player", "id": pid, "state": {"id": pid, "game": here}, "stateDelta": {"id": pid, "round": change or {}}}
 
         d = m.data
@@ -165,14 +163,14 @@ class GridFile:
             "money": gear.money, "loadoutValue": gear.value, "inventory": {"items": items},
             "abilities": [{"id": a, "charges": n, "ready": n > 0} for a, n in charges.items()],
         }
-        return row | ({"position": _flat(at, self.shift[p.id])} if at else {})
+        return row | ({"position": _flat(at, self.shift[p.id], self.arena.corner)} if at else {})
 
     def _part(self, places: dict[str, Vec], who: set[str]) -> dict:
         """Only what GRID mentions with a normal event: some players and where they are."""
         teams = []
         for team in self.played.teams:
             players = [
-                {"id": p.id, "position": _flat(places[p.id], self.shift[p.id])}
+                {"id": p.id, "position": _flat(places[p.id], self.shift[p.id], self.arena.corner)}
                 for p in self.played.players[team.id] if p.id in who and p.id in places
             ]
             teams.append({"id": team.id, "players": players})
@@ -185,7 +183,7 @@ class GridFile:
 
         def frame(ms: int) -> dict:
             place = tuple(a + v * ms / 1000 for a, v in zip(at, d["speed"], strict=True))
-            return {"position": grid_xyz(place), "view": _turned(d["view"]), "velocity": _turned(d["speed"], 100)}
+            return {"position": grid_xyz(place, self.arena.corner), "view": _turned(d["view"]), "velocity": _turned(d["speed"], 100)}
 
         self.casts.append(orjson.dumps({
             "series_id": self.series, "game_id": self.game, "grid_event_id": event, "in_grid": True, "occurred_at": _utc(when),

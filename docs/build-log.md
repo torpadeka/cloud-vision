@@ -430,3 +430,20 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 **What the agent's own checks found**
 - On 36 real matches from Haven, Lotus and Ascent, 12 to 14% of the ideas were clearly more common when the plan worked. The counts next to them were right, so checks that only compared numbers had passed.
 - After the fix, a recount from the printed lines found none in 2,317 ideas. 129 of 1,576 tips have no idea left.
+
+## 2 January 2027: the demo's matches on Haven (issue #36)
+
+**Tools:** Claude Code (Claude Opus 5.6).
+
+**Built**
+- `save-demo --map haven` plays the made-up matches on the real Haven, from the map in our release. GitHub Actions makes the demo this way. The app on a PC keeps our own map for them.
+
+**What the agent's own checks found**
+- In small samples the matches looked balanced. In all 988 rounds of the first complete demo, attackers still won 63%, so the samples got larger.
+- That demo also had no site meter. All attackers walked to their site together from the start, so counting the nearest players was right in all 889 rounds and the meter couldn't do better. Now they sometimes spread out or feint, and the meter passes its test again.
+- In 1,258 rounds of 60 real matches on Haven, attackers won 50.6% and planted in 67%. In the final 1,033 made-up rounds it is 56.0% and 79%.
+- The matches on our own map came out the same as before, byte for byte, in the one that was compared.
+- In Chrome, all four links of "Start here" opened at their moment, without page errors or requests to other websites.
+
+**What Cavinee's review found**
+- Defenders chose a site 4 seconds into most rounds, often the wrong one, and never changed their mind. The balance had looked right, and no test looked at where defenders stood. Now they count attackers by the way on foot and turn around when they were wrong, and a test checks it.

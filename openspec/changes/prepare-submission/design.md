@@ -73,15 +73,19 @@ From the data license and its README:
 
 **The first publish is not proven yet.** We write Vercel's output folder ourselves, with the searched files and the smallest settings file its docs allow. The docs don't say whether `--prebuilt` accepts a folder that `vercel build` didn't make. If it doesn't, the deploy step fails and nothing goes online.
 
-**The real maps are not in the demo yet.** Nothing on the site uses them until real matches open in the browser (#50), so that change adds them to the build.
+**Of the real maps, only Haven is in the demo.** Nothing on the site uses the others until real matches open in the browser (#50), so that change adds them to the build.
 
 **If the import in the browser fails**, for one visitor or for all, the made-up matches still work and a message says what happened. Judges see real matches in the video, and can run the desktop app from the README. We never fall back to hosting match files. There is no earlier cutoff: work on the site goes on until we submit, and what doesn't work then is left out of the entry.
 
-**The demo's made-up matches are played on Haven.** The generator can use any finished map file, so judges see a map they know. If the organizers say no to public map shapes, the demo uses the made-up map.
+**The demo's made-up matches are played on Haven.** The generator can use a finished map file, so judges see a map they know. Another map also needs the two places where teams start, in `SPAWNS`. If the organizers say no to public map shapes, the demo uses the made-up map.
 
-Two things a trial on 2 January 2027 showed, before this can be built:
-- The matches need a map file of their own, such as `haven-demo`. Under the name `haven`, building their map would overwrite the real one on a PC with GRID data.
-- The generator's defenders only know maps with two sites. In 8 trial matches on Haven, attackers won 132 of 173 rounds, against 82 of 160 on the made-up map.
+- `save-demo --map haven` copies the finished map from `site-maps`, which the build gets from our release, and plays on its floor. Upper floors above other floors are left out. Nothing is learned from real matches, except where teams stand when a round starts: one point per side, the middle of 60 matches.
+- These matches, their models and tests get a folder of their own, `demo-on-haven`. In the normal folder they would share the name `haven` with the real map and its tests, and overwrite them.
+- With three sites, each team has its own way to defend and attack, and defenders react sooner and wait for the last one before a retake. Without that, attackers won 132 of 173 rounds in a trial. In 60 real matches on Haven they won 50.6% of 1,258 rounds and planted in 67%.
+- Sites on Haven lie closer together than the ways to them, so an attacker counts only for the site that is nearest on foot. Defenders change their call when the attack shows up elsewhere. Before that, about a third of the calls were wrong, and in some rounds all five defenders waited at another site.
+- Guesses, chosen so that the matches look like real ones: attackers are noticed 40 m on foot from a site, defenders react within 5 s, attackers wait at 42% of their way, and of ten slow attacks four start together, four spread out and two are feints.
+- Attackers start together, spread out, or feint. When they always started together, the nearest players gave the site away in every round, and the site meter couldn't beat a plain count.
+- The app on a PC keeps the made-up map for its made-up matches, so they need no real map file.
 
 **The links of "Start here" are picked by rule when the demo is made** (#36), so they can't break when the made-up matches change:
 - The round has the biggest swing in win chance of all matches, and the summary is of the same match.

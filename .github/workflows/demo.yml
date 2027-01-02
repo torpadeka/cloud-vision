@@ -32,11 +32,19 @@ jobs:
       - name: Test the page and the checks below
         run: |
           npm --prefix web test
-          uv run --no-sync pytest tests/test_demo.py tests/test_site_files.py tests/test_real_names.py tests/test_repo_check.py tests/test_counter_tips.py
+          uv run --no-sync pytest tests/test_demo.py tests/test_demo_map.py tests/test_site_files.py tests/test_real_names.py tests/test_repo_check.py tests/test_counter_tips.py
       - run: npm --prefix web run build
+      - name: Get the real maps, which are not in this repo
+        # If the maps have to come off the site, leave this step and "--map haven" out. The demo then uses our own map.
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/site-maps.zip" \
+            "https://github.com/torpadeka/cloud-vision/releases/download/site-maps-1/site-maps.zip"
+          echo "b0b926a1fad795e09e1c330f4858aca00e0c74db7af1945f5a35b6f524c66a3a  $RUNNER_TEMP/site-maps.zip" | sha256sum --check
+          mkdir -p ../cloudvision-data
+          unzip -q "$RUNNER_TEMP/site-maps.zip" -d ../cloudvision-data/site-maps
       - name: Make the demo, without any match data on this computer
         run: |
-          uv run --no-sync cloudvision save-demo
+          uv run --no-sync cloudvision save-demo --map haven
           mv ../cloudvision-data/demo site
       - name: Search it for match data, Riot's pictures and keys
         run: uv run --no-sync cloudvision check-site site

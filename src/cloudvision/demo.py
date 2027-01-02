@@ -16,7 +16,8 @@ from .ai.tips import brief
 from .catalog import Game
 from .library import Library
 from .settings import Settings
-from .store import replace_folder, write_json
+from .site_files import NOTICE, NOTICE_FILE
+from .store import read_json, replace_folder, write_json
 
 COUNTED = ("players", "plans", "utility", "operator", "beaten", "similar")
 """What the server counts when the page asks. Each is a method of the library and a folder of files."""
@@ -46,11 +47,16 @@ def folder_of(settings: Settings) -> Path:
     return settings.data / "demo"
 
 
-def save(settings: Settings) -> list[str]:
+def on_map(settings: Settings, name: str) -> Settings:
+    """Settings for made-up matches on a real map. They get a folder of their own, so they never mix with real matches on that map."""
+    return replace(settings, data=settings.data / f"demo-on-{name}")
+
+
+def save(settings: Settings, folder: Path | None = None) -> list[str]:
     """Write everything the page reads, and return the IDs of the matches in it. What was there before is replaced."""
     if not (settings.web / "index.html").is_file():
         raise NotSaved("The web app is not built yet.")
-    folder = folder_of(settings)
+    folder = folder or folder_of(settings)
     # Without the GRID folder, no real match can be in the list.
     library = Library(replace(settings, grid=folder / "no-grid-data"))
     games = library.usable_samples()
@@ -83,6 +89,8 @@ def save(settings: Settings) -> list[str]:
         if file.is_file():
             (data / file.parent.name).mkdir(exist_ok=True)
             shutil.copyfile(file, data / file.parent.name / file.name)
+    if any(not read_json(file)["madeUp"] for file in (data / "maps").glob("*.json")):
+        (new / NOTICE_FILE).write_text(NOTICE, encoding="utf-8", newline="\n")
     write_json(data / "catalog.json", library.for_page())
     write_json(data / "start.json", start.pick(data, games))
     try:
