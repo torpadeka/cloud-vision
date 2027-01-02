@@ -48,6 +48,23 @@
 .lineup-game a:hover::before { background: var(--ink2); }
 .lineup-panel > .go { display: block; margin-top: 12px; text-align: center; }
 
+.lands { margin-top: 16px; }
+.lands h3 { margin: 0 0 4px; font-size: 1rem; }
+.lands p { font-size: .88rem; overflow-wrap: anywhere; }
+.lands .hint { margin: 10px 0; }
+.lands label { display: grid; gap: 3px; margin-top: 8px; color: var(--ink2); font-size: .88rem; }
+.lands input { width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.lands [role="alert"] { margin-top: 8px; font-weight: 600; }
+.lands-buttons, .lands .remove-landing { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lands-buttons { margin-top: 10px; }
+.lineup-panel .lands button { min-height: 36px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); }
+.lineup-panel .lands button:hover:not(:disabled, .main) { background: var(--line); }
+.lineup-panel .lands button.main { border-color: var(--ink); background: var(--ink); color: var(--page); font-weight: 600; }
+.lineup-panel .lands button:disabled { opacity: .45; cursor: default; }
+.lineup-panel .lands button:focus-visible { outline-offset: 2px; }
+.lineup-board .stage.marking:not(.dragging) { cursor: crosshair; }
+.stage.marking .spot { cursor: inherit; pointer-events: none; }
+
 .lineup-aim { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 6; opacity: .5; pointer-events: none; }
 .lineup-aim.chosen { stroke-width: 3; stroke-dasharray: 7 6; opacity: 1; }
 .lineup-board .spot.chosen :is(circle, rect) { stroke: var(--ink); stroke-width: 3.5; }

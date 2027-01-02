@@ -4,9 +4,10 @@ import type { Cast, Kill, Landings, Match, Round, Spot } from '../data/types';
 import { mapName } from '../data/words';
 import { Badge, type Icons } from './AbilityIcon';
 import { Aim, CastShape, placeSigns } from './CastMark';
+import { ConfirmedMark } from './ConfirmedMark';
 import { useClock } from './clock';
 import { aimOf, describeCast, killId } from './events';
-import { estimateOf, landingOf } from './landing';
+import { confirmedAt, estimateOf, landingOf } from './landing';
 import { LandingMark } from './LandingMark';
 import { MapBack } from './MapBack';
 import { describe } from './say';
@@ -66,8 +67,11 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, landin
     return placeSigns(drawn, (c) => view.at([c.pos![0], c.pos![1]]), (c) => (hasIcon(c) ? 11 : 17), CAST_SHOWN, (c) => (stood.get(c.id) ?? []).map(view.at));
   }, [round, view, hasIcon, stood]);
   const onTop = casts.filter((c) => c !== card).concat(card ?? []);
+  const shape = (team: string) => (team === teams[0] ? 'one' : 'two');
   const about = card && describeCast(card, match, landingOf(landings, round, card));
   const estimate = card && estimateOf(card, landingOf(landings, round, card));
+  const exact = card && confirmedAt(landingOf(landings, round, card));
+  const team = card && shape(match.players.find((p) => p.id === card.player)?.team ?? '');
   const kill = shown.kills.find((k) => killId(round, k) === event);
   const named = pointed ?? (selected?.kind === 'player' ? selected.id : null);
   const visible = shown.players.filter((p) => !p.hidden);
@@ -75,7 +79,6 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, landin
   const isNamed = (id: string) => id === named || id === kill?.killer || id === kill?.victim;
   // Named players and utility lie on top of the others.
   const order = visible.sort((a, b) => Number(isNamed(a.player.id)) - Number(isNamed(b.player.id)));
-  const shape = (team: string) => (team === teams[0] ? 'one' : 'two');
 
   return (
     <div
@@ -89,7 +92,8 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, landin
     >
       <MapBack flat={flat} view={view} />
       <svg className="marks" width={size.width} height={size.height}>
-        {about && estimate && <LandingMark estimate={estimate} label={about.landing.label} team={shape(match.players.find((p) => p.id === card.player)?.team ?? '')} view={view} />}
+        {about && estimate && <LandingMark estimate={estimate} label={about.landing.label} team={team!} view={view} />}
+        {exact && <ConfirmedMark at={exact} team={team!} view={view} />}
         {onTop.map(used)}
         {order.filter((p) => p.died !== null).map(mark)}
         {shown.spike?.pos && <Spike state={shown.spike.state} at={view.at(shown.spike.pos)} />}
@@ -98,7 +102,7 @@ export function Stage({ match, round, shown, flat, teams, letters, icons, landin
         ))}
         {order.filter((p) => p.died === null).map(mark)}
       </svg>
-      {card?.pos && about && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={38} clear={estimate ? { at: view.at(estimate.to), radius: estimate.radius * view.scale } : undefined} {...about} />}
+      {card?.pos && about && <Tip at={view.at([card.pos[0], card.pos[1]])} view={view} beside={38} clear={estimate ? { at: view.at(estimate.to), radius: estimate.radius * view.scale } : exact ? { at: view.at(exact), radius: MARKED } : undefined} tall={!!exact} {...about} />}
       {!card && label && 'pos' in label.where && <Tip at={view.at(label.where.pos)} view={view} {...describe(label, match, round, flat.drawing?.sites)} />}
       <ZoomButtons {...zoom} />
     </div>
@@ -166,7 +170,7 @@ function placesOf(event: string, time: number, round: Round, landings: Landings 
   const cast = round.casts.find((c) => c.id === event && c.t === time);
   const landing = cast && landingOf(landings, round, cast);
   const spike = event === 'plant' || event === 'defuse' ? round[event] : null;
-  const found = [kill?.pos, kill?.killerPos, cast?.pos && ([cast.pos[0], cast.pos[1]] as Spot), spike?.t === time && spike.pos, landing?.label === 'estimated_area' && landing.at];
+  const found = [kill?.pos, kill?.killerPos, cast?.pos && ([cast.pos[0], cast.pos[1]] as Spot), spike?.t === time && spike.pos, landing?.label === 'estimated_area' && landing.at, landing && confirmedAt(landing)];
   const known = found.filter((pos): pos is Spot => !!pos && onMap(pos));
   return known.length ? known : NOWHERE;
 }
@@ -220,8 +224,10 @@ function Shot({ kill, view, team }: { kill: Kill; view: View; team: Shape }) {
 
 /** Room for the highest card, in pixels. */
 const HIGH = 150;
+/** Around a confirmed mark, with its label, in pixels. */
+const MARKED = 14;
 
-function Tip({ at: [x, y], view, title, state, landing, beside = 18, clear }: { at: [number, number]; view: View; title: string; state: string; landing?: { label: string; why: string }; beside?: number; /** The card must not hide what is here. */ clear?: { at: [number, number]; radius: number } }) {
+function Tip({ at: [x, y], view, title, state, landing, beside = 18, clear, tall }: { at: [number, number]; view: View; title: string; state: string; landing?: { label: string; why: string }; beside?: number; /** The card must not hide what is here. */ clear?: { at: [number, number]; radius: number }; /** It has a note, so it needs more room to the edge. */ tall?: boolean }) {
   if (!inPicture(view, [x, y])) return null;
   const room = beside + 230;
   const [x2, y2] = clear?.at ?? [x, y];
@@ -229,12 +235,13 @@ function Tip({ at: [x, y], view, title, state, landing, beside = 18, clear }: { 
   // On the side of the mark where there is room.
   const left = away ? x2 > x : x > view.width / 2;
   const side = left ? { right: view.width - x + beside } : { left: x + beside };
+  const edge = tall ? HIGH / 2 : 34;
   // Without room on the free side, the card goes above or below.
   const covers = clear && !away && x2 !== x && left === x2 < x;
   const above = covers && y2 - clear.radius > HIGH;
   const style = covers
     ? { ...side, top: above ? y2 - clear.radius - 8 : y2 + clear.radius + 24, transform: above ? 'translateY(-100%)' : 'none' }
-    : { ...side, top: Math.min(Math.max(y, 34), view.height - 34) };
+    : { ...side, top: Math.min(Math.max(y, edge), view.height - edge) };
   return (
     <div className="tip" style={style} aria-hidden="true">
       <b>{title}</b>

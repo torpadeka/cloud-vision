@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Cast, MapFile, Round, Vec3 } from '../data/types';
+import type { Cast, MapFile, Round, Spot, Vec3 } from '../data/types';
 import { aimOf } from '../replay/events';
 import type { Estimate } from '../replay/landing';
 import type { Shown } from '../replay/state';
@@ -43,9 +43,18 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
   /** The middle of an estimated area, so the first view shows it together with the thrower. */
   let area: THREE.Vector3 | null = null;
   let landed = false;
+  // A confirmed landing is a point: a ring and a dot on the floor, and a post that is seen over walls.
+  const pin = new THREE.Group();
+  const paint = new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+  const flat = [new THREE.RingGeometry(32, 40, 40), new THREE.CircleGeometry(10, 20)].map((shape) => new THREE.Mesh(shape.rotateX(-Math.PI / 2), paint));
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 200, 8).translate(0, 100, 0), paint);
+  pin.add(...flat, post);
+  for (const part of pin.children) part.renderOrder = 3;
+  pin.visible = false;
+  let pinned = false;
   const players = new THREE.Group();
   const utility = new THREE.Group();
-  scene.add(ring, line, landing, players, utility);
+  scene.add(ring, line, landing, pin, players, utility);
   let height: ReturnType<typeof playerHeights>;
   let floor: Floor;
   try {
@@ -93,6 +102,7 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
     line.visible = !eyes && !!aimOf(selected) && line.geometry.hasAttribute('position');
     ring.visible = !eyes;
     landing.visible = landed && !eyes;
+    pin.visible = pinned && !eyes;
     utility.visible = !eyes;
     for (const body of players.children) body.visible = !(eyes && body.name === selected.player) && body.userData.alive;
     resize();
@@ -114,8 +124,8 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
     setEyes(false);
   }
 
-  /** What may be drawn of the landing of this throw. Null draws nothing. */
-  function land(cast: Cast, estimate: Estimate | null, firstPlayers: boolean) {
+  /** What may be drawn of the landing of this throw. Null draws nothing. True if the floor under `exact` is a guess. */
+  function land(cast: Cast, estimate: Estimate | null, firstPlayers: boolean, exact: Spot | null = null) {
     landing.geometry.dispose();
     landing.geometry = new THREE.BufferGeometry();
     landed = !!estimate;
@@ -129,7 +139,15 @@ export function start(canvas: HTMLCanvasElement, map: MapFile, round: Round, fir
       landing.geometry.setFromPoints(points.map(world));
       landing.geometry.setAttribute('color', new THREE.Float32BufferAttribute(opacity.flatMap((seen) => [r, g, b, seen]), 4));
     }
+    pinned = !!exact;
+    if (exact) {
+      pin.position.copy(world([...exact, floor(exact, cast.pos![2]) ?? cast.pos![2]])).addScaledVector(up, 8);
+      paint.color.set(firstPlayers ? FIRST : SECOND);
+      if (Math.hypot(exact[0] - cast.pos![0], exact[1] - cast.pos![1]) > 500) area = pin.position.clone();
+    }
     setEyes(eyes);
+    // It was marked on a flat map, which can't say on which of two floors.
+    return !!exact && floor(exact, -1e9) !== floor(exact, 1e9);
   }
 
   function update(cast: Cast, shown: Shown, time: number) {

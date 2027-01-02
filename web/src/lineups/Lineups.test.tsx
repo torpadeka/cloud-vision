@@ -11,7 +11,7 @@ const played = (n: number, change: Partial<Series> = {}, game = {}): Series =>
   series(`s${n}`, { date: `2026-01-0${n}`, games: [{ id: `s${n}-1`, n: 1, map: 'haven', mapFile: 'haven', score: [13, 9], ready: true, whyNot: null, ...game }], ...change });
 
 const spot = (place: string | null, rounds: string[], change: Partial<LineupSpot> = {}): LineupSpot => ({
-  pos: [1000, 1000, 0], view: [1, 0, 0], place, t: -16.2, rounds: rounds.length, games: 2, rough: false, throws: rounds.map((round, i) => ({ round, t: -16 - i })), ...change,
+  pos: [1000, 1000, 0], view: [1, 0, 0], place, t: -16.2, rounds: rounds.length, games: 2, rough: false, throws: rounds.map((round, i) => ({ round, t: -16 - i })), stance: { pos: [900, 950, 10], view: [0, 1, 0] }, confirmed: null, ...change,
 });
 const ability = (change: Partial<RepeatedAbility> = {}): RepeatedAbility => ({
   side: 'defense', player: 'ann', agent: 'viper', ability: 'toxic-screen', used: ['s1-1:1', 's1-1:2', 's2-1:1', 's2-1:2'], repeated: ['s1-1:1', 's1-1:2', 's2-1:1'], label: 'prepare',
@@ -279,5 +279,192 @@ describe('early signs', () => {
     await open({ ...FILES, 'data/lineups/1_s1-1_s2-1.json': lineups(['s1-1', 's2-1'], { plans: { why: 'Plans are off on Haven.', sites: [], groups: [] } }) });
     await board();
     expect(screen.getByText('Plans are off on Haven.')).toBeTruthy();
+  });
+});
+
+describe('where it lands', () => {
+  const SAVED = { label: 'confirmed' as const, id: 'l1', at: [2000, 3000] as [number, number], note: 'Lands behind the box.', date: '2026-12-30' };
+  const FAR = { pos: [2000, 3000, 0] as [number, number, number] };
+
+  /** A server that keeps what is saved for the first spot, like the real one. */
+  function server({ confirmed = null as LineupSpot['confirmed'], refuse = '', change = {} as Partial<RepeatedAbility> } = {}) {
+    let saved = confirmed;
+    const sent: unknown[] = [];
+    const refused = () => new Response(JSON.stringify({ problem: refuse }), { status: 400 });
+    const files = {
+      ...FILES,
+      'api/status': status(),
+      'data/lineups/1_s1-1_s2-1.json': () => lineups(['s1-1', 's2-1'], {
+        abilities: [ability({ spots: [spot('B Site', ['s1-1:1', 's1-1:2', 's2-1:1'], { confirmed: saved }), spot('near A', ['s1-1:2'], FAR)], ...change })],
+      }),
+      'PUT api/confirmed-landings': (options: RequestInit) => {
+        const body = JSON.parse(options.body as string);
+        sent.push(body);
+        if (refuse) return refused();
+        saved = { label: 'confirmed', id: 'l1', at: body.at, note: body.note, date: body.date };
+        return { id: 'l1' };
+      },
+      'DELETE api/confirmed-landings/l1': () => {
+        if (refuse) return refused();
+        saved = null;
+        return { id: 'l1' };
+      },
+    };
+    return { files, sent };
+  }
+
+  const part = () => within(screen.getByRole('group', { name: 'Where it lands' }));
+  const press = (name: string) => act(async () => void fireEvent.click(part().getByRole('button', { name })));
+  const place = (element: Element) => element.getAttribute('transform')!.match(/-?[\d.]+/g)!.map(Number) as [number, number];
+  const spotOnMap = (map: HTMLElement, n: number) => within(map).getByRole('button', { name: new RegExp(`^Spot ${n}`) });
+  const markOn = (map: HTMLElement) => map.querySelector('.confirmed');
+  const clickOn = (element: Element, [x, y]: [number, number]) => fireEvent.click(element, { clientX: x, clientY: y });
+  const save = () => part().getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+  const note = () => part().getByLabelText('Note') as HTMLInputElement;
+  const date = () => part().getByLabelText('Date') as HTMLInputElement;
+
+  async function marking(options: Parameters<typeof server>[0] = {}) {
+    const { files, sent } = server(options);
+    const asked = await open(files);
+    const map = await board();
+    await press(options.confirmed ? 'Change' : 'Mark where it landed');
+    return { map, sent, asked };
+  }
+
+  it('is marked by a click on the map, saved for the stance of the spot, and then shown', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2027, 0, 2, 0, 30));
+    const { map, sent } = await marking();
+    vi.useRealTimers();
+    expect(screen.getByText('Copy the lineup in a custom game, then click the map where it landed.')).toBeTruthy();
+    expect(date().value, 'today on this computer').toBe('2027-01-02');
+    expect(save().disabled, 'nothing is marked yet').toBe(true);
+    // The second spot stands at a known place, so its mark says which pixel that is.
+    const there = place(spotOnMap(map, 2));
+    clickOn(spotOnMap(map, 2), there);
+    expect(pressed(/^Spot 1/), 'the other spot did not take the click').toBe('true');
+    expect(markOn(map)?.textContent).toBe('Your mark');
+    expect(place(markOn(map)!)[0]).toBeCloseTo(there[0], 0);
+    expect(place(markOn(map)!)[1]).toBeCloseTo(there[1], 0);
+    fireEvent.change(note(), { target: { value: 'Lands behind the box.' } });
+    await act(async () => void fireEvent.click(save()));
+
+    expect(sent).toEqual([{ map: 'haven', ability: 'toxic-screen', pos: [900, 950, 10], view: [0, 1, 0], at: [expect.any(Number), expect.any(Number)], note: 'Lands behind the box.', date: '2027-01-02' }]);
+    const [x, y] = (sent[0] as { at: [number, number] }).at;
+    expect(Math.abs(x - 2000)).toBeLessThan(5);
+    expect(Math.abs(y - 3000)).toBeLessThan(5);
+    expect(part().getByText('Confirmed.').parentElement?.textContent).toBe('Confirmed. Marked by hand on 2 Jan 2027. Lands behind the box.');
+    expect(part().queryByLabelText('Note')).toBeNull();
+    expect(markOn(map)?.textContent).toBe('Confirmed');
+    expect(screen.getByRole('button', { name: /^1 B Site.*landing confirmed/ })).toBeTruthy();
+  });
+
+  it('starts a change from what was saved', async () => {
+    const { map, sent } = await marking({ confirmed: SAVED });
+    expect([note().value, date().value]).toEqual(['Lands behind the box.', '2026-12-30']);
+    expect(markOn(map)).toBeTruthy();
+    fireEvent.change(note(), { target: { value: '' } });
+    await act(async () => void fireEvent.click(save()));
+    expect(sent).toMatchObject([{ at: [2000, 3000], note: '', date: '2026-12-30' }]);
+    expect(part().getByText('Confirmed.').parentElement?.textContent).toBe('Confirmed. Marked by hand on 30 Dec 2026.');
+  });
+
+  it('is removed only after asking once more, and the old label comes back', async () => {
+    const { files } = server({ confirmed: SAVED });
+    const asked = await open(files);
+    const map = await board();
+    await press('Remove');
+    expect(part().getByText('Remove it?')).toBeTruthy();
+    await press('Keep it');
+    expect(asked.filter((path) => path.startsWith('DELETE'))).toEqual([]);
+    await press('Remove');
+    await press('Remove');
+    expect(part().getByText('Estimated line.').parentElement?.textContent).toBe('Estimated line. It follows the aim.');
+    expect(markOn(map)).toBeNull();
+    expect(part().getByRole('button', { name: 'Mark where it landed' })).toBeTruthy();
+  });
+
+  it('keeps what was entered when the server refuses', async () => {
+    const { map } = await marking({ refuse: 'The folder is read-only.' });
+    clickOn(map, [300, 200]);
+    fireEvent.change(note(), { target: { value: 'Keep me.' } });
+    await act(async () => void fireEvent.click(save()));
+    expect(part().getByRole('alert').textContent).toBe('The folder is read-only.');
+    expect(note().value).toBe('Keep me.');
+    expect(markOn(map)).toBeTruthy();
+    expect(save().disabled).toBe(false);
+  });
+
+  it('says why a removal was refused', async () => {
+    const { files } = server({ confirmed: SAVED, refuse: 'The file is damaged.' });
+    await open(files);
+    await board();
+    await press('Remove');
+    await press('Remove');
+    expect(part().getByRole('alert').textContent).toBe('The file is damaged.');
+    expect(part().getByText('Confirmed.')).toBeTruthy();
+  });
+
+  it.each([
+    ['without a server', FILES],
+    ['for an ability that is placed on a map screen', server({ change: { agent: 'astra', ability: 'nova-pulse' } }).files],
+  ])('only shows the label %s', async (_, files) => {
+    await open(files);
+    await board();
+    expect(screen.getByRole('group', { name: 'Where it lands' }).textContent).toMatch(/^Where it lands(Estimated line|Not possible to know)\./);
+    expect(part().queryByRole('button')).toBeNull();
+  });
+
+  it('is marked with the arrow keys, starting where the player stood', async () => {
+    const { map, sent } = await marking();
+    act(() => map.focus());
+    const arrow = (key: string, shiftKey = false) => fireEvent.keyDown(map, { key, shiftKey });
+    arrow('ArrowUp');
+    arrow('ArrowRight', true);
+    arrow('ArrowLeft');
+    await act(async () => void fireEvent.click(save()));
+    expect(sent).toMatchObject([{ at: [1050, 1450] }]);
+  });
+
+  it('moves the mark and not a closer map with the arrow keys', async () => {
+    const { map } = await marking();
+    fireEvent.click(within(map).getByRole('button', { name: 'Zoom in' }));
+    const drawn = () => map.querySelector('.own')?.innerHTML;
+    const before = drawn();
+    fireEvent.keyDown(map, { key: 'ArrowUp' });
+    expect(markOn(map)).toBeTruthy();
+    expect(drawn()).toBe(before);
+  });
+
+  it('is not marked by a drag or a zoom button', async () => {
+    const { map } = await marking();
+    fireEvent.pointerDown(map, { button: 0, clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(map, { clientX: 180, clientY: 100, pointerId: 1 });
+    fireEvent.click(map, { clientX: 180, clientY: 100, detail: 1 });
+    fireEvent.click(within(map).getByRole('button', { name: 'Zoom in' }), { detail: 1 });
+    // On the closer look, the camera itself takes the drag.
+    fireEvent.pointerDown(map, { button: 0, clientX: 300, clientY: 300, pointerId: 1 });
+    fireEvent.pointerMove(map, { clientX: 340, clientY: 300, pointerId: 1 });
+    fireEvent.pointerUp(map, { clientX: 340, clientY: 300, pointerId: 1 });
+    fireEvent.click(map, { clientX: 340, clientY: 300, detail: 1 });
+    expect(markOn(map)).toBeNull();
+    expect(save().disabled).toBe(true);
+    fireEvent.pointerDown(map, { button: 0, clientX: 300, clientY: 300, pointerId: 1 });
+    fireEvent.pointerUp(map, { clientX: 300, clientY: 300, pointerId: 1 });
+    fireEvent.click(map, { clientX: 300, clientY: 300, detail: 1 });
+    expect(markOn(map)).toBeTruthy();
+  });
+
+  it('drops what was not saved when another spot is chosen', async () => {
+    const { map } = await marking();
+    clickOn(map, [300, 200]);
+    fireEvent.change(note(), { target: { value: 'For the first spot.' } });
+    fireEvent.click(screen.getByRole('button', { name: /^2 Near A/ }));
+    expect(part().queryByLabelText('Note')).toBeNull();
+    expect(markOn(map)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^1 B Site/ }));
+    expect(part().queryByLabelText('Note'), 'it does not come back').toBeNull();
+    await press('Mark where it landed');
+    expect([note().value, save().disabled]).toEqual(['', true]);
   });
 });

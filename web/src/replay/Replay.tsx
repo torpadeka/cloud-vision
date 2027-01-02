@@ -72,7 +72,8 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
   const flat = useFlatMap(mapFile, match.madeUp);
   const icons = useIcons();
   const chances = useSiteChances(match.id);
-  const landings = useCounts(match.id, loadLandings);
+  const [changes, setChanges] = useState(0);
+  const landings = useCounts(match.id, loadLandings, changes);
   const teams = useMemo(() => match.teams.map((t) => t.id).sort((a, b) => order.indexOf(a) - order.indexOf(b)), [match, order]);
   const marks = useMemo(() => letters(match.players), [match]);
   const shown = stateAt(match, round, time, selected);
@@ -158,7 +159,7 @@ function Opened({ match, mapFile, round, order, canBuild, tabs, list }: Props & 
           <p>{NOTICE}</p>
         </details>
       </div>
-      {cast && <ThrowDrawer landings={landings} match={match} round={round} mapFile={mapFile} cast={cast} teams={teams} shown={shown} />}
+      {cast && <ThrowDrawer landings={landings} match={match} round={round} mapFile={mapFile} cast={cast} teams={teams} shown={shown} onRemoved={canBuild ? () => setChanges((n) => n + 1) : undefined} />}
       <div className="side">
         <Choice label="Next to the map" options={PANELS} value={panel} onChange={setPanel} />
         {panel === 'players' ? (

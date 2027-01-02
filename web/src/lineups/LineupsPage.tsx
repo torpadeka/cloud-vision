@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { abilityOf } from '../data/abilities';
 import type { Catalog, Game, Lineups, LineupSpot, RepeatedAbility, Series, Side } from '../data/types';
 import { count, day, mapName } from '../data/words';
@@ -10,6 +10,7 @@ import { Choice, MadeUpLabel, Message, ProgressBar } from '../ui/parts';
 import { replaceAddress, TO_MATCHES, toLineups, toMatch, toRound, toRounds, toScouting } from '../ui/route';
 import { writeAsked as writeReport } from '../report/asked';
 import { type Asked, gamesOf, type Played, readAsked, usualGames, writeAsked } from './asked';
+import { ConfirmLanding, type Draft } from './ConfirmLanding';
 import { LineupMap } from './LineupMap';
 import { PlanSigns } from './PlanSigns';
 import { useLineups } from './useLineups';
@@ -90,7 +91,7 @@ function Opened({ series, game, query, catalog, canImport, onImported }: Omit<Pr
               <button type="button" className="link" onClick={tryAgain}>Try again</button>
             </p>
           )}
-          <Board lineups={shown.lineups} game={game} madeUp={series.madeUp} all={all} asked={asked} shape={series.teams.indexOf(team) ? 'two' : 'one'} onChange={change} />
+          <Board lineups={shown.lineups} game={game} madeUp={series.madeUp} all={all} asked={asked} shape={series.teams.indexOf(team) ? 'two' : 'one'} onChange={change} canImport={canImport} reload={tryAgain} />
         </div>
       )}
     </div>
@@ -148,9 +149,12 @@ interface BoardProps {
   asked: Asked;
   shape: 'one' | 'two';
   onChange: (part: Partial<Asked>) => void;
+  canImport: boolean;
+  /** Counts the same games again. */
+  reload: () => void;
 }
 
-function Board({ lineups, game, madeUp, all, asked, shape, onChange }: BoardProps) {
+function Board({ lineups, game, madeUp, all, asked, shape, onChange, canImport, reload }: BoardProps) {
   const flat = useFlatMap(game.mapFile, madeUp);
   const board = useRef<HTMLDivElement>(null);
   const side = asked.side ?? 'defense';
@@ -165,6 +169,18 @@ function Board({ lineups, game, madeUp, all, asked, shape, onChange }: BoardProp
     return (a: RepeatedAbility) => <Badge letter={found[`${a.player} ${a.agent}`] ?? '?'} side={a.side} shape={shape} />;
   }, [lineups, shape]);
   const other: Side = side === 'attack' ? 'defense' : 'attack';
+  const spot = open?.spots[number - 1];
+  // Two spots can share a stance, and other games can give a number to another spot.
+  const spotKey = open && spot ? JSON.stringify([lineups.team, side, keyOf(open), number, spot.stance]) : '';
+  const [draft, setDraft] = useState<Draft | null>(null);
+  if (draft && (draft.key !== spotKey || (draft.sentFrom && draft.sentFrom !== lineups))) setDraft(null);
+  const marking = draft?.key === spotKey ? draft : null;
+  // The map, not the whole board: on a phone the list comes first, and the map would stay out of view.
+  const toMap = () => {
+    const stage = board.current?.querySelector<HTMLElement>('.stage');
+    stage?.scrollIntoView?.({ block: 'nearest' });
+    stage?.focus({ preventScroll: true });
+  };
   return (
     <>
       <div ref={board} className="lineup-board">
@@ -204,16 +220,18 @@ function Board({ lineups, game, madeUp, all, asked, shape, onChange }: BoardProp
           <p className="hint">The numbers are rounds: from a repeated spot, out of all rounds where the player used it.</p>
         </div>
 
-        {flat ? <LineupMap map={game.map} flat={flat} ability={open} chosen={number} shape={shape} onChoose={(spot) => onChange({ open: open && keyOf(open), spot })} /> : <p role="status">Opening the map…</p>}
+        {flat ? <LineupMap map={game.map} flat={flat} ability={open} chosen={number} shape={shape} onChoose={(spot) => onChange({ open: open && keyOf(open), spot })}
+          marking={marking && { at: marking.at, onMark: (at) => setDraft((now) => now && { ...now, at }) }} /> : <p role="status">Opening the map…</p>}
 
         <div className="lineup-panel">
-          {open && <Spots key={`${side} ${keyOf(open)}`} ability={open} player={nameOf(open.player)} number={number} rounds={lineups.rounds[side]} all={all} team={lineups.team} onChoose={(spot) => onChange({ open: keyOf(open), spot })} />}
+          {open && <Spots key={`${side} ${keyOf(open)}`} ability={open} player={nameOf(open.player)} number={number} rounds={lineups.rounds[side]} all={all} team={lineups.team} onChoose={(spot) => onChange({ open: keyOf(open), spot })}
+            lands={spot && <ConfirmLanding key={spotKey} id={spotKey} spot={spot} ability={open.ability} mapFile={game.mapFile} canChange={canImport} draft={marking} setDraft={setDraft} lineups={lineups} onStart={toMap} onChanged={reload} />} />}
         </div>
       </div>
 
       <div className="lineup-notes">
         <p className="hint">
-          A mark is where the player stood, and a dashed line shows where they aimed. The data doesn't record where anything landed.
+          A mark is where the player stood, and a dashed line shows where they aimed. The data doesn't record where anything landed, and a landing is only shown if somebody marked it in a custom game.
           {!lineups.hasPlaces && ' Places have no names until the map is built.'}
         </p>
         {flat?.minimap && (
@@ -228,10 +246,7 @@ function Board({ lineups, game, madeUp, all, asked, shape, onChange }: BoardProp
         onShow={(ability, spot) => {
           // The filters could hide it.
           onChange({ side, player: undefined, ability: undefined, open: keyOf(ability), spot });
-          // The map, not the whole board: on a phone the list comes first, and the map would stay out of view.
-          const stage = board.current?.querySelector<HTMLElement>('.stage');
-          stage?.scrollIntoView({ block: 'nearest' });
-          stage?.focus({ preventScroll: true });
+          toMap();
         }}
       />
       <Table abilities={shown} nameOf={nameOf} total={lineups.rounds[side].length} side={side} />
@@ -279,10 +294,12 @@ interface SpotsProps {
   all: Played[];
   team: string;
   onChoose: (spot: number) => void;
+  /** Where the chosen spot lands. */
+  lands: ReactNode;
 }
 
 /** The repeated spots of one ability, and in which rounds the chosen one was used. */
-function Spots({ ability, player, number, rounds, all, team, onChoose }: SpotsProps) {
+function Spots({ ability, player, number, rounds, all, team, onChoose, lands }: SpotsProps) {
   const { name } = abilityOf(ability.ability);
   const spot = ability.spots[number - 1];
   if (!spot) {
@@ -303,11 +320,12 @@ function Spots({ ability, player, number, rounds, all, team, onChoose }: SpotsPr
         {ability.spots.map((s, i) => (
           <button key={i} type="button" aria-pressed={s === spot} onClick={() => onChoose(i + 1)}>
             <i>{i + 1}</i> <b>{placeOf(s)}</b> <b>{s.rounds} of {rounds.length}</b>{' '}
-            <small>{whenOf(s.t)}{s.rough && ', rough position'}</small>
+            <small>{whenOf(s.t)}{s.rough && ', rough position'}{s.confirmed && ', landing confirmed'}</small>
           </button>
         ))}
       </div>
       <a className="go" href={toSpot(ability.player, spot)}>Watch {count(spot.rounds, 'round')}</a>
+      {lands}
       <p className="hint">Every round they {ability.side === 'attack' ? 'attacked' : 'defended'}. Filled: used from spot {number}.</p>
       {games.map(({ played, ids }) => (
         <div key={played.game.id} className="lineup-game">
