@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { Utility, UtilityRow } from '../data/types';
-import { match, players, round, serve } from '../testing';
+import { cast, match, players, round, serve } from '../testing';
 import { UtilityUse } from './UtilityUse';
 
 const row = (change: Partial<UtilityRow> = {}): UtilityRow => ({
@@ -20,7 +20,8 @@ afterEach(() => {
 async function show(file: Utility | null) {
   vi.stubGlobal('fetch', vi.fn(serve(file ? { 'data/utility/s1-1.json': file } : {}).answer));
   await act(async () => {
-    render(<UtilityUse match={match({ players, rounds: [round(1), round(2, { plant: null })] })} order={['1', '2']} />);
+    const casts = [cast('c1', -5, 'ann', 'poison-cloud'), cast('c2', -5, 'ann', 'toxic-screen')];
+    render(<UtilityUse match={match({ players, rounds: [round(1, { casts }), round(2, { plant: null })] })} order={['1', '2']} />);
   });
 }
 
@@ -34,7 +35,7 @@ it('reads like a sentence, and opens every throw at its moment with the player b
   expect(text).toContain('ann');
   expect(text).toContain('2 of 12 rounds');
   expect(links(/^Toxic Screen/)).toEqual([
-    ['Round 1, 0:05 before the barriers drop', '#/match/s1-1/round/1?t=-5&sel=pann'],
+    ['Round 1, 0:05 before the barriers drop', '#/match/s1-1/round/1?t=-5&sel=pann&cast=c2'],
     ['Round 2, 1:28', '#/match/s1-1/round/2?t=12.25&sel=pann'],
   ]);
 });

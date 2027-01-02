@@ -66,6 +66,14 @@ A dot fades when its position is more than 5 seconds old. Point at a player, on 
 
 The app also loads Riot's ability icons onto your computer when it starts. They show in the list and on the map. Without them, you see our own signs: the shape is the type and the letter is the agent.
 
+### Open a throw in 3D
+
+Click a utility sign, its event or a throw in the match summary. The replay pauses at that throw. The white ring marks the recorded spot and the dashed line shows the aim. Drag the time bar to move both views. Close the drawer or press Escape to keep watching from there.
+
+Drag to orbit, right-drag or drag with two fingers to move, and scroll or pinch to zoom. With keyboard focus on the 3D map, use the arrows to orbit, Shift and arrows to move, + and − to zoom and 0 to reset. **Thrower's view** looks along the recorded direction with an approximate eye height and field of view.
+
+Pale floor is estimated. Wall heights are illustrative. If a throw has no position, the map lacks enough measured floor or the browser cannot start WebGL 2, the card explains why and shows the available facts.
+
 The names and types of all abilities are in `src/cloudvision/abilities.json`. A match with an ability that is not in there still opens, and "What the data is missing" on its page names the ability.
 
 ### Compare rounds

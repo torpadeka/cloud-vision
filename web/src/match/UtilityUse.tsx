@@ -5,7 +5,7 @@ import type { At, Match, UtilityRow } from '../data/types';
 import { count } from '../data/words';
 import { timeOf } from '../replay/say';
 import { Sign } from '../replay/Teams';
-import { toRound } from '../ui/route';
+import { toCast, toRound } from '../ui/route';
 import { fromPlace, nameOf } from './names';
 import { useCounts } from './useCounts';
 
@@ -87,7 +87,7 @@ function Rows({ match, rows }: { match: Match; rows: UtilityRow[] }) {
                     <summary>
                       {row.rounds} of {count(row.of, 'round')}
                     </summary>
-                    <Throws match={match} player={row.player} throws={row.throws} />
+                    <Throws match={match} player={row.player} ability={row.ability} throws={row.throws} />
                   </details>
                 </td>
               </tr>
@@ -104,11 +104,14 @@ function Rows({ match, rows }: { match: Match; rows: UtilityRow[] }) {
   );
 }
 
-function Throws({ match, player, throws }: { match: Match; player: string; throws: (At & { text?: string })[] }) {
+function Throws({ match, player, ability, throws }: { match: Match; player: string; ability?: string | null; throws: (At & { text?: string })[] }) {
+  const selected = { kind: 'player', id: player } as const;
   return throws.map(({ n, t, text }, i) => {
     const round = match.rounds.find((r) => r.n === n);
+    // Damage rows link to the hit. A use links to the caster at the recorded time.
+    const cast = round?.casts.find((c) => c.player === player && c.t === t && c.ability === ability);
     return (
-      <a key={i} href={toRound(match.id, n, { t, selected: { kind: 'player', id: player } })}>
+      <a key={i} href={cast ? toCast(match.id, n, cast, selected) : toRound(match.id, n, { t, selected })}>
         Round {n}
         {text ? `: ${text}` : round && `, ${timeOf(round, t)}`}
       </a>

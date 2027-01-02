@@ -11,7 +11,7 @@ const EARLIEST = -30;
 /** Seconds. The browser stops drawing a hidden tab, and the round must not jump ahead after that. */
 const LONGEST_STEP = 0.25;
 
-/** One clock for everything that shows a round: the 2D replay now, the event list and 3D later. */
+/** One clock for the replay, event list and 3D view. */
 export interface Clock {
   match: string | null;
   round: number | null;
@@ -24,6 +24,9 @@ export interface Clock {
   selected: Selection | null;
   /** ID of the event that was clicked, see RoundEvent. */
   event: string | null;
+  /** The cast in the drawer stays put when the selected event moves to a kill or plant. */
+  inspecting: string | null;
+  closeThrow: () => void;
   /** Show a round, paused, at the moment the barriers drop unless told otherwise. Only the speed stays. */
   open: (match: string, round: Round, at?: At) => void;
   /** Many rounds at once. Like one round, the bar skips a long wait before the barriers drop. */
@@ -52,14 +55,16 @@ export const useClock = create<Clock>()((set) => ({
   playing: false,
   selected: null,
   event: null,
-  open: (match, round, { t = 0, selected = null } = {}) => {
+  inspecting: null,
+  closeThrow: () => set({ inspecting: null }),
+  open: (match, round, { t = 0, selected = null, cast } = {}) => {
     const range = { from: Math.min(0, Math.max(round.start, EARLIEST)), to: Math.max(round.end, round.decided, 0) };
-    set({ match, round: round.n, ...range, time: within(t, { ...range, time: round.start }), playing: false, selected, event: null });
+    set({ match, round: round.n, ...range, time: within(t, { ...range, time: round.start }), playing: false, selected, event: cast ?? null, inspecting: cast ?? null });
   },
   compare: (from, to, time, selected) =>
-    set({ match: null, round: null, from: Math.max(from, EARLIEST), to, time: Math.min(to, Math.max(from, time)), playing: false, selected, event: null }),
+    set({ match: null, round: null, from: Math.max(from, EARLIEST), to, time: Math.min(to, Math.max(from, time)), playing: false, selected, event: null, inspecting: null }),
   seek: (time) => set((now) => ({ time: within(time, now) })),
-  show: (time, event) => set({ time, event, playing: false }),
+  show: (time, event) => set((now) => ({ time, event, playing: false, inspecting: event?.startsWith('c') ? event : now.inspecting })),
   // At the end, it starts again from the moment the barriers drop.
   play: () => set((now) => ({ playing: true, time: now.time >= now.to ? 0 : now.time })),
   pause: () => set({ playing: false }),
