@@ -27,7 +27,8 @@
 
 ## 5. Check
 
-- [x] 5.1 Read ten tips on Haven, Lotus and Ascent against their rounds and fix every sentence that says too much
+- [x] 5.1a Check the underlying evidence on Haven, Lotus and Ascent (#27)
+- [ ] 5.1b Read ten tips with the new wording on Haven, Lotus and Ascent against their rounds and fix every sentence that says too much
 - [ ] 5.2 Have someone who plays or coaches VALORANT read five tips and say what they would do with them
 - [x] 5.3 Turn off AI and confirm that the same facts and rounds are there
 - [ ] 5.4 Walk through the three core features from match list to tip without help

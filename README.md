@@ -140,7 +140,9 @@ Below that is what the other team did in those rounds, and apart from it how the
 
 The panel doesn't say why a round was won, and it never promises that something works. We tested that, and past rounds can't tell. The numbers are in `openspec/changes/add-counter-tips/design.md`. The first look on a map with many imported games can take 15 seconds.
 
-When enough rounds are available, the short tip shows what to look for, what the other team did, rounds to watch and a drill to try. Click the examples under a drill to open the exact rounds at 10 seconds. With AI set up, choose **Write with AI** to rephrase the tip. The app checks every line against its evidence and fills gaps with the original wording. **Write again** requests a new version. Opening a saved tip makes no AI request.
+When enough rounds are available, the short tip shows what to look for, what the other team did, rounds to watch and a drill to try. An early lineup names the agent, ability and place. Its examples open a second before each throw, even before the barriers drop. Drill examples open at 10 seconds. When an action was just as common in rounds where the plan worked, the tip says so.
+
+With AI set up, **Write with AI** makes a request to the chosen model to vary the opening words of each line. The evidence stays fixed. The app checks every line and fills gaps with the original wording. **Write again** requests a new version. Opening a saved tip makes no AI request.
 
 Is there anything that helps against a plan for every team? `uv run cloudvision find-rules` tests 21 things and takes about a minute. A rule appears in the panel only if it held in older and in newer matches, also between teams with similar money. With our matches nothing did, and the panel says so. Run it again after adding many matches.
 

@@ -327,6 +327,7 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - On Foundry, 132 tips contained 264 drills. A separate check of all 528 drill links found the matching action by the winning team in each round.
 - In Chrome the links stayed the same after writing, and a practice link opened the replay at 10 seconds.
 - The earlier Haven, Lotus and Ascent review under #27 covered the evidence. Checking the new wording on those maps and collecting player feedback on five sample tips are still open.
+- After review, checked the first cast of all 104 lineup examples on Foundry. Of these, 64 were before the barriers dropped. Each link now starts one second before its cast. Of 264 comparisons, 68 say “just as common when it worked”.
 
 ## 1 January 2027: lost rounds and what changed (issue #31)
 

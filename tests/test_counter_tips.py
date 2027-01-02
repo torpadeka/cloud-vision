@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from cloudvision.ai.service import Off, Service
 from cloudvision.ai.tips import brief, facts_for, validate
 from cloudvision.ai.writer import Writer
+from cloudvision.analysis import signs
 from cloudvision.server.app import create_app
 from cloudvision.settings import Settings
 from cloudvision.store import Store
@@ -73,14 +74,43 @@ def test_only_actions_with_rounds_can_be_practiced():
 
 
 def test_spot_uses_the_teams_lineup_even_when_the_drill_comes_from_other_teams():
-    tip = plan() | {"source": "others", "sign": {
-        "ability": "gravity-well", "followed": ["own:1", "own:2", "own:3"],
-        "rounds": ["own:1", "own:2", "own:3", "own:4"],
-    }}
+    spot = {"place": "A Main", "t": 2, "throws": [
+        {"round": f"own:{n}", "t": t} for n, t in [(1, 3), (1, -12.4), (2, 2), (3, 4), (4, 5), (5, 0)]
+    ]}
+    lineups = {"abilities": [{"agent": "astra", "ability": "gravity-well", "player": "p", "side": "attack", "spots": [spot]}]}
+    plans = {f"own:{n}": "Lean A" if n < 5 else "Spread out" for n in range(1, 6)}
+    cue, = signs.find(lineups, "attack", "Lean A", plans, for_tip=True)
+    assert cue["times"] == {"own:1": -12.4, "own:2": 2}
+    tip = plan() | {"source": "others", "sign": cue}
     lines = brief(tip)["lines"]
-    assert "Gravity Well" in lines[0]["text"] and "3 of 4" in lines[0]["text"]
+    assert "Astra using Gravity Well from A Main" in lines[0]["text"] and "4 of 5" in lines[0]["text"]
     assert lines[0]["rounds"] == ("own:1", "own:2")
     assert lines[-1]["rounds"] == tuple(ROUNDS)
+    spot["throws"][2]["t"] = 11
+    assert not signs.find(lineups, "attack", "Lean A", plans, for_tip=True)
+    spot["throws"][2]["t"] = 2
+    spot["place"] = None
+    assert not signs.find(lineups, "attack", "Lean A", plans, for_tip=True)
+
+
+def test_same_comparison_is_required_even_when_the_model_rephrases_it():
+    tip = plan()
+    tip["did"][0].update(same=True, beaten=6, worked=9)
+    facts = facts_for(tip)
+    text = facts[1].text.replace("In these rounds,", "In the sample,")
+    assert "6 of 6 when beaten, 9 of 9, just as common when it worked" in text
+    assert validate(text, ["beaten-1"], facts) is None
+    assert validate(text.replace(", just as common", ""), ["beaten-1"], facts)
+    assert validate("Try using recon because it worked.", ["practice-1"], facts)
+    assert "just as common when it worked" in brief(tip)["lines"][1]["text"]
+
+
+def test_position_drills_can_cover_two_distinct_sites():
+    tip = plan() | {"plan": "Other shapes", "side": "defense"}
+    tip["did"] = [dict(tip["did"][0], id=f"near-{site}-3") for site in "AB"]
+    lines = brief(tip)["lines"]
+    assert "Other shapes" not in lines[0]["text"]
+    assert "near A" in lines[-2]["text"] and "near B" in lines[-1]["text"]
 
 
 def test_without_wins_or_a_lineup():

@@ -5,6 +5,7 @@ The rule is in docs/haven-rules.md. A sign says what happened in the games that 
 
 from __future__ import annotations
 
+from ..abilities import ABILITIES
 from ..maps.file import GameMap
 from ..maps.positions import EARLY
 from . import plans
@@ -29,7 +30,7 @@ def of_team(lineups: dict, matches: list[dict], map_file: str, game_map: GameMap
     return {"why": None, "sites": game_map.areas.names, "groups": groups}
 
 
-def find(lineups: dict, side: str, plan: str, plan_of: dict[str, str]) -> list[dict]:
+def find(lineups: dict, side: str, plan: str, plan_of: dict[str, str], *, for_tip: bool = False) -> list[dict]:
     """The signs of one plan, the one it followed most often first. `plan_of` has the gun rounds whose plan is known."""
     found = []
     for ability in lineups["abilities"]:
@@ -43,12 +44,20 @@ def find(lineups: dict, side: str, plan: str, plan_of: dict[str, str]) -> list[d
             followed = [r for r in first if plan_of[r] == plan]
             if spot["t"] > LATEST or len(followed) < TIMES or len(followed) < SHARE * len(first):
                 continue
-            found.append({
+            sign = {
                 "player": ability["player"], "agent": ability["agent"], "ability": ability["ability"],
                 "spot": number,
                 "rounds": list(first),
                 "followed": followed,
                 # The rule looks at the usual time only. In these rounds it came after the moment that decides the plan.
                 "late": [r for r, t in first.items() if t > EARLY],
-            })
+            }
+            if for_tip:
+                # A cue needs a location and must precede the plan. Link the actual
+                # first cast in each example, not the typical time for the spot.
+                if sign["late"] or not spot["place"] or ability["ability"] not in ABILITIES or not ability["agent"]:
+                    continue
+                sign["place"] = spot["place"]
+                sign["times"] = {r: first[r] for r in followed[:2]}
+            found.append(sign)
     return sorted(found, key=lambda s: (-len(s["followed"]), len(s["rounds"])))[:MOST]

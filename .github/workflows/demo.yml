@@ -32,7 +32,7 @@ jobs:
       - name: Test the page and the checks below
         run: |
           npm --prefix web test
-          uv run --no-sync pytest tests/test_demo.py tests/test_site_files.py tests/test_real_names.py tests/test_repo_check.py
+          uv run --no-sync pytest tests/test_demo.py tests/test_site_files.py tests/test_real_names.py tests/test_repo_check.py tests/test_counter_tips.py
       - run: npm --prefix web run build
       - name: Make the demo, without any match data on this computer
         run: |

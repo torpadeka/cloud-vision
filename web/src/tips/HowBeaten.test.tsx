@@ -79,6 +79,24 @@ it('names other teams as the source', async () => {
   expect(box.textContent).toContain('so the counts are from other teams with the same plan on this map: 120 rounds in 80 games.');
 });
 
+it('opens each lineup just before its throw and keeps drills at ten seconds', async () => {
+  const rounds = ['s1-1:3', 's2-1:3'];
+  const cue = { kind: 'Spot it' as const, text: 'Look for Sova using Owl Drone from A Main.', rounds, facts: ['spot'], model: null };
+  const box = await ask(file(tip({
+    sign: { player: 'p', agent: 'sova', ability: 'owl-drone', spot: 1, rounds, followed: rounds, late: [],
+      place: 'A Main', times: { 's1-1:3': -14.521, 's2-1:3': 4 } },
+    replays: { 's1-1': { date: '2026-01-02', teams: ['Red', 'Blue'] }, 's2-1': { date: '2026-01-05', teams: ['Red', 'Gold'] } },
+    brief: { ...brief, lines: [cue, ...brief.lines] },
+  })));
+  const panel = within(box).getByRole('region', { name: 'Counter tip' });
+  expect(hrefs(panel)).toEqual([
+    ['Round 3 (2 Jan 2026, Red vs Blue)', '#/match/s1-1/round/3?t=-15.521&r=s1-1%3A3&r=s2-1%3A3'],
+    ['Round 3 (5 Jan 2026, Red vs Gold)', '#/match/s2-1/round/3?t=3&r=s1-1%3A3&r=s2-1%3A3'],
+    ['Round 3 (2 Jan 2026, Red vs Blue)', '#/match/s1-1/round/3?t=10&r=s1-1%3A3&r=s2-1%3A3'],
+    ['Round 3 (5 Jan 2026, Red vs Gold)', '#/match/s2-1/round/3?t=10&r=s1-1%3A3&r=s2-1%3A3'],
+  ]);
+});
+
 it('names both games when examples share a number and keeps the evidence after an AI failure', async () => {
   const box = await ask(file(tip({ brief })));
   const panel = within(within(box).getByRole('region', { name: 'Counter tip' }));

@@ -19,7 +19,7 @@ HEADINGS = {"spot": "Spot it", "beaten": "When it was beaten", "watch": "Watch",
 LEADS = {
     "Look for": ("Check for", "Pick out"),
     "Compare": ("Review", "Watch"),
-    "Rehearse": ("Try", "Practice"),
+    "Try": ("Practice", "Rehearse"),
     "In these rounds,": ("In the sample,", "Across these rounds,"),
 }
 INSTRUCTIONS = """Write a short counter tip for a VALORANT coach. Use one line per fact, at most {max_lines}.
@@ -52,42 +52,49 @@ def facts_for(tip: dict) -> list[Fact]:
     if not tip["source"] or not tip["watch"]:
         return []
     watch = tuple(w["round"] for w in tip["watch"])
-    side = "defenders" if tip["side"] == "attack" else "attackers"
+    opponents = "defenders" if tip["side"] == "attack" else "attackers"
     plan = tip["plan"]
     shape = f'the "{plan}" shape'
     if plan.startswith("Group up toward "):
         shape = f'at least 4 attackers toward {plan.split()[-1]}'
     elif plan.startswith("Lean "):
         shape = f'3 attackers toward {plan.split()[-1]}'
+    elif plan == "Other shapes":
+        shape = "how the defenders split across the sites"
     spot = Fact("spot", f"Look for {shape} at 10 seconds.", (plan,), watch)
     if sign := tip.get("sign"):
         ability = ABILITIES[sign["ability"]]["name"]
-        text = (f'Look for this {ability} lineup. This team used the plan in {len(sign["followed"])} of '
+        agent = "KAY/O" if sign["agent"] == "kay/o" else sign["agent"].replace("-", " ").title()
+        place = sign["place"]
+        text = (f'Look for {agent} using {ability} from {place}. This team used the plan in {len(sign["followed"])} of '
                 f'{len(sign["rounds"])} gun rounds with that lineup.')
-        spot = Fact("spot", text, (ability,), tuple(sign["followed"][:2]))
+        spot = Fact("spot", text, (agent, ability, place), tuple(sign["times"]))
 
     observations, drills = [], []
-    positions_included = False
+    positions_included = set()
     for action in tip["did"]:
         examples = tuple(action.get("examples", action["rounds"])[:2])
-        forms = _action(action["id"], side)
+        forms = _action(action["id"], opponents)
         if not examples or not forms:
             continue
         # Two and three players in the same area would be two versions of the same drill.
         if action["id"].startswith("near-"):
-            if positions_included:
+            position = action["id"].rsplit("-", 1)[0]
+            if position in positions_included:
                 continue
-            positions_included = True
+            positions_included.add(position)
         n = len(drills) + 1
         observation, drill = forms
         wins = tip["worked"]
-        comparison = f'{action["worked"]} of {wins} when it succeeded' if wins else "no wins to compare"
-        text = f'In these rounds, {observation} ({action["beaten"]} of {tip["beaten"]} when the plan lost, {comparison}).'
+        comparison = f'{action["worked"]} of {wins} when it worked' if wins else "no wins to compare"
+        if wins and action.get("same"):
+            comparison = f'{action["worked"]} of {wins}, just as common when it worked'
+        text = f'In these rounds, {observation} ({action["beaten"]} of {tip["beaten"]} when beaten, {comparison}).'
         observations.append(Fact(f"beaten-{n}", text, (), examples))
-        drills.append(Fact(f"practice-{n}", f"Rehearse {drill}.", (), examples))
+        drills.append(Fact(f"practice-{n}", f"Try {drill}.", (), examples))
         if n == 2:
             break
-    return [spot, *observations, Fact("watch", f"Compare the {side} in the first 20 seconds.", (), watch), *drills]
+    return [spot, *observations, Fact("watch", f"Compare the {opponents} in the first 20 seconds.", (), watch), *drills]
 
 
 def validate(text: str, cites: Sequence[str], facts: Sequence[Fact]) -> str | None:
@@ -102,7 +109,9 @@ def validate(text: str, cites: Sequence[str], facts: Sequence[Fact]) -> str | No
         if fact.text.startswith(lead + " "):
             suffix = fact.text[len(lead):]
             if text.strip() in [opening + suffix for opening in (lead, *alternatives)]:
-                return check(fact.text, cites, facts)
+                # Only the exact, code-written comparison may use the otherwise banned "worked".
+                canonical = fact.text.replace(" when it worked", "") if fact.id.startswith("beaten-") else fact.text
+                return check(canonical, cites, facts)
     return "The line changed the evidence."
 
 

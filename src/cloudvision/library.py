@@ -8,7 +8,6 @@ from concurrent.futures import BrokenExecutor, ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 
 from . import ability_icons, catalog
-from .abilities import ABILITIES
 from .analysis import (
     beaten,
     lineups,
@@ -130,12 +129,23 @@ class Library:
             eligible = [t for t in found["tips"] if t["team"] == team and t["source"] and t["buy"] == "gun"]
             if not eligible or len(games) < lineups.GAMES:
                 continue
-            repeated = lineups.find([read_json(self.store.game(g.id)) for g in games], team, None)
+            repeated = lineups.find([read_json(self.store.game(g.id)) for g in games], team, game_map.place)
             plan_of = {one.id: one.plan for one in own[team] if one.buy == "gun"}
             for tip in eligible:
-                cues = signs.find(repeated, tip["side"], tip["plan"], plan_of)
-                # A late throw could describe the plan only in hindsight.
-                tip["sign"] = next((s for s in cues if not s["late"] and s["ability"] in ABILITIES), None)
+                cues = signs.find(repeated, tip["side"], tip["plan"], plan_of, for_tip=True)
+                tip["sign"] = next(iter(cues), None)
+        teams = {s.id: [name for _, name in s.teams] for s in self._catalog.series}
+        for tip in found["tips"]:
+            if not tip["source"]:
+                continue
+            examples = {w["round"] for w in tip["watch"]}
+            examples.update(r for fact in tip["did"] for r in fact["examples"])
+            if sign := tip.get("sign"):
+                examples.update(sign["times"])
+            tip["replays"] = {}
+            for key in sorted({r.rpartition(":")[0] for r in examples}):
+                g = self._catalog.games[key]
+                tip["replays"][key] = {"date": g.date, "teams": teams[g.series]}
         # Made-up matches say nothing about the real game, and the other way round.
         tested = read_json(self.store.rule_test("real")) if not game.made_up and self.store.has_rule_test("real", rules.FORMAT) else None
         return rules.add(found, tested, game.map_file, game_map.areas.names)
