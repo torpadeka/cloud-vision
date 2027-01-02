@@ -19,11 +19,15 @@ The system SHALL give each part a field for the coach's own plan, save it on thi
 - **THEN** their own text stays as it is
 
 ### Requirement: AI draft from facts only
-The AI draft SHALL go through the checks in `ai-writer`, and MUST be marked as a draft until the coach accepts it.
+The AI draft SHALL go through the checks in `ai-writer`, and MUST be marked as a draft until the coach accepts it. On paper and in the copied text, a part with lines by AI MUST say so, also after that.
 
 #### Scenario: Number not in the facts
 - **WHEN** a line has a number that isn't in its facts
 - **THEN** the line is removed
+
+#### Scenario: Players get the plan on paper
+- **WHEN** the coach prints or copies a part with accepted or prepared lines by AI
+- **THEN** the part says "Includes text written by AI"
 
 #### Scenario: Answer was cut off
 - **WHEN** the AI stops for any reason other than a normal end

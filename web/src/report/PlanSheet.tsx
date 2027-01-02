@@ -5,7 +5,7 @@ import { NOTICE } from '../ui/notice';
 
 export interface SheetPart {
   heading: string;
-  /** Said if the lines are a draft that the coach has not accepted. */
+  /** What is said about text by AI, if the part has any. */
   mark: string | null;
   lines: PlanLine[];
   our: string;

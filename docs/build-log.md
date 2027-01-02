@@ -459,3 +459,7 @@ Two of us had built issue #8 at the same time. The team kept the version above, 
 - Five lines were 4 characters too long for the app's own rule and were dropped, while the command said that all 122 fit. They are shorter now, and the command counts only lines that are really on a page.
 - A separate check of the finished files found the same numbers in every line and its counted sentence.
 - None of us has read the lines yet.
+
+**What the reviews by Cavinee and Sstvnnn found**
+- Five lines said "they had" right after one player's name, although the whole team was meant. They say "the team" now.
+- A printed or copied plan didn't say that AI wrote some of its lines. Each such part says so now.

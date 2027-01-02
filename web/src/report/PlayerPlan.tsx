@@ -12,6 +12,7 @@ import './playerPlan.css';
 
 const NO_LINES = 'Nothing came up often enough for a line.';
 const NOT_ACCEPTED = 'AI draft, not accepted by the coach yet';
+const BY_AI = 'Includes text written by AI';
 
 interface Props {
   team: string;
@@ -40,14 +41,17 @@ export function PlayerPlan({ team, name, map, mapFile, madeUp, chosen, games, ca
   const parts = ([['attack', 'When we defend'], ['defense', 'When we attack']] as const).map(([side, heading]) => {
     const part = ai.step === 'ready' ? ai.parts[side] : null;
     const note = ours[side].note;
-    return { side, heading, part, lines: part?.draft?.lines ?? plan?.sides[side] ?? [], unaccepted: !!part?.draft && !part.draft.accepted, our: 'text' in note ? note.text : '' };
+    const lines = part?.draft?.lines ?? plan?.sides[side] ?? [];
+    // Players get the plan without the labels on the screen.
+    const mark = part?.draft && !part.draft.accepted ? NOT_ACCEPTED : lines.some((l) => l.model !== null) ? BY_AI : null;
+    return { side, heading, part, lines, mark, our: 'text' in note ? note.text : '' };
   });
   const ready = !!plan && ai.step !== 'loading' && ours.attack.note.step !== 'loading' && ours.defense.note.step !== 'loading';
 
   const text = [
     [title, 'Player plan', ...(madeUp ? ['Made-up match'] : []), stands].join('\n'),
-    ...parts.map(({ heading, lines, unaccepted, our }) =>
-      [heading, ...(unaccepted ? [NOT_ACCEPTED] : []), ...(lines.length ? lines.map((l) => `${l.label}: ${l.text}`) : [NO_LINES]), ...(our ? ['Our plan:', our] : [])].join('\n')),
+    ...parts.map(({ heading, lines, mark, our }) =>
+      [heading, ...(mark ? [mark] : []), ...(lines.length ? lines.map((l) => `${l.label}: ${l.text}`) : [NO_LINES]), ...(our ? ['Our plan:', our] : [])].join('\n')),
   ].join('\n\n');
   const copy = () =>
     Promise.resolve()
@@ -93,7 +97,7 @@ export function PlayerPlan({ team, name, map, mapFile, madeUp, chosen, games, ca
           <OurPlan {...ours[side]} canSave={canImport} />
         </section>
       ))}
-      <PlanSheet title={title} stands={stands} madeUp={madeUp} ready={ready} onTooLong={setTooLong} parts={parts.map(({ heading, lines, unaccepted, our }): SheetPart => ({ heading, lines, our, mark: unaccepted ? NOT_ACCEPTED : null }))} empty={NO_LINES} />
+      <PlanSheet title={title} stands={stands} madeUp={madeUp} ready={ready} onTooLong={setTooLong} parts={parts.map(({ heading, lines, mark, our }): SheetPart => ({ heading, lines, mark, our }))} empty={NO_LINES} />
     </div>
   );
 }

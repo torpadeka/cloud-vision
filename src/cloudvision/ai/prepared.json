@@ -39,7 +39,7 @@
   },
   {
    "counted": "When rustle (Raze) used Boom Bot near A, usually 8 s before the barriers dropped, the team had 2 players near A, 1 near B and 2 near C at 10 seconds in 11 of 16 gun rounds. In 2 of those 16 rounds the lineup came after 10 seconds, too late to be a sign.",
-   "ai": "rustle (Raze) used Boom Bot near A, usually 8 s before the barriers dropped. In 11 of 16 gun rounds with it, they had 2 players near A, 1 near B and 2 near C at 10 seconds. In 2 of those 16 rounds the lineup came after 10 seconds, too late to be a sign."
+   "ai": "The team had 2 players near A, 1 near B and 2 near C at 10 seconds in 11 of 16 gun rounds when rustle (Raze) used Boom Bot near A, usually 8 s before the barriers dropped. In 2 of those 16 rounds the lineup came after 10 seconds, too late to be a sign."
   },
   {
    "counted": "rustle started with an Operator in 10 of 41 rounds. At 10 seconds they were near A in 10 of them.",
@@ -59,7 +59,7 @@
   },
   {
    "counted": "When tidepool (Fade) used Prowler near B, usually as the barriers dropped, the team had fewer than 3 players toward A or C at 10 seconds in 8 of 10 gun rounds. In 1 of those 10 rounds the lineup came after 10 seconds, too late to be a sign.",
-   "ai": "tidepool (Fade) used Prowler near B, usually as the barriers dropped. In 8 of 10 gun rounds with it, they had fewer than 3 players toward A or C at 10 seconds. In 1 of those 10 rounds the lineup came after 10 seconds, too late to be a sign."
+   "ai": "The team had fewer than 3 players toward A or C at 10 seconds in 8 of 10 gun rounds when tidepool (Fade) used Prowler near B, usually as the barriers dropped. In 1 of those 10 rounds the lineup came after 10 seconds, too late to be a sign."
   },
   {
    "counted": "When lanternfish (Brimstone) used Sky Smoke near B, usually as the barriers dropped, the team had fewer than 3 players toward A or C at 10 seconds in 4 of 4 gun rounds.",
@@ -87,7 +87,7 @@
   },
   {
    "counted": "When tidepool (Fade) used Prowler near C, usually 1 s into the round, the team had 2 players near A and 3 near C at 10 seconds in 10 of 15 gun rounds. In 1 of those 15 rounds the lineup came after 10 seconds, too late to be a sign.",
-   "ai": "tidepool (Fade) used Prowler near C, usually 1 s into the round. In 10 of 15 gun rounds with it, they had 2 players near A and 3 near C at 10 seconds. In 1 of those 15 rounds the lineup came after 10 seconds, too late to be a sign."
+   "ai": "The team had 2 players near A and 3 near C at 10 seconds in 10 of 15 gun rounds when tidepool (Fade) used Prowler near C, usually 1 s into the round. In 1 of those 15 rounds the lineup came after 10 seconds, too late to be a sign."
   },
   {
    "counted": "skiffle started with an Operator in 10 of 42 rounds. At 10 seconds they were near A in 10 of them.",
@@ -131,7 +131,7 @@
   },
   {
    "counted": "When quire (Neon) used Fast Lane near A, usually 9 s before the barriers dropped, the team had 2 players near A and 3 near C at 10 seconds in 10 of 14 gun rounds. In 1 of those 14 rounds the lineup came after 10 seconds, too late to be a sign.",
-   "ai": "quire (Neon) used Fast Lane near A, usually 9 s before the barriers dropped. In 10 of 14 gun rounds with it, they had 2 players near A and 3 near C at 10 seconds. In 1 of those 14 rounds the lineup came after 10 seconds, too late to be a sign."
+   "ai": "The team had 2 players near A and 3 near C at 10 seconds in 10 of 14 gun rounds when quire (Neon) used Fast Lane near A, usually 9 s before the barriers dropped. In 1 of those 14 rounds the lineup came after 10 seconds, too late to be a sign."
   },
   {
    "counted": "When inkling (Killjoy) used Alarmbot near C, usually 6 s before the barriers dropped, the team had 2 players near A, 1 near B and 2 near C at 10 seconds in 7 of 11 gun rounds.",
@@ -179,7 +179,7 @@
   },
   {
    "counted": "When tongs (Viper) used Snake Bite near A, usually 11 s before the barriers dropped, the team had 3 players near A and 2 near C at 10 seconds in 11 of 13 gun rounds. In 2 of those 13 rounds the lineup came after 10 seconds, too late to be a sign.",
-   "ai": "tongs (Viper) used Snake Bite near A, usually 11 s before the barriers dropped. In 11 of 13 gun rounds with it, they had 3 players near A and 2 near C at 10 seconds. In 2 of those 13 rounds the lineup came after 10 seconds, too late to be a sign."
+   "ai": "The team had 3 players near A and 2 near C at 10 seconds in 11 of 13 gun rounds when tongs (Viper) used Snake Bite near A, usually 11 s before the barriers dropped. In 2 of those 13 rounds the lineup came after 10 seconds, too late to be a sign."
   },
   {
    "counted": "When satinet (Sage) used Barrier Orb near A, usually 13 s before the barriers dropped, the team had 3 players near A and 2 near C at 10 seconds in 9 of 9 gun rounds.",

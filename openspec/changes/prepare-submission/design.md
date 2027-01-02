@@ -99,7 +99,7 @@ Alternative: fixed links in the page. They would break without a word the next t
 **AI text for the made-up matches is prepared on our PC,** saved with them and marked as written by AI. Showing it needs no key. The key for live AI is a secret setting on Vercel and never reaches the browser.
 
 `src/cloudvision/ai/prepared.json` pairs each counted sentence with the AI's words for it, so a person can read both next to each other:
-- It covers every short tip and the player plan over all matches of each team. With fewer matches chosen, a plan shows the counted sentences.
+- It covers every short tip and the player plan over all matches of each team. With fewer matches chosen, a plan shows the counted sentences, except where a sentence is the same.
 - When the demo is made, each line goes through the same checks as live AI text. If a count has changed, the line finds no pair and the counted sentence shows. `save-demo` says how many lines are in the demo.
 - The PC that made them has no AI service set up, so Claude Code wrote the lines with the app's own instructions. Tips differ only in their opening words, because the app allows no more.
 

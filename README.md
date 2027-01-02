@@ -146,10 +146,10 @@ A report says what a team did in these games, never what it will do.
 **Player plan** in a scouting report turns it into one page for the players, with the parts "When we defend" and "When we attack". Each line has a label, a short sentence with its count, and a link to its rounds. Plans are told by where the players stood, so nobody has to learn our names for them.
 
 - **Our plan:** each part has a field for the coach's own words. The text is saved on this PC for that team, map and side, so it stays when you choose other games. The AI never gets it.
-- **Write with AI:** asks for a new draft of one part. Every line must cite one fact and repeat its whole count, or the app keeps its own line. A draft is marked, also on paper, until you accept it. An answer that was cut off is not used. The page is complete without AI.
+- **Write with AI:** asks for a new draft of one part. Every line must cite one fact and repeat its whole count, or the app keeps its own line. A draft is marked until you accept it. After that, the printed page and the copied text still say that they include text written by AI. An answer that was cut off is not used. The page is complete without AI.
 - **Print and Copy:** the page prints on one A4 sheet. The text gets smaller if it has to, down to 9 points. If that is still too long, the page asks you to shorten your plan.
 
-In the demo without a server, the field works but can't save, and there is no AI.
+In the demo without a server, the field works but can't save. The demo shows saved AI text, but you can't write new text there.
 
 ## Similar rounds
 
